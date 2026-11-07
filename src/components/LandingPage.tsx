@@ -53,48 +53,87 @@ function Wordmark({ className = '' }: { className?: string }) {
   );
 }
 
-/** A flat desk of paper: journal page, task card, photo and voice note, with Lu looking on. */
-function Desk() {
-  const bars = [28, 55, 38, 72, 46, 84, 52, 66, 34, 58, 42, 76, 30, 50, 24];
+/** A tablet showing a LuLu Note page: tabs, a to-do list, photo, journal text, voice note, stickers and Lu. */
+function Planner() {
+  const bars = [30, 58, 40, 74, 48, 82, 52, 64, 34, 58];
   return (
-    <div className="lp-desk" role="img" aria-label="A desk of paper: a journal page, a task list, a taped photograph and a voice note, with Lu, the companion, offering to help.">
-      <div className="lp-desk-bg" aria-hidden="true" />
-      <div className="lp-desk-items" aria-hidden="true">
-        <article className="lp-sheet">
-          <p className="lp-sheet-kicker">Tuesday · 3 November</p>
-          <h3>A slow morning</h3>
-          <p>The kettle on, the window open, and a short list I actually want to finish today.</p>
-          <p>Mum called about Sunday. I said yes before I thought about it, and I am glad I did.</p>
-          <div className="lp-chips"><span>Journal</span><span>Calm</span><span>Sunday</span></div>
-        </article>
+    <div className="lp-stage">
+      <span className="lp-pencil" aria-hidden="true" />
+      <div className="lp-device" role="img" aria-label="A LuLu Note page on a tablet, with section tabs, today's date, a to-do list, a taped photograph, a journal entry, a voice note, decorative stickers and Lu, the companion.">
+        <div className="lp-screen" aria-hidden="true">
+          <div className="lp-pagesheet">
+            <div className="lp-date">
+              <small>NOV</small>
+              <b>7</b>
+              <span className="lp-ribbon">Saturday</span>
+            </div>
+            <div className="lp-week">
+              {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className={i === 5 ? 'on' : ''}>{d}</span>)}
+            </div>
 
-        <article className="lp-tasks">
-          <header><b>Today</b><span>2 of 4</span></header>
-          <ul>
-            <li className="done"><i><Check size={11} strokeWidth={3} /></i>Call the bookshop</li>
-            <li className="done"><i><Check size={11} strokeWidth={3} /></i>Return library books</li>
-            <li><i />Write Sunday&rsquo;s note</li>
-            <li><i />Order the frame</li>
-          </ul>
-        </article>
+            <div className="lp-todo">
+              <h4><span className="lp-mark">to do today</span></h4>
+              <ul>
+                <li className="done"><i><Check size={9} strokeWidth={3} /></i>Call bookshop</li>
+                <li className="done"><i><Check size={9} strokeWidth={3} /></i>Library books</li>
+                <li><i />Write Sunday note</li>
+                <li><i />Order the frame</li>
+              </ul>
+            </div>
 
-        <figure className="lp-polaroid">
-          <span className="lp-tape" />
-          <img src="/media/appearance/03-olive-path.jpg" alt="" />
-          <figcaption>Saturday, the long way home</figcaption>
-        </figure>
+            <figure className="lp-polaroid lp-float">
+              <span className="lp-tape" />
+              <img src="/media/appearance/03-olive-path.jpg" alt="" />
+              <figcaption>the long way home</figcaption>
+            </figure>
 
-        <div className="lp-voice">
-          <span className="lp-voice-play"><Play size={13} fill="currentColor" /></span>
-          <span className="lp-voice-bars">{bars.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</span>
-          <span className="lp-voice-time">0:42</span>
-        </div>
+            <div className="lp-sticker lp-sticker-leaf">
+              <svg viewBox="0 0 60 80" fill="none">
+                <path d="M30 78 C30 52 30 30 30 6" stroke="#4b6b4f" strokeWidth="3" strokeLinecap="round" />
+                <path d="M30 24 C16 22 10 12 12 4 C24 6 30 14 30 24Z" fill="#7fa37f" />
+                <path d="M30 38 C44 36 52 26 50 16 C38 18 30 26 30 38Z" fill="#a3c3a0" />
+                <path d="M30 54 C16 52 8 42 10 32 C22 34 30 42 30 54Z" fill="#7fa37f" />
+                <path d="M30 66 C42 64 50 56 48 46 C38 48 30 54 30 66Z" fill="#a3c3a0" />
+              </svg>
+            </div>
 
-        <div className="lp-lu-hello">
-          <LuFace />
-          <p>Want me to find last Sunday&rsquo;s entry?</p>
+            <div className="lp-sticker lp-sticker-moment"><span>living in the moment</span></div>
+
+            <div className="lp-journal">
+              <h4><span className="lp-mark">journal</span></h4>
+              <p>Walked the long way home. The light on the hills made me stop and just stand there. <span className="lp-mark">I want to remember this.</span></p>
+            </div>
+
+            <div className="lp-widget">
+              <b>Voice note</b>
+              <small>Saturday, 17:42</small>
+              <div className="lp-voice">
+                <span className="lp-voice-play"><Play size={10} fill="currentColor" /></span>
+                <span className="lp-voice-bars">{bars.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</span>
+                <span className="lp-voice-time">0:42</span>
+              </div>
+            </div>
+
+            <div className="lp-story">
+              <span><BookOpen size={13} /></span>
+              <div><b>The long way home</b><small>Story · part 4 of 5</small><em /></div>
+            </div>
+
+            <div className="lp-lu-hello">
+              <LuFace />
+              <p>Want me to find last Sunday&rsquo;s entry?</p>
+            </div>
+          </div>
+          <div className="lp-tabs">
+            <span>Journal</span>
+            <span>Stories</span>
+            <span>Tasks</span>
+            <span>Library</span>
+            <span><LockKeyhole size={13} />Private</span>
+          </div>
         </div>
       </div>
+      <p className="lp-stage-caption">An illustration of LuLu Note. Stickers and handwriting are coming soon.</p>
     </div>
   );
 }
@@ -103,6 +142,7 @@ function Header({ onSignIn }: { onSignIn?: () => void }) {
   const [open, setOpen] = useState(false);
   const links = [
     ['What it holds', '#holds'],
+    ['Why LuLu', '#why'],
     ['Meet Lu', '#lu'],
     ['Private section', '#private'],
     ['Get the app', '#get-app'],
@@ -150,7 +190,7 @@ export default function LandingPage({ onSignIn, onCreateAccount }: LandingPagePr
             </div>
             <p className="lp-assure">Sign in with a passkey · Web and Android</p>
           </div>
-          <div className="lp-hero-visual"><Desk /></div>
+          <div className="lp-hero-visual"><Planner /></div>
         </section>
 
         <section className="lp-section" id="holds" aria-labelledby="lp-holds-title">
@@ -226,6 +266,34 @@ export default function LandingPage({ onSignIn, onCreateAccount }: LandingPagePr
             </ul>
             <p>Not available yet. We are building these next.</p>
           </div>
+        </section>
+
+        <section className="lp-purpose" id="why" aria-labelledby="lp-why-title">
+          <div className="lp-heading">
+            <p className="lp-kicker">Why LuLu</p>
+            <h2 id="lp-why-title">An everyday notebook, and a safe place for what matters.</h2>
+            <p>LuLu Note looks and works like any good notebook. The difference is what is there when you need it: a private record, in your hands, on your terms.</p>
+          </div>
+          <div className="lp-steps">
+            <article className="lp-step">
+              <span className="lp-step-num">1</span>
+              <h3>Write as you normally would</h3>
+              <p>Journal entries, stories, tasks and photos. Nothing about it announces why you might need it.</p>
+            </article>
+            <article className="lp-step">
+              <span className="lp-step-num">2</span>
+              <h3>Keep what matters safe</h3>
+              <p>Move something into the private section so it is dated, kept in order and closed behind your passkey.</p>
+              <ul><li>Dated record you can reopen later</li><li>Export or back up your records</li></ul>
+            </article>
+            <article className="lp-step">
+              <span className="lp-step-num">3</span>
+              <h3>You decide what happens next</h3>
+              <p>Keep it to yourself, or prepare a copy to share when you choose.</p>
+              <ul><li>Review exactly what you would share</li><li>Find South African helplines</li><li>Save trusted contacts</li></ul>
+            </article>
+          </div>
+          <p className="lp-purpose-note">Nothing is shared unless you share it. LuLu Note does not contact anyone for you.</p>
         </section>
 
         <section className="lp-lu-section" id="lu" aria-labelledby="lp-lu-title">
