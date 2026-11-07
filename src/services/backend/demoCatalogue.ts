@@ -1,4 +1,4 @@
-import { doc, getDoc, onSnapshot, runTransaction, serverTimestamp, type Firestore, type Unsubscribe, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, runTransaction, serverTimestamp, type DocumentSnapshot, type Firestore, type Unsubscribe } from 'firebase/firestore';
 import type { Entry } from '../../domain/journal';
 import { database } from './firebase.ts';
 import { mapDemoRecord, type DemoRecord } from './demoCatalogueRecords.ts';
@@ -7,7 +7,10 @@ export const DEMO_CATALOGUE_ID = 'johannesburg-v1';
 
 type DemoManifest = { version: number; label: string; entryIds: string[] };
 
+type StarterMarker = { version: 1 | 2; entryIds: string[] };
+
 const STARTER_MARKER_COLLECTION = 'starterCatalogues';
+const STARTER_V1_ID = /^starter-johannesburg-v1-[a-z0-9-]{1,80}$/;
 
 function starterEntryId(sourceId: string) {
   return `starter-${DEMO_CATALOGUE_ID}-${sourceId.slice('demo-'.length)}`;
@@ -22,6 +25,18 @@ function parseManifest(value: unknown): DemoManifest {
     throw new Error('The sample catalogue manifest is invalid.');
   }
   return manifest as DemoManifest;
+}
+
+/** Reads the per-account marker. Returns null when the account has never been seeded. */
+function parseMarker(snapshot: DocumentSnapshot): StarterMarker | null {
+  if (!snapshot.exists()) return null;
+  const data = snapshot.data() as Record<string, unknown>;
+  const ids = data.entryIds;
+  if (data.catalogueId !== DEMO_CATALOGUE_ID || (data.version !== 1 && data.version !== 2) || !Array.isArray(ids) || ids.length > 20 ||
+      ids.some(id => typeof id !== 'string' || !STARTER_V1_ID.test(id)) || new Set(ids).size !== ids.length) {
+    throw new Error('The starter-entry migration marker is invalid.');
+  }
+  return { version: data.version, entryIds: ids as string[] };
 }
 
 /** Subscribe to the shared fictional catalogue. It is separate from users/{uid}/entries. */
@@ -50,7 +65,7 @@ export function watchDemoEntries(receive: (entries: Entry[]) => void, fail: (err
   return () => { closed = true; generation += 1; stop(); };
 }
 
-// Old v1 starter entry IDs that need cleanup
+// Entry IDs written by the earlier v1 catalogue. They are removed when present.
 const OLD_V1_ENTRY_IDS = [
   'starter-johannesburg-v1-quiet-start',
   'starter-johannesburg-v1-small-win',
@@ -68,10 +83,15 @@ const OLD_V1_ENTRY_IDS = [
 ];
 
 /**
- * Copy the shared fictional catalogue into an account's ordinary journal once.
- * The transaction marker makes retries and concurrent sign-ins safe.
- * Handles v1->v2 migration: deletes old v1 entries and seeds new v2 entries.
- * Also cleans up any lingering old v1 entries even if no marker exists.
+ * Copy the shared fictional catalogue into an account's ordinary journal.
+ *
+ * One transaction, reads before writes:
+ * - deletes v1 starter entries that exist (OLD_V1_ENTRY_IDS and any ids listed by a v1 marker);
+ * - creates v2 starter entries that are in the manifest, do not exist, and were never recorded
+ *   in a v2 marker, so a starter the user deleted is not restored;
+ * - writes the v2 marker, or upgrades the v1 marker in place.
+ * Entries that are not starters are never read for writes or modified.
+ * Returns the number of starter entries created.
  */
 export async function ensureStarterEntries(uid: string, firestore: Firestore = database): Promise<number> {
   if (typeof uid !== 'string' || !uid.trim() || uid.length > 128 || uid.includes('/')) {
@@ -80,100 +100,61 @@ export async function ensureStarterEntries(uid: string, firestore: Firestore = d
 
   const markerRef = doc(firestore, 'users', uid, STARTER_MARKER_COLLECTION, DEMO_CATALOGUE_ID);
   const manifestRef = doc(firestore, 'demoCatalogues', DEMO_CATALOGUE_ID);
-
-  // Pre-transaction: clean up old v1 entries outside the transaction if they exist
-  // (Firestore transactions require all reads before all writes)
-  const oldEntriesToDelete: string[] = [];
-  for (const oldId of OLD_V1_ENTRY_IDS) {
-    const oldRef = doc(firestore, 'users', uid, 'entries', oldId);
-    const oldSnap = await getDoc(oldRef);
-    if (oldSnap.exists()) {
-      oldEntriesToDelete.push(oldId);
-    }
-  }
+  const entryRef = (id: string) => doc(firestore, 'users', uid, 'entries', id);
 
   return runTransaction(firestore, async transaction => {
-    // Firestore requires all reads before all writes in a transaction.
     const markerSnapshot = await transaction.get(markerRef);
     const manifestSnapshot = await transaction.get(manifestRef);
     if (!manifestSnapshot.exists()) throw new Error('The starter catalogue is not available yet.');
-
     const manifest = parseManifest(manifestSnapshot.data());
+    const marker = parseMarker(markerSnapshot);
 
-    let oldEntryIdsToDelete: string[] = [...oldEntriesToDelete];
+    const oldCandidates = [...new Set([...OLD_V1_ENTRY_IDS, ...(marker?.version === 1 ? marker.entryIds : [])])];
+    const oldSnapshots = await Promise.all(oldCandidates.map(id => transaction.get(entryRef(id))));
+    const oldIdsToDelete = oldCandidates.filter((_, index) => oldSnapshots[index].exists());
 
-    if (markerSnapshot.exists()) {
-      const marker = markerSnapshot.data() as Record<string, unknown>;
-      const isOldStarterMarker = marker.catalogueId === DEMO_CATALOGUE_ID && marker.version === 1 &&
-        Array.isArray(marker.entryIds) && marker.entryIds.length <= 20 &&
-        marker.entryIds.every((id: unknown) => typeof id === 'string' && /^starter-johannesburg-v1-[a-z0-9-]{1,80}$/.test(id)) &&
-        new Set(marker.entryIds).size === marker.entryIds.length;
-      if (isOldStarterMarker) {
-        oldEntryIdsToDelete = [...new Set([...oldEntryIdsToDelete, ...(marker.entryIds as string[])])];
-      } else if (marker.catalogueId === DEMO_CATALOGUE_ID && marker.version === 2) {
-        // Already migrated to v2 — check if ALL new entries actually exist
-        const expectedIds = manifest.entryIds.map((id: string) => starterEntryId(id));
-        const checkRefs = expectedIds.map((id: string) => doc(firestore, 'users', uid, 'entries', id));
-        const checkSnaps = await Promise.all(checkRefs.map(ref => transaction.get(ref)));
-        const allExist = checkSnaps.every(snap => snap.exists());
-        if (allExist) {
-          // All entries present — but still clean up any old v1 entries
-          for (const id of oldEntryIdsToDelete) {
-            transaction.delete(doc(firestore, 'users', uid, 'entries', id));
-          }
-          return 0; // Already fully migrated
-        }
-        // Some entries missing — fall through to re-seed
-      } else {
-        throw new Error('The starter-entry migration marker is invalid.');
-      }
-    }
-    const sourceRefs = manifest.entryIds.map(id => doc(firestore, 'demoCatalogues', DEMO_CATALOGUE_ID, 'entries', id));
-    const sourceSnapshots = await Promise.all(sourceRefs.map(ref => transaction.get(ref)));
-    const sourceEntries = sourceSnapshots.map((snapshot, index) => {
+    const sourceSnapshots = await Promise.all(manifest.entryIds.map(id =>
+      transaction.get(doc(firestore, 'demoCatalogues', DEMO_CATALOGUE_ID, 'entries', id))));
+    const targetIds = manifest.entryIds.map(starterEntryId);
+    const targetSnapshots = await Promise.all(targetIds.map(id => transaction.get(entryRef(id))));
+
+    const recorded = new Set(marker?.version === 2 ? marker.entryIds : []);
+    const toCreate = manifest.entryIds.flatMap((sourceId, index) => {
+      if (targetSnapshots[index].exists() || recorded.has(targetIds[index])) return [];
+      const snapshot = sourceSnapshots[index];
       if (!snapshot.exists()) throw new Error('A starter entry listed in the catalogue is missing.');
-      const record = snapshot.data() as DemoRecord;
-      const mapped = mapDemoRecord(snapshot.id, record);
-      return { mapped, targetId: starterEntryId(manifest.entryIds[index]) };
+      const mapped = mapDemoRecord(snapshot.id, snapshot.data() as DemoRecord);
+      return [{ ref: entryRef(targetIds[index]), mapped }];
     });
-    const targetRefs = sourceEntries.map(entry => doc(firestore, 'users', uid, 'entries', entry.targetId));
-    const targetSnapshots = await Promise.all(targetRefs.map(ref => transaction.get(ref)));
 
-    // ALL WRITES AFTER ALL READS
-    // Delete old starter entries (v1 -> v2 migration + any lingering old entries)
-    for (const id of oldEntryIdsToDelete) {
-      transaction.delete(doc(firestore, 'users', uid, 'entries', id));
-    }
+    const markerIsCurrent = marker?.version === 2 && marker.entryIds.length === targetIds.length &&
+      targetIds.every(id => marker.entryIds.includes(id));
+    if (!oldIdsToDelete.length && !toCreate.length && markerIsCurrent) return 0;
 
-    const entryIds: string[] = [];
-    let createdCount = 0;
-    for (let index = 0; index < sourceEntries.length; index += 1) {
-      const source = sourceEntries[index];
-      const target = targetSnapshots[index];
-      entryIds.push(source.targetId);
-      if (target.exists()) continue;
-      transaction.set(targetRefs[index], {
+    // All writes come after all reads.
+    for (const id of oldIdsToDelete) transaction.delete(entryRef(id));
+    for (const { ref, mapped } of toCreate) {
+      transaction.set(ref, {
         ownerId: uid,
-        title: source.mapped.title,
-        body: source.mapped.body,
-        kind: source.mapped.kind,
+        title: mapped.title,
+        body: mapped.body,
+        kind: mapped.kind,
         protected: false,
-        perspective: source.mapped.perspective ?? 'first',
-        ...(source.mapped.curatedDeck ? { curatedDeck: source.mapped.curatedDeck } : {}),
-        ...(source.mapped.entitiesRecognized?.length ? { entitiesRecognized: source.mapped.entitiesRecognized } : {}),
-        ...(source.mapped.demoGuide ? { demoGuide: source.mapped.demoGuide } : {}),
-        tags: source.mapped.tags,
+        perspective: mapped.perspective ?? 'first',
+        ...(mapped.curatedDeck ? { curatedDeck: mapped.curatedDeck } : {}),
+        ...(mapped.entitiesRecognized?.length ? { entitiesRecognized: mapped.entitiesRecognized } : {}),
+        ...(mapped.demoGuide ? { demoGuide: mapped.demoGuide } : {}),
+        tags: mapped.tags,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
-      createdCount += 1;
     }
     transaction.set(markerRef, {
       catalogueId: DEMO_CATALOGUE_ID,
       version: 2,
-      entryIds,
+      entryIds: targetIds,
       completedAt: serverTimestamp(),
     });
-    return createdCount;
+    return toCreate.length;
   });
 }

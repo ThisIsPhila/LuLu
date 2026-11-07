@@ -61,7 +61,7 @@ test('private encrypted records require recent step-up, strict format and owner 
 test('signed-in active passkey sessions can read the catalogue manifest and validated samples only',async()=>{
  const manifestPath='demoCatalogues/johannesburg-v1';
  const path=`${manifestPath}/entries/demo-one`;
- const manifest={version:1,label:'Fictional demo catalogue',entryIds:['demo-one']};
+ const manifest={version:2,label:'Fictional demo catalogue',entryIds:['demo-one']};
  const sample={title:'A fictional sample',body:'A short invented scene.',kind:'Story',protected:false,perspective:'first',curatedDeck:'Demo collection',tags:['Demo'],createdAt:Timestamp.fromMillis(1)};
  await env.withSecurityRulesDisabled(async ctx=>{
   await setDoc(doc(ctx.firestore(),manifestPath),manifest);
@@ -94,16 +94,27 @@ test('signed-in active passkey sessions can read the catalogue manifest and vali
  await assertFails(deleteDoc(doc(db(),path)));
 });
 
-test('starter marker is owner-only, strict and immutable after creation',async()=>{
+test('starter marker is owner-only, strict, created as v2 and never deleted or downgraded',async()=>{
  const ref=doc(db(),'users/alice/starterCatalogues/johannesburg-v1');
- const marker={catalogueId:'johannesburg-v1',version:1,entryIds:['starter-johannesburg-v1-one'],completedAt:serverTimestamp()};
+ const marker={catalogueId:'johannesburg-v1',version:2,entryIds:['starter-johannesburg-v1-one'],completedAt:serverTimestamp()};
  await assertFails(setDoc(doc(db('bob'),'users/alice/starterCatalogues/johannesburg-v1'),marker));
  await assertFails(setDoc(ref,{...marker,entryIds:[3]}));
  await assertFails(setDoc(ref,{...marker,role:'admin'}));
+ await assertFails(setDoc(ref,{...marker,version:1}));
  await assertSucceeds(setDoc(ref,marker));
  await assertSucceeds(getDoc(ref));
  await assertFails(getDoc(doc(db('bob'),'users/alice/starterCatalogues/johannesburg-v1')));
- await assertFails(updateDoc(ref,{version:2}));await assertFails(deleteDoc(ref));
+ await assertFails(updateDoc(ref,{version:1}));await assertFails(deleteDoc(ref));
+});
+
+test('an existing v1 starter marker is upgraded to v2 and is never downgraded',async()=>{
+ const ref=doc(db(),'users/alice/starterCatalogues/johannesburg-v1');
+ await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),'users/alice/starterCatalogues/johannesburg-v1'),{
+   catalogueId:'johannesburg-v1',version:1,entryIds:['starter-johannesburg-v1-one'],completedAt:Timestamp.fromMillis(1),
+ }));
+ await assertFails(setDoc(ref,{catalogueId:'johannesburg-v1',version:1,entryIds:['starter-johannesburg-v1-one'],completedAt:serverTimestamp()}));
+ await assertSucceeds(setDoc(ref,{catalogueId:'johannesburg-v1',version:2,entryIds:['starter-johannesburg-v1-one'],completedAt:serverTimestamp()}));
+ await assertFails(setDoc(ref,{catalogueId:'johannesburg-v1',version:1,entryIds:['starter-johannesburg-v1-one'],completedAt:serverTimestamp()}));
 });
 
 test('account appearance is owner-only and accepts only system, light or dark',async()=>{

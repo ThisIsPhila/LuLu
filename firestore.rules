@@ -78,7 +78,7 @@ service cloud.firestore {
     function isValidDemoManifest(d) {
       return d.keys().hasAll(['version','label','entryIds'])
         && d.keys().hasOnly(['version','label','entryIds'])
-        && d.version == 1 && d.label is string && d.label.size() > 0 && d.label.size() <= 80
+        && d.version == 2 && d.label is string && d.label.size() > 0 && d.label.size() <= 80
         && d.entryIds is list && d.entryIds.size() <= 20;
     }
     match /users/{uid}/entries/{id} {
@@ -122,7 +122,7 @@ service cloud.firestore {
     function isValidStarterMarker(d) {
       return d.keys().hasAll(['catalogueId','version','entryIds','completedAt'])
         && d.keys().hasOnly(['catalogueId','version','entryIds','completedAt'])
-        && d.catalogueId == 'johannesburg-v1' && d.version == 1
+        && d.catalogueId == 'johannesburg-v1' && d.version == 2
         && d.entryIds is list && d.entryIds.size() <= 20
         && d.entryIds.toSet().size() == d.entryIds.size()
         && validStarterId(d.entryIds,0) && validStarterId(d.entryIds,1)
@@ -141,7 +141,11 @@ service cloud.firestore {
       allow get: if activeSession(uid) && catalogueId == 'johannesburg-v1';
       allow create: if activeSession(uid) && catalogueId == 'johannesburg-v1'
         && isValidStarterMarker(request.resource.data);
-      allow list, update, delete: if false;
+      // A v1 marker from the earlier catalogue is upgraded in place to v2 by the same transaction.
+      allow update: if activeSession(uid) && catalogueId == 'johannesburg-v1'
+        && (resource.data.version == 1 || resource.data.version == 2)
+        && isValidStarterMarker(request.resource.data);
+      allow list, delete: if false;
     }
     match /users/{uid}/private/{id} {
       allow get: if privateSession(uid);

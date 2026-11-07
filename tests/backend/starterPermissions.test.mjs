@@ -16,7 +16,7 @@ const db=(uid='alice',sid='session')=>env.authenticatedContext(uid,{passkey:true
 const [emulatorHost,emulatorPort]=(process.env.FIRESTORE_EMULATOR_HOST||'127.0.0.1:8085').split(':');
 
 before(async()=>{
-  env=await initializeTestEnvironment({projectId:'demo-lulu-starter',firestore:{host:emulatorHost,port:Number(emulatorPort),rules:readFileSync('.sdd/reports/starter-permissions/firestore.rules','utf8')}});
+  env=await initializeTestEnvironment({projectId:'demo-lulu-starter',firestore:{host:emulatorHost,port:Number(emulatorPort),rules:readFileSync('firestore.rules','utf8')}});
 });
 after(async()=>env?.cleanup());
 beforeEach(async()=>{
@@ -46,8 +46,9 @@ test('concurrent initializations create each starter once and record one marker'
   const marker=await getDoc(doc(firestore,'users/alice/starterCatalogues',catalogueId));
   assert.equal(marker.exists(),true);
   assert.deepEqual(marker.data().entryIds,ids.map(targetId));
-  assert.equal((await getDoc(doc(firestore,'users/alice/entries',targetId('demo-story-juniper-02')))).data().curatedDeck,'Juniper Street Garden');
-  assert.deepEqual((await getDoc(doc(firestore,'users/alice/entries',targetId('demo-story-juniper-02')))).data().tags,['Fiction','Neighbourhood','Part 2']);
+  const coercive2=await getDoc(doc(firestore,'users/alice/entries',targetId('demo-story-coercive-02')));
+  assert.equal(coercive2.data().curatedDeck,'Demo: Coercive control');
+  assert.deepEqual(coercive2.data().tags,['Demo','Story','Pattern: coercive control','Part 2']);
   assert.equal(await ensureStarterEntries('alice',firestore),0);
 });
 
