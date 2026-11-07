@@ -12,6 +12,7 @@ import { watchEntries, saveEntry, readOriginal, updateEntry, deleteEntry } from 
 import { watchLibraryItems, createLibraryItem, updateLibraryItem, deleteLibraryItem } from './services/backend/libraryItems';
 import { retainFirstOnboardingEntry } from './services/backend/onboardingEntry';
 import { ensureStarterEntries } from './services/backend/demoCatalogue';
+import { logAdminError } from './services/backend/adminErrorLog';
 import { unlockPrivate, lockPrivate, logout, type AppSession } from './services/backend/passkeys';
 import type { Entity } from './domain/transform';
 import { LocalRepresentationVault } from './services/vault/localRepresentationVault';
@@ -308,6 +309,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     if(development){setStarterState({status:'ready'});return;}
     setStarterState({status:'loading'});
     ensureStarterEntries(session.uid).then(()=>{if(current)setStarterState({status:'ready'});}).catch(e=>{
+      void logAdminError(session.uid, 'starter-entries', e);
       if(current){console.error('Starter entries failed to load:', e);setStarterState({status:'ready'});setNotice('Some demo entries could not be loaded. You can still use your journal.');}
     });
     return()=>{current=false;};

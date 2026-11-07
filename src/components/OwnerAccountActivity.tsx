@@ -5,6 +5,7 @@ import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { App as NativeApp } from '@capacitor/app';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { compareUpdateVersions, parseUpdateManifest } from '../services/otaManifest';
+import { dismissAdminErrors, markAdminErrorsRead, watchAdminErrors, type AdminErrorReport } from '../services/backend/adminErrorLog';
 
 type Account = {createdAt:string; email:string|null; signInMethods:string[]};
 type Result = {owner:boolean; accounts?:Account[]; truncated?:boolean};
@@ -27,6 +28,13 @@ export function OwnerAccountActivity({uid, enabled = true, onOpenSettings, open:
     try { return Number(localStorage.getItem(`lulu.account-activity.seen.${uid}`)) || 0; } catch { return 0; }
   });
   const [truncated,setTruncated]=useState(false);
+  const isAdmin = accounts !== null;
+  const [adminErrors,setAdminErrors]=useState<AdminErrorReport[]>([]);
+  useEffect(()=>{
+    // Only the admin account (confirmed by /owner/account-activity) subscribes to persisted error reports.
+    if (!isAdmin) return;
+    return watchAdminErrors(setAdminErrors, error => console.warn('Admin error reports are unavailable.', error));
+  },[isAdmin]);
   useEffect(()=>{
     let active=true;
     if (!enabled) return () => { active=false; };
@@ -62,17 +70,32 @@ export function OwnerAccountActivity({uid, enabled = true, onOpenSettings, open:
     const listener=NativeApp.addListener('appStateChange', state => {if(state.isActive) void check();});
     return () => {active=false;window.clearInterval(timer);void listener.then(handle => handle.remove());};
   }, []);
-  const unseen=(accounts ?? []).filter(account=>Date.parse(account.createdAt)>seen).length + (updateVersion && updateVersion !== seenUpdate ? 1 : 0);
+  const unreadErrors=adminErrors.filter(report=>!report.read);
+  const unseen=(accounts ?? []).filter(account=>Date.parse(account.createdAt)>seen).length + (updateVersion && updateVersion !== seenUpdate ? 1 : 0) + unreadErrors.length;
   function show(){
     setAnnouncement('');
     if (updateVersion) {setSeenUpdate(updateVersion);try {localStorage.setItem('lulu.update-notification.seen',updateVersion);} catch { /* Keep the read state for this session. */ }}
+    if (!open && unreadErrors.length) void markAdminErrorsRead(unreadErrors.map(report=>report.id)).catch(error=>console.warn('Admin error reports could not be marked read.', error));
     setOpen(value=>!value);
     const now=Date.now();setSeen(now);
     try {localStorage.setItem(`lulu.account-activity.seen.${uid}`,String(now));} catch { /* Works until this tab closes. */ }
   }
   return <section className="owner-account-activity" aria-label="Notifications">
     <button type="button" className="topbar-circle-btn owner-notification-button" onClick={show} aria-expanded={open} aria-label={unseen ? `Notifications, ${unseen} unread` : 'Notifications'} title="Notifications"><Bell size={18} aria-hidden="true" />{unseen > 0 && <span className="owner-notification-badge" aria-hidden="true">{unseen > 99 ? '99+' : unseen}</span>}</button>
-    {open && <section className="owner-notification-panel" aria-label="Notifications"><strong>Notifications</strong>{updateVersion && <button type="button" className="update-notification-item" onClick={() => {setOpen(false);onOpenSettings();}}><strong>LuLu update available</strong><span>Version {updateVersion} is ready. Open Settings to install it.</span></button>}{accounts && <p>New accounts</p>}
+    {open && <section className="owner-notification-panel" aria-label="Notifications"><strong>Notifications</strong>{updateVersion && <button type="button" className="update-notification-item" onClick={() => {setOpen(false);onOpenSettings();}}><strong>LuLu update available</strong><span>Version {updateVersion} is ready. Open Settings to install it.</span></button>}{isAdmin && <section className="admin-error-reports" aria-label="Error reports"><p>Error reports</p>
+      {adminErrors.length === 0 ? <p>No error reports.</p> : <>
+        <ul>{adminErrors.map(report=><li key={report.id} className={report.read ? undefined : 'is-unread'}>
+          <strong>{report.stage === 'starter-entries' ? 'Demo entries did not load' : report.stage}</strong>
+          <span>{report.message}</span>
+          <small>{report.code} · {report.platform} · version {report.appVersion} · account {report.uid}</small>
+          <time>{report.createdAt ? report.createdAt.toLocaleString() : 'Saving…'}</time>
+          {report.stack && <details><summary>Stack</summary><pre>{report.stack}</pre></details>}
+          <button type="button" onClick={()=>void dismissAdminErrors([report.id]).catch(error=>console.warn('The error report could not be dismissed.', error))}>Dismiss</button>
+        </li>)}</ul>
+        {adminErrors.length > 1 && <button type="button" onClick={()=>void dismissAdminErrors(adminErrors.map(report=>report.id)).catch(error=>console.warn('The error reports could not be cleared.', error))}>Clear all</button>}
+      </>}
+    </section>}
+    {accounts && <p>New accounts</p>}
       {!accounts ? !updateVersion && <p>No notifications available yet.</p> : accounts.length===0 ? <p>No other accounts yet.</p> : <ul>{accounts.map((account,index)=><li key={`${account.createdAt}-${index}`}><span>{account.email || 'Passkey account'}</span> <time>{new Date(account.createdAt).toLocaleString()}</time></li>)}</ul>}
       {truncated && <p>More accounts may not be shown.</p>}
       {accounts && <small>Visible only to the verified owner. Updates while LuLu is open. Read status is saved on this device. Account alert emails go to the team inbox when a new account completes sign-in.</small>}

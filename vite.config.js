@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createOfflineWorkerSource } from './scripts/offline-shell-worker.mjs';
 
+const APP_VERSION = JSON.parse(readFileSync(resolve('package.json'), 'utf8')).version;
 const LOCAL_PRIVACY_MODEL_CACHE = '/tmp/lulu-privacy-spike';
 const LOCAL_PRIVACY_MODEL_FILES = new Set(['model_quantized.onnx', 'tokenizer.json', 'tokenizer_config.json', 'gliner_config.json']);
 
@@ -83,5 +84,6 @@ export default defineConfig(({ mode }) => {
       ...(demo ? { rollupOptions: { input: { index: resolve('demo/index.html'), legacy: resolve('demo/legacy.html') } } } : {}),
     },
     plugins: demo ? [] : [offlineShellPlugin(), localPrivacyModelPreview()],
+    define: { __APP_VERSION__: JSON.stringify(APP_VERSION) },
   };
 });

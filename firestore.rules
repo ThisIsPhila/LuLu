@@ -175,6 +175,34 @@ service cloud.firestore {
       allow get: if catalogueId == 'johannesburg-v1' && activeCurrentSession() && isValidDemoEntry(resource.data);
       allow list, create, update, delete: if false;
     }
+    // Admin error log. Any active signed-in account may create one bounded report for its own uid.
+    // Only accounts with a server-written _adminAccounts/{uid} document may read, dismiss or delete reports.
+    // Client code cannot read or write _adminAccounts; it is provisioned out of band by the project owner.
+    function isAdminAccount() {
+      return activeCurrentSession() && exists(/databases/$(database)/documents/_adminAccounts/$(request.auth.uid));
+    }
+    function isValidAdminErrorLog(d) {
+      return d.keys().hasAll(['uid','stage','message','code','stack','appVersion','platform','createdAt','read','dismissed'])
+        && d.keys().hasOnly(['uid','stage','message','code','stack','appVersion','platform','createdAt','read','dismissed'])
+        && d.uid is string && d.uid.size() <= 128
+        && d.stage in ['starter-entries']
+        && d.message is string && d.message.size() <= 500
+        && d.code is string && d.code.size() <= 100
+        && d.stack is string && d.stack.size() <= 2000
+        && d.appVersion is string && d.appVersion.size() <= 40
+        && d.platform is string && d.platform.size() <= 40
+        && d.createdAt == request.time
+        && d.read == false && d.dismissed == false;
+    }
+    match /adminErrorLog/{logId} {
+      allow create: if activeCurrentSession() && isValidAdminErrorLog(request.resource.data)
+        && request.resource.data.uid == request.auth.uid;
+      allow get: if isAdminAccount();
+      allow list: if isAdminAccount() && request.query.limit <= 100;
+      allow update: if isAdminAccount() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read','dismissed'])
+        && request.resource.data.read is bool && request.resource.data.dismissed is bool;
+      allow delete: if isAdminAccount();
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

@@ -3016,3 +3016,10 @@ html[data-lulu-platform="ios"] .lulu-app-root, html[data-lulu-platform="ios"] .l
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.admin-error-reports { margin-top:12px; padding-top:12px; border-top:1px solid #e0d9cc; }
+.admin-error-reports ul { padding-left:0; list-style:none; }
+.admin-error-reports li { margin:10px 0; padding:10px 12px; border-radius:12px; background:#faf7f0; border:1px solid #e0d9cc; display:grid; gap:4px; }
+.admin-error-reports li.is-unread { border-color:#b5542d; }
+.admin-error-reports pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:11px; max-height:160px; overflow:auto; margin:4px 0 0; }
+.admin-error-reports button { justify-self:start; margin-top:4px; padding:6px 12px; border-radius:999px; border:1px solid #cfc7b6; background:#fff; color:#252921; font:600 12px var(--font-sans, sans-serif); }
