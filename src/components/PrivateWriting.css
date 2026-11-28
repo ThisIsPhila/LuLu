@@ -1,15 +1,13 @@
 /* Private writing surfaces: scoped to the local journal and its composer. */
 .private-journal-page {
   flex: 1;
-  width: min(100%, 800px);
+  width: min(100%, 820px);
   min-height: 0;
   margin-inline: auto;
-  padding: 18px clamp(18px, 4vw, 34px) 124px;
+  padding: 20px clamp(18px, 4vw, 34px) 110px;
   overflow-y: auto;
-  color: #292822;
-  background:
-    radial-gradient(ellipse at 95% 0%, rgba(198, 190, 165, .16), transparent 34%),
-    linear-gradient(145deg, rgba(252, 249, 243, .88), rgba(246, 240, 230, .86));
+  color: var(--ink);
+  background: transparent;
 }
 
 /* App-level private actions are siblings of the viewport shell in App.tsx. */
@@ -23,7 +21,7 @@
   position: sticky;
   top: 0;
   z-index: 47;
-  width: min(100%, 440px);
+  width: min(1320px, 100%);
   min-height: 46px;
   flex: 0 0 46px;
   align-self: center;
@@ -31,24 +29,27 @@
   justify-content: flex-end;
   gap: 8px;
   box-sizing: border-box;
-  padding: 6px 14px;
-  border-bottom: 1px solid rgba(163, 153, 136, .28);
-  background: rgba(250, 247, 240, .93);
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--rule, #D6DEE4);
+  background: rgba(253, 253, 251, 0.92);
+  backdrop-filter: blur(10px);
 }
 .lulu-app-root:has(.private-journal-page) > .account-actions button,
 .lulu-app-root:has(.private-draft-composer) > .account-actions button {
   min-height: 32px;
-  padding: 6px 11px;
-  border: 1px solid rgba(145, 137, 120, .34);
+  padding: 6px 12px;
+  border: 1px solid rgba(40, 68, 80, 0.22);
   border-radius: 999px;
-  background: rgba(251, 248, 242, .9);
-  color: #514d44;
-  font: 600 11px/1.2 var(--font-heading, sans-serif);
+  background: var(--paper-bg, #FDFDFB);
+  color: var(--ink, #24323A);
+  font: 700 11px/1.2 var(--font-heading, 'Plus Jakarta Sans', sans-serif);
   text-decoration: none;
   cursor: pointer;
 }
-.lulu-app-root:has(.private-journal-page) > .lulu-viewport-shell {
+.lulu-app-root:has(.private-journal-page) > .lulu-viewport-shell,
+.lulu-app-root:has(.private-journal-page) > .lulu-viewport-shell.notebook-desk-shell {
   min-height: calc(100dvh - 46px);
+  height: calc(100dvh - 46px);
 }
 
 .lulu-app-root:has(.private-draft-composer) > .account-actions {
@@ -56,15 +57,16 @@
   z-index: 47;
   top: max(0px, env(safe-area-inset-top));
   left: 50%;
-  width: min(100%, 440px);
+  width: min(1320px, 100%);
   min-height: 38px;
   align-items: center;
   justify-content: flex-end;
   gap: 7px;
   box-sizing: border-box;
-  padding: 3px 14px;
-  border-bottom: 1px solid rgba(163, 153, 136, .3);
-  background: rgba(250, 247, 240, .96);
+  padding: 3px 16px;
+  border-bottom: 1px solid var(--rule, #D6DEE4);
+  background: rgba(253, 253, 251, 0.95);
+  backdrop-filter: blur(10px);
   box-shadow: 0 3px 10px rgba(69, 57, 42, .06);
   transform: translateX(-50%);
 }

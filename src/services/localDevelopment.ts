@@ -10,7 +10,7 @@ const KEY = 'lulu.development.journal.v1';
 const CONTACTS = 'lulu.development.contacts.v1';
 const LIBRARY_ITEMS = 'lulu.development.notes-tasks.v1';
 const CATALOGUE_MIGRATION = 'lulu.development.catalogue.johannesburg-v1';
-const CATALOGUE_CONTENT_MIGRATION = 'lulu.development.catalogue.demo-content-v7';
+const CATALOGUE_CONTENT_MIGRATION = 'lulu.development.catalogue.demo-content-v8';
 const changed = new EventTarget();
 
 type CatalogueEntry = {
@@ -83,10 +83,7 @@ function sampleEntries(): Entry[] {
 function refreshDemoSamples(entries: Entry[]): Entry[] {
   const samples = sampleEntries();
   const sampleIds = new Set(samples.map(sample => sample.id));
-  // The local development preview is a demo surface: keep only the current
-  // scrubbed demo entries so old samples and unrelated local entries do not
-  // obscure the behaviour being tested.
-  const kept: Entry[] = [];
+  const kept = entries.filter(item => !sampleIds.has(item.id) && !item.id.startsWith('demo-'));
   const next = [...kept, ...samples];
   localStorage.setItem(KEY, JSON.stringify(next));
   localStorage.setItem(CATALOGUE_MIGRATION, 'complete');
@@ -99,11 +96,15 @@ function read(): Entry[] {
   if (stored !== null) {
     const parsed: unknown = JSON.parse(stored);
     if (!Array.isArray(parsed)) throw new Error('The local development journal could not be read.');
-    return refreshDemoSamples(parsed as Entry[]);
+    if (localStorage.getItem(CATALOGUE_CONTENT_MIGRATION) !== 'complete') {
+      return refreshDemoSamples(parsed as Entry[]);
+    }
+    return parsed as Entry[];
   }
   const starters = sampleEntries();
   localStorage.setItem(KEY, JSON.stringify(starters));
   localStorage.setItem(CATALOGUE_MIGRATION, 'complete');
+  localStorage.setItem(CATALOGUE_CONTENT_MIGRATION, 'complete');
   return starters;
 }
 function write(entries: Entry[]) {
@@ -145,7 +146,7 @@ export const developmentJournal = {
     if (entries.some(item => item.id === id)) throw new Error('This entry identifier is already in use.');
     write([{...entry(data.title.slice(0, 200), data.body, kind, id, curatedDeck), favorite:data.favorite === true,tags}, ...entries]);
   },
-  update(id: string, data: {title: string; body: string; kind?: Entry['kind']; curatedDeck?: string; favorite?: boolean; tags?: string[]}) {
+  update(id: string, data: {title: string; body: string; kind?: Entry['kind']; curatedDeck?: string; favorite?: boolean; tags?: string[]; entitiesRecognized?: string[]}) {
     if (!data.body.trim() || data.body.length > 50_000 || data.title.length > 200) throw new Error('Use a title up to 200 characters and write between 1 and 50,000 characters.');
     const entries = read(), prior = entries.find(item => item.id === id);
     if (!prior) throw new Error('This local entry is no longer available.');
@@ -154,7 +155,19 @@ export const developmentJournal = {
     if (curatedDeck && kind !== 'Story') throw new Error('Only ordinary Story entries can belong to a Story collection.');
     if (data.favorite !== undefined && typeof data.favorite !== 'boolean') throw new Error('Favorite must be enabled or disabled.');
     const tags = data.tags === undefined ? undefined : normalizeOrdinaryTags(data.tags);
-    write(entries.map(item => item.id === id ? {...entry(data.title, data.body, kind, id, curatedDeck), favorite:data.favorite ?? item.favorite, tags:tags ?? item.tags} : item));
+    const entitiesRecognized = data.entitiesRecognized ?? prior.entitiesRecognized;
+    write(entries.map(item => item.id === id ? {
+      ...prior,
+      ...entry(data.title, data.body, kind, id, curatedDeck),
+      date: prior.date,
+      timeStr: prior.timeStr,
+      groupDate: prior.groupDate,
+      perspective: prior.perspective,
+      favorite: data.favorite ?? item.favorite,
+      tags: tags ?? item.tags,
+      ...(entitiesRecognized?.length ? { entitiesRecognized } : {}),
+      ...(prior.demoGuide ? { demoGuide: prior.demoGuide } : {}),
+    } : item));
   },
   remove(id: string) { write(read().filter(item => item.id !== id)); },
   contacts(): {id: string; name: string; phone: string}[] { assertLocal(); return JSON.parse(localStorage.getItem(CONTACTS) ?? '[]'); },

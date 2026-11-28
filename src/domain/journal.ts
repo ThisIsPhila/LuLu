@@ -1,8 +1,11 @@
+import type { Entity } from './transform';
+
 export type Entry = {
   id: string;
   title: string;
   body: string;
   originalBody?: string;
+  originalEntities?: Entity[];
   kind: 'Journal' | 'Story';
   date: string;
   timeStr: string;

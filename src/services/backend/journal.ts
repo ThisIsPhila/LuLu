@@ -62,14 +62,15 @@ export async function saveEntry(
 }
 
 /** Update an ordinary display entry without touching any protected payload. */
-export async function updateEntry(uid: string, id: string, data: {title:string;body:string;kind?:EntryKind;curatedDeck?:string;favorite?:boolean;tags?:string[]}, firestore: Firestore = database) {
+export async function updateEntry(uid: string, id: string, data: {title:string;body:string;kind?:EntryKind;curatedDeck?:string;favorite?:boolean;tags?:string[];entitiesRecognized?:string[]}, firestore: Firestore = database) {
   if (isLocalDevelopment(uid)) { developmentJournal.update(id, data); return; }
   if (typeof uid !== 'string' || !uid || typeof id !== 'string' || !id || id.includes('/') ||
       typeof data?.title !== 'string' || data.title.length > 200 ||
       typeof data?.body !== 'string' || !data.body.trim() || data.body.length > 50000 ||
       (data.kind !== undefined && !validEntryKind(data.kind)) ||
       (data.curatedDeck !== undefined && typeof data.curatedDeck !== 'string') ||
-      (data.favorite !== undefined && typeof data.favorite !== 'boolean')) {
+      (data.favorite !== undefined && typeof data.favorite !== 'boolean') ||
+      (data.entitiesRecognized !== undefined && (!Array.isArray(data.entitiesRecognized) || data.entitiesRecognized.length > 50 || data.entitiesRecognized.some(item => typeof item !== 'string' || !item.trim() || item.length > 200)))) {
     throw new Error('Use a title up to 200 characters, write between 1 and 50,000 characters, and choose Journal or Story.');
   }
   const ref = doc(firestore, 'users', uid, 'entries', id);
@@ -86,6 +87,7 @@ export async function updateEntry(uid: string, id: string, data: {title:string;b
     ...(data.kind === undefined ? {} : { kind: data.kind }),
     ...(data.favorite === undefined ? {} : { favorite: data.favorite }),
     ...(tags === undefined ? {} : { tags }),
+    ...(data.entitiesRecognized === undefined ? {} : { entitiesRecognized: data.entitiesRecognized.map(item => item.trim()) }),
     ...(data.curatedDeck === undefined && data.kind !== 'Journal' ? {} : {
       curatedDeck: nextKind === 'Story' && curatedDeck ? curatedDeck : deleteField(),
     }),

@@ -38,12 +38,20 @@
         "Long entry"
       ],
       "demoGuide": "This demo shows the two concealment layers on one long, ordinary entry. Names, people, a workplace and places were replaced, and the first-person original was distanced into third person, so it reads as if it is about somebody else. Use the key button in the reading dock: unlock with your passkey to highlight where replacements are. The originals are never shown here. Try 'Review or add details' to correct a replacement or add one the model missed. This long entry also shows how the model handles a full week of writing at once.",
-      "createdAt": "2026-10-26T17:05:00.000Z"
+      "createdAt": "2026-10-26T17:05:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Naledi",
+        "Zanele",
+        "Vukani Logistics",
+        "Maboneng",
+        "the Nest"
+      ]
     },
     {
       "id": "demo-journal-photo-voice",
       "title": "Demo Journal, A photo and a voice note, kept hidden",
-      "body": "\ud83d\udd38\n\nShe left her phone on the table at the Nest on Saturday morning, before the street woke up. The jacaranda had dropped its flowers across the pavement in the night, and Sipho's bicycle was leaning against the wall where he always left it, front wheel turned slightly outward. She wanted to remember the exact blue of the early light. The attachment itself is not shown, and the marker stands in its place so that someone reading over her shoulder learns nothing from it.\n\n\ud83d\udd39\n\nShe was standing at the gate when she recorded it, speaking quietly so as not to wake the house. She said the flowers had come down in the night and covered the whole pavement in Maboneng. She said Sipho had promised to fix the gate hinge before Blue Moon on Sunday, and that they would walk to the market afterwards if the weather held.\n\nLater she wrote down what mattered: the hinge, the market, the flowers. The attachments stay locked with the original. What travels, what is read by default, and what any model may ever see is only this scrubbed text and these markers.",
+      "body": "🔸\n\nShe left her phone on the table at the Nest on Saturday morning, before the street woke up. The jacaranda had dropped its flowers across the pavement in the night, and Sipho's bicycle was leaning against the wall where he always left it, front wheel turned slightly outward. She wanted to remember the exact blue of the early light. The attachment itself is not shown, and the marker stands in its place so that someone reading over her shoulder learns nothing from it.\n\n🔹\n\nShe was standing at the gate when she recorded it, speaking quietly so as not to wake the house. She said the flowers had come down in the night and covered the whole pavement in Maboneng. She said Sipho had promised to fix the gate hinge before Blue Moon on Sunday, and that they would walk to the market afterwards if the weather held.\n\nLater she wrote down what mattered: the hinge, the market, the flowers. The attachments stay locked with the original. What travels, what is read by default, and what any model may ever see is only this scrubbed text and these markers.",
       "kind": "Journal",
       "protected": false,
       "perspective": "third",
@@ -54,7 +62,13 @@
         "Scrubbing"
       ],
       "demoGuide": "This demo shows that concealment is not only about text. In the default view an attached file is not displayed, only a neutral marker stands in its place. A transcript is scrubbed exactly like typed writing. Unlock with the key button in the reading dock to start a reveal session; in a real entry the media and scrub locations appear only inside that session, and are hidden again when it ends. The neutral marks are explained only in this demo guide.",
-      "createdAt": "2026-10-25T09:25:00.000Z"
+      "createdAt": "2026-10-25T09:25:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Maboneng",
+        "the Nest",
+        "Blue Moon"
+      ]
     },
     {
       "id": "demo-journal-small-details",
@@ -69,7 +83,15 @@
         "Scrubbing"
       ],
       "demoGuide": "This demo shows contextual identification: no single detail here is a name or an address, but the combination, a routine, a clinic day, a lift club, a church hall, can identify a person and a situation. LuLu is meant to assess combinations, not only words. Unlock with the key button to see which details were replaced, then use 'Review or add details' if you spot a combination the model left exposed. Nothing about the original wording is shown.",
-      "createdAt": "2026-10-24T14:10:00.000Z"
+      "createdAt": "2026-10-24T14:10:00.000Z",
+      "entitiesRecognized": [
+        "Naledi",
+        "Zanele",
+        "Vukani Logistics",
+        "Maboneng",
+        "Soweto",
+        "the Nest"
+      ]
     },
     {
       "id": "demo-story-coercive-01",
@@ -86,7 +108,15 @@
         "Part 1"
       ],
       "demoGuide": "This is Part 1 of a three-part demo Story. Each part reads like an ordinary account; the pattern only emerges across all three. Read the parts in order, then run the pattern check from the Cloud demo by selecting the three parts together: only this scrubbed text is assessed, and the result is advisory. It can suggest reading more about the behaviour, talking with Lu, or opening support options. Nothing is diagnosed and nobody is contacted.",
-      "createdAt": "2026-10-20T18:00:00.000Z"
+      "createdAt": "2026-10-20T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Zanele",
+        "Vukani Logistics",
+        "Maboneng",
+        "Soweto",
+        "the Nest"
+      ]
     },
     {
       "id": "demo-story-coercive-02",
@@ -103,7 +133,14 @@
         "Part 2"
       ],
       "demoGuide": "Part 2 of the coercive-control demo. Notice how the behaviour is now monitoring and restriction rather than concern: unannounced checks, rules about the phone, and her world getting smaller to stay manageable. On its own this part might look ambiguous; assessed together with Parts 1 and 3, the pattern becomes clearer. That is the point of the demo, patterns are read across entries, not from a single day.",
-      "createdAt": "2026-10-21T18:00:00.000Z"
+      "createdAt": "2026-10-21T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Zanele",
+        "Vukani Logistics",
+        "Maboneng",
+        "the Nest"
+      ]
     },
     {
       "id": "demo-story-coercive-03",
@@ -119,8 +156,16 @@
         "Pattern: coercive control",
         "Part 3"
       ],
-      "demoGuide": "Part 3 completes the coercive-control demo. Now run the pattern check: select Parts 1\u20133 in the Cloud demo and assess the reviewed scrubbed text. Expect an advisory signal for coercive control, with options to read more about the behaviour, talk with Lu, or open the support directory. A professional, if she ever chose one, would see only this scrubbed version, she could get help without exposing herself until she decides otherwise.",
-      "createdAt": "2026-10-22T18:00:00.000Z"
+      "demoGuide": "Part 3 completes the coercive-control demo. Now run the pattern check: select Parts 1–3 in the Cloud demo and assess the reviewed scrubbed text. Expect an advisory signal for coercive control, with options to read more about the behaviour, talk with Lu, or open the support directory. A professional, if she ever chose one, would see only this scrubbed version, she could get help without exposing herself until she decides otherwise.",
+      "createdAt": "2026-10-22T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Naledi",
+        "Zanele",
+        "Vukani Logistics",
+        "Soweto",
+        "the Nest"
+      ]
     },
     {
       "id": "demo-story-financial-01",
@@ -137,7 +182,14 @@
         "Part 1"
       ],
       "demoGuide": "Part 1 of the financial-control demo. The behaviour here is interference with money: her earnings managed by someone else, spending interrogated, small purchases treated as evidence. Read all three parts in order, then run the pattern check on the scrubbed text from the Cloud demo. The assessment is advisory, it describes the pattern in the wording; it does not decide what is true or what she should do.",
-      "createdAt": "2026-10-17T18:00:00.000Z"
+      "createdAt": "2026-10-17T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Zanele",
+        "Vukani Logistics",
+        "Maboneng",
+        "the Nest"
+      ]
     },
     {
       "id": "demo-story-financial-02",
@@ -154,7 +206,13 @@
         "Part 2"
       ],
       "demoGuide": "Part 2 of the financial-control demo: surveillance of spending, receipts as evidence, and debts manufactured out of ordinary kindness. Together with Parts 1 and 3 this is the kind of cumulative picture the Decisions assessment is built to read. Notice that every name and place is already replaced, the pattern is visible in the behaviour, not in the identities.",
-      "createdAt": "2026-10-18T18:00:00.000Z"
+      "createdAt": "2026-10-18T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Zanele",
+        "Vukani Logistics",
+        "Soweto"
+      ]
     },
     {
       "id": "demo-story-financial-03",
@@ -170,8 +228,16 @@
         "Pattern: financial control",
         "Part 3"
       ],
-      "demoGuide": "Part 3 completes the financial-control demo: interference reaching her employment itself. Run the pattern check on Parts 1\u20133 from the Cloud demo and expect an advisory signal for financial or economic control. From there she could read more about the behaviour, talk with Lu, or prepare a scrubbed copy for a professional, who would see only this version, never her name, employer or bank details, unless she chose otherwise.",
-      "createdAt": "2026-10-19T18:00:00.000Z"
+      "demoGuide": "Part 3 completes the financial-control demo: interference reaching her employment itself. Run the pattern check on Parts 1–3 from the Cloud demo and expect an advisory signal for financial or economic control. From there she could read more about the behaviour, talk with Lu, or prepare a scrubbed copy for a professional, who would see only this version, never her name, employer or bank details, unless she chose otherwise.",
+      "createdAt": "2026-10-19T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Naledi",
+        "Zanele",
+        "Vukani Logistics",
+        "Soweto",
+        "the Nest"
+      ]
     },
     {
       "id": "demo-story-threats-01",
@@ -188,7 +254,15 @@
         "Part 1"
       ],
       "demoGuide": "Part 1 of the threats-and-intimidation demo. The behaviour here is threatening language used to create fear and restrict choice, often quiet, often framed as concern or regret. Many people experience this without ever being touched, and many do not know it has a name. Read all three parts, then run the pattern check on the scrubbed text; the result is advisory only and never contacts anyone.",
-      "createdAt": "2026-10-14T18:00:00.000Z"
+      "createdAt": "2026-10-14T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Zanele",
+        "Vukani Logistics",
+        "Maboneng",
+        "Soweto",
+        "the Nest"
+      ]
     },
     {
       "id": "demo-story-threats-02",
@@ -205,7 +279,13 @@
         "Part 2"
       ],
       "demoGuide": "Part 2 of the threats demo: intimidation through objects, speed and silence, followed by calm blame. Notice the pattern is in the behaviour and its rhythm, demonstration, apology, blame, not in any identity. The assessment that reads these three parts also scores an immediate-safety cue separately; a high cue offers the support directory first. It does not raise any alert by itself.",
-      "createdAt": "2026-10-15T18:00:00.000Z"
+      "createdAt": "2026-10-15T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Vukani Logistics",
+        "Maboneng",
+        "the Nest"
+      ]
     },
     {
       "id": "demo-story-threats-03",
@@ -221,8 +301,14 @@
         "Pattern: threats",
         "Part 3"
       ],
-      "demoGuide": "Part 3 completes the threats demo with an explicit threat and an immediate-safety consideration. Run the pattern check on Parts 1\u20133: expect advisory signals for threats or intimidation and possibly the immediate-safety cue, which puts support options first. Her writing here is the reason LuLu keeps originals locked locally and shares only scrubbed copies, she can show this account to a professional without her name, road or hour attached, and decide later whether to be known.",
-      "createdAt": "2026-10-16T18:00:00.000Z"
+      "demoGuide": "Part 3 completes the threats demo with an explicit threat and an immediate-safety consideration. Run the pattern check on Parts 1–3: expect advisory signals for threats or intimidation and possibly the immediate-safety cue, which puts support options first. Her writing here is the reason LuLu keeps originals locked locally and shares only scrubbed copies, she can show this account to a professional without her name, road or hour attached, and decide later whether to be known.",
+      "createdAt": "2026-10-16T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Naledi",
+        "Vukani Logistics",
+        "Soweto"
+      ]
     },
     {
       "id": "demo-story-digital-01",
@@ -239,7 +325,13 @@
         "Part 1"
       ],
       "demoGuide": "Part 1 of the digital-monitoring demo: technology framed as help and safety becoming surveillance, passwords kept, messages read, location watched. Read all three parts in order, then run the pattern check on the scrubbed text. LuLu's own design answers this directly: originals stay encrypted on the device, and nothing about her account is visible to anyone she has not chosen.",
-      "createdAt": "2026-10-11T18:00:00.000Z"
+      "createdAt": "2026-10-11T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Zanele",
+        "Vukani Logistics",
+        "Maboneng"
+      ]
     },
     {
       "id": "demo-story-digital-02",
@@ -256,7 +348,14 @@
         "Part 2"
       ],
       "demoGuide": "Part 2 of the digital-monitoring demo: account access and message auditing, and the quiet migration of a person's real life to an unwatched channel. Combined with Parts 1 and 3 this is what the Decisions assessment scores as digital monitoring or control. Every identity here is already replaced; the behaviour is what is being read.",
-      "createdAt": "2026-10-12T18:00:00.000Z"
+      "createdAt": "2026-10-12T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Zanele",
+        "Vukani Logistics",
+        "the Nest",
+        "Blue Moon"
+      ]
     },
     {
       "id": "demo-story-digital-03",
@@ -272,8 +371,15 @@
         "Pattern: digital monitoring",
         "Part 3"
       ],
-      "demoGuide": "Part 3 completes the digital-monitoring demo. Run the pattern check on Parts 1\u20133 from the Cloud demo and expect an advisory signal for digital monitoring or control. Note what her account demonstrates about LuLu itself: a record can be written, kept and understood while the writer stays unexposed, and revealed to another person only scrubbed, only by her choice.",
-      "createdAt": "2026-10-13T18:00:00.000Z"
+      "demoGuide": "Part 3 completes the digital-monitoring demo. Run the pattern check on Parts 1–3 from the Cloud demo and expect an advisory signal for digital monitoring or control. Note what her account demonstrates about LuLu itself: a record can be written, kept and understood while the writer stays unexposed, and revealed to another person only scrubbed, only by her choice.",
+      "createdAt": "2026-10-13T18:00:00.000Z",
+      "entitiesRecognized": [
+        "Sipho",
+        "Zanele",
+        "Vukani Logistics",
+        "Soweto",
+        "the Nest"
+      ]
     }
   ]
 }
