@@ -1,16 +1,16 @@
-.account-linking { display:grid; gap:16px; padding:20px; border:1px solid #ded7ca; border-radius:20px; background:#fffdf8; color:#343830; font:500 13px/1.5 'DM Sans',sans-serif; }
-.account-linking-heading span { color:#78816e; font-size:10px; font-weight:800; letter-spacing:.12em; }
-.account-linking-heading h2 { margin:5px 0; font:400 24px/1.15 'Literata',Georgia,serif; }
-.account-linking-heading p,.account-linking-note { margin:0; color:#74766d; }
-.account-linking-method { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 0; border-top:1px solid #ece7dd; }
+.account-linking { display:grid; gap:16px; padding:20px; border:1.5px solid rgba(36, 50, 58, 0.2); border-radius:18px; background:var(--paper-bg); color:var(--ink); font:500 13px/1.5 var(--font-sans); box-shadow:0 4px 14px rgba(24,44,54,.05); }
+.account-linking-heading span { color:var(--cover-bg); font-size:10px; font-weight:800; letter-spacing:.12em; }
+.account-linking-heading h2 { margin:5px 0; font:400 22px/1.15 var(--font-hand); color:var(--tab-active); }
+.account-linking-heading p,.account-linking-note { margin:0; color:var(--ink-muted); }
+.account-linking-method { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 0; border-top:1px solid var(--rule); }
 .account-linking-method>div:first-child { display:grid; gap:2px; }
-.account-linking-method span { color:#74766d; font-size:12px; }
-.account-linking button { min-height:38px; padding:0 15px; border:1px solid #d7d4c8; border-radius:22px; color:#343830; background:#f8f6ef; font:700 12px 'DM Sans',sans-serif; cursor:pointer; }
+.account-linking-method span { color:var(--ink-muted); font-size:12px; }
+.account-linking button { min-height:38px; padding:0 15px; border:1.5px solid rgba(36, 50, 58, 0.22); border-radius:999px; color:var(--cover-bg); background:var(--stone-100); font:700 12px var(--font-sans); cursor:pointer; }
 .account-linking button:disabled { opacity:.5; cursor:not-allowed; }
-.account-linking button:focus-visible,.account-linking input:focus-visible { outline:3px solid #7f8e76; outline-offset:2px; }
+.account-linking button:focus-visible,.account-linking input:focus-visible { outline:3px solid var(--cover-bg); outline-offset:2px; }
 .account-linking-form { display:grid; gap:12px; }
-.account-linking-form label { display:grid; gap:6px; color:#62655d; font-size:12px; font-weight:700; }
-.account-linking-form input { box-sizing:border-box; width:100%; min-height:42px; padding:9px 12px; border:1px solid #d9d5ca; border-radius:12px; color:#343830; background:#fffefa; font:500 14px 'DM Sans',sans-serif; }
+.account-linking-form label { display:grid; gap:6px; color:var(--cover-bg); font-size:12px; font-weight:700; }
+.account-linking-form input { box-sizing:border-box; width:100%; min-height:42px; padding:9px 12px; border:1.5px solid var(--rule); border-radius:12px; color:var(--ink); background:var(--paper-bg); font:500 14px var(--font-sans); }
 .account-linking-form button { justify-self:start; }
 .account-linking-actions { display:flex; flex-wrap:wrap; gap:7px; }
 .account-linking-native-guide { display:grid; gap:10px; justify-items:start; }

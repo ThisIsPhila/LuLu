@@ -12,10 +12,10 @@
 .private-paragraph-concealed {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid var(--stone-300, #ded8cc);
-  border-radius: 14px;
-  background: #fbf8f2;
-  color: var(--ink, #242421);
+  border: 1px solid var(--rule, #D6DEE4);
+  border-radius: 13px;
+  background: var(--paper-bg, #FDFDFB);
+  color: var(--ink, #24323A);
   font: 16px/1.55 var(--font-serif, Georgia, serif);
 }
 
@@ -34,7 +34,7 @@
   gap: 6px;
   padding: 10px 14px;
   cursor: pointer;
-  color: #827c72;
+  color: var(--ink-muted, #6C7A84);
   text-align: left;
 }
 
@@ -48,7 +48,7 @@
 }
 
 .private-paragraph-reveal-label {
-  color: #625d54;
+  color: var(--ink-muted, #6C7A84);
   font: 11px/1.3 var(--font-heading, sans-serif);
 }
 
@@ -56,10 +56,10 @@
   justify-self: start;
   min-height: 38px;
   padding: 0 13px;
-  border: 1px solid rgba(75, 86, 74, .38);
+  border: 1px solid rgba(40, 68, 80, 0.28);
   border-radius: 11px;
-  background: #e7eae1;
-  color: #3c493b;
+  background: var(--soft-blue, #CFDCE4);
+  color: var(--tab-active, #1B3644);
   font: 600 12px var(--font-heading, sans-serif);
   cursor: pointer;
 }
@@ -67,7 +67,7 @@
 .private-paragraph-active:focus-visible,
 .private-paragraph-concealed:focus-visible,
 .private-paragraph-add:focus-visible {
-  outline: 2px solid #4b564a;
+  outline: 2px solid var(--cover-bg, #284450);
   outline-offset: 2px;
 }
 
