@@ -1,5 +1,65 @@
 export type AppTheme = 'light' | 'dark';
 export type ThemePreference = AppTheme | 'system';
+export type NotebookTheme = 'slate' | 'beige' | 'forest';
+
+export const NOTEBOOK_THEMES: readonly {
+  id: NotebookTheme;
+  label: string;
+  shortLabel: string;
+  description: string;
+  swatches: readonly [string, string, string];
+}[] = [
+  {
+    id: 'slate',
+    label: 'Slate Studio',
+    shortLabel: 'SLATE',
+    description: 'Cool studio desk with slate-teal hardcover and crisp paper.',
+    swatches: ['#DCE5EC', '#284450', '#F8E79E'],
+  },
+  {
+    id: 'beige',
+    label: 'Warm Beige',
+    shortLabel: 'BEIGE',
+    description: 'Warm linen desk with walnut-stone cover and sage accents.',
+    swatches: ['#E7E0D2', '#5C5245', '#7B896D'],
+  },
+  {
+    id: 'forest',
+    label: 'Deep Forest',
+    shortLabel: 'FOREST',
+    description: 'Deep forest desk with botanical green cover and archival paper.',
+    swatches: ['#18241D', '#25382C', '#8FA584'],
+  },
+];
+
+const NOTEBOOK_THEME_STORAGE_KEY = 'lulu.notebook.theme';
+let sessionNotebookTheme: NotebookTheme = 'slate';
+
+export function isNotebookTheme(value: unknown): value is NotebookTheme {
+  return value === 'slate' || value === 'beige' || value === 'forest';
+}
+
+export function readNotebookTheme(): NotebookTheme {
+  try {
+    const raw = localStorage.getItem(NOTEBOOK_THEME_STORAGE_KEY);
+    if (isNotebookTheme(raw)) {
+      sessionNotebookTheme = raw;
+      return raw;
+    }
+  } catch {
+    // Fall back to session theme if storage is unavailable.
+  }
+  return sessionNotebookTheme;
+}
+
+export function writeNotebookTheme(theme: NotebookTheme): void {
+  sessionNotebookTheme = theme;
+  try {
+    localStorage.setItem(NOTEBOOK_THEME_STORAGE_KEY, theme);
+  } catch {
+    // Theme remains active for this session if local storage is unavailable.
+  }
+}
 
 export type AppPreferences = {
   /** The device's saved choice. `system` means follow the OS. */

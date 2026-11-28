@@ -1,12 +1,91 @@
-.lulu-loading-screen { position:relative; isolation:isolate; box-sizing:border-box; min-height:100dvh; display:grid; place-items:center; overflow:hidden; padding:max(28px,env(safe-area-inset-top)) 24px max(36px,env(safe-area-inset-bottom)); color:#fff; background:#252720; font:500 14px/1.45 var(--font-heading,'DM Sans',sans-serif); }
-.lulu-loading-landscape,.lulu-loading-tone { position:absolute; z-index:-1; inset:-18px; }
-.lulu-loading-landscape { background-position:center; background-size:cover; transform:scale(1.04); filter:none !important; }
-.lulu-loading-tone { inset:0; }
-.lulu-loading-content { display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; text-shadow:0 2px 6px #0009; }
-.lulu-loading-wordmark { width:92px; height:auto; filter:drop-shadow(0 2px 5px #0006); }
-.lulu-loading-content > span { letter-spacing:.01em; }
-.lulu-loading-indicator { width:18px; height:18px; margin-top:5px; border:1.5px solid #ffffff75; border-top-color:#fff; border-radius:50%; animation:lulu-loading-spin 1s linear infinite; }
-@keyframes lulu-loading-spin { to { transform:rotate(360deg); } }
-@media (max-height:620px) { .lulu-loading-content { gap:8px; } }
-@media (prefers-reduced-motion:reduce) { .lulu-loading-indicator { animation:none; border-top-color:#ffffff75; } }
-:root[data-lulu-reduce-motion="true"] .lulu-loading-indicator { animation:none; border-top-color:#ffffff75; }
+.lulu-loading-screen {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: max(28px, env(safe-area-inset-top)) 24px max(36px, env(safe-area-inset-bottom));
+  color: #24323A;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(255, 255, 255, 0.42), transparent 55%),
+    radial-gradient(circle at 85% 85%, rgba(40, 68, 80, 0.09), transparent 50%),
+    #DCE5EC;
+  font: 600 14px/1.45 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.lulu-loading-screen.is-dark {
+  color: #EDF3F7;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(45, 96, 114, 0.22), transparent 52%),
+    #0D171E;
+}
+
+.lulu-loading-notebook {
+  width: min(320px, 100%);
+  padding: 12px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #2d4c59 0%, #284450 55%, #203843 100%);
+  box-shadow:
+    0 24px 54px rgba(22, 42, 52, 0.24),
+    inset 0 1px 1px rgba(255, 255, 255, 0.16);
+}
+
+.lulu-loading-screen.is-dark .lulu-loading-notebook {
+  background: linear-gradient(160deg, #1E3A47 0%, #162B36 55%, #0F2028 100%);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.5);
+}
+
+.lulu-loading-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 34px 24px;
+  border-radius: 13px;
+  background-color: #FDFDFB;
+  background-image: radial-gradient(#C4CED6 1.2px, transparent 1.2px);
+  background-size: 18px 18px;
+  text-align: center;
+}
+
+.lulu-loading-screen.is-dark .lulu-loading-page {
+  background-color: #142129;
+  background-image: radial-gradient(rgba(147, 196, 209, 0.18) 1.2px, transparent 1.2px);
+}
+
+.lulu-loading-wordmark {
+  width: 90px;
+  height: auto;
+}
+
+.lulu-loading-label {
+  font-family: 'Short Stack', 'Patrick Hand', cursive;
+  font-size: 15px;
+  color: #284450;
+}
+
+.lulu-loading-screen.is-dark .lulu-loading-label {
+  color: #CFDCE4;
+}
+
+.lulu-loading-indicator {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 2px solid rgba(40, 68, 80, 0.22);
+  border-top-color: #284450;
+  border-radius: 50%;
+  animation: lulu-loading-spin 1s linear infinite;
+}
+
+.lulu-loading-screen.is-dark .lulu-loading-indicator {
+  border-color: rgba(147, 196, 209, 0.25);
+  border-top-color: #93C4D1;
+}
+
+@keyframes lulu-loading-spin { to { transform: rotate(360deg); } }
+@media (max-height: 620px) { .lulu-loading-page { padding: 26px 20px; gap: 8px; } }
+@media (prefers-reduced-motion: reduce) { .lulu-loading-indicator { animation: none; } }
+:root[data-lulu-reduce-motion="true"] .lulu-loading-indicator { animation: none; }

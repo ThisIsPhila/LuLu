@@ -1,58 +1,298 @@
-/* LuLu's dark appearance keeps the same warm paper and sage character. */
+/* LuLu's appearance + three selectable hardcover notebook themes (`slate`, `beige`, `forest`). */
 :root[data-lulu-theme="light"] {
   color-scheme: light;
 }
 
+/* Warm Beige — Tactile Linen Notebook */
+:root[data-notebook-theme="beige"] {
+  --desk-bg: #E7E0D2;
+  --cover-bg: #5C5245;
+  --cover-edge: #40382E;
+  --paper-bg: #FAF7F0;
+  --paper: #FAF7F0;
+  --stone-50: #FAF7F0;
+  --stone-100: #F4EFE3;
+  --stone-200: #E5DEC9;
+  --stone-300: #CFC5AE;
+  --stone-400: #9C927E;
+  --stone-500: #6F6758;
+  --stone-600: #4A4338;
+  --rule: #E3DBCA;
+  --rule-strong: #C9BDA6;
+  --ink: #2C2A25;
+  --ink-muted: #6C6558;
+  --ink-faint: #988F7F;
+  --ink-soft: #4A443A;
+  --sage: #7B896D;
+  --sage-light: #E9EDE3;
+  --sage-dark: #5A674E;
+  --sage-surface: #EFF2EA;
+  --tab-active: #7B896D;
+  --highlight-yellow: #EFE5BA;
+  --app-bg: #E7E0D2;
+  --app-surface: #FAF7F0;
+  --app-card: #F4EFE3;
+  --app-card-raised: #FCF9F4;
+  --app-border: #DDD4C1;
+  --app-text: #2C2A25;
+  --app-muted: #6C6558;
+  --app-faint: #988F7F;
+  --app-sage: #7B896D;
+  --app-sage-surface: #EFF2EA;
+}
+
+/* Deep Forest — Editorial Olive & Cream Studio */
+:root[data-notebook-theme="forest"] {
+  --desk-bg: #18241D;
+  --cover-bg: #25382C;
+  --cover-edge: #131D17;
+  --paper-bg: #F5F2EA;
+  --paper: #F5F2EA;
+  --stone-50: #F5F2EA;
+  --stone-100: #ECE8DD;
+  --stone-200: #DCD7C8;
+  --stone-300: #C3BEB0;
+  --stone-400: #8B9388;
+  --stone-500: #5E6A5F;
+  --stone-600: #3D4B41;
+  --rule: #DFDBD0;
+  --rule-strong: #BFC4B8;
+  --ink: #223027;
+  --ink-muted: #5A6A5F;
+  --ink-faint: #849388;
+  --ink-soft: #38493E;
+  --sage: #8FA584;
+  --sage-light: #E5ECE2;
+  --sage-dark: #4B6448;
+  --sage-surface: #EBF0E8;
+  --tab-active: #4B6448;
+  --highlight-yellow: #E8DFB5;
+  --app-bg: #18241D;
+  --app-surface: #F5F2EA;
+  --app-card: #ECE8DD;
+  --app-card-raised: #FAF8F2;
+  --app-border: #D5D1C5;
+  --app-text: #223027;
+  --app-muted: #5A6A5F;
+  --app-faint: #849388;
+  --app-sage: #4B6448;
+  --app-sage-surface: #EBF0E8;
+}
+
+:root[data-notebook-theme="forest"] .studio-topbar-nav,
+:root[data-notebook-theme="forest"] .studio-topbar-nav .studio-pill,
+:root[data-notebook-theme="forest"] .studio-topbar-nav .ordinary-header-logo,
+:root[data-notebook-theme="forest"] .studio-topbar-nav .topbar-circle-btn {
+  color: #EDF2EA;
+}
+
+:root[data-notebook-theme="forest"] .studio-topbar-nav .studio-pill,
+:root[data-notebook-theme="forest"] .studio-topbar-nav .topbar-circle-btn {
+  background: rgba(37, 56, 44, 0.88);
+  border-color: rgba(143, 165, 132, 0.28);
+}
+
+:root[data-notebook-theme="forest"] .studio-topbar-nav .ordinary-header-logo .lulu-wordmark {
+  filter: brightness(0) invert(0.95);
+}
+
 :root[data-lulu-theme="dark"] {
   color-scheme: dark;
-  --paper: #24251f;
-  --stone-50: #24251f;
-  --stone-100: #292b25;
-  --stone-200: #363930;
-  --stone-300: #41443b;
-  --stone-400: #777b6f;
-  --stone-500: #a3a397;
-  --stone-600: #c2beb2;
-  --ink: #f2eee4;
-  --ink-muted: #c4c0b5;
-  --ink-faint: #9b9b90;
-  --ink-soft: #ded9cc;
-  --sage: #aab39a;
-  --sage-light: #3b4235;
-  --sage-dark: #bdc7ad;
-  --sage-surface: #30372d;
-  --shadow-tactile-card: 0 8px 24px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.035);
-  --shadow-tactile-well: inset 0 1.5px 3px rgba(0,0,0,.24);
-  --shadow-dock: 0 14px 32px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.045);
+  --desk-bg: #0D171E;
+  --cover-bg: #1B3340;
+  --cover-edge: #0F2029;
+  --paper-bg: #142129;
+  --paper: #142129;
+  --stone-50: #142129;
+  --stone-100: #192933;
+  --stone-200: #213440;
+  --stone-300: #2C4352;
+  --stone-400: #557080;
+  --stone-500: #8FA4B2;
+  --stone-600: #B9C8D2;
+  --rule: #2A404E;
+  --rule-strong: #4F6B7C;
+  --ink: #EDF3F7;
+  --ink-muted: #A9BBC7;
+  --ink-faint: #7E94A3;
+  --ink-soft: #CFDCE4;
+  --sage: #86B3BD;
+  --sage-light: #223B46;
+  --sage-dark: #A8D0DA;
+  --sage-surface: #1B313B;
+  --tab-active: #2D6072;
+  --highlight-yellow: rgba(248, 231, 158, 0.24);
+  --shadow-tactile-card: 0 8px 24px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 255, 255, .04);
+  --shadow-tactile-well: inset 0 1.5px 3px rgba(0, 0, 0, .3);
+  --shadow-dock: 0 14px 32px rgba(0, 0, 0, .44), inset 0 1px rgba(255, 255, 255, .05);
+}
+
+:root[data-notebook-theme="beige"][data-lulu-theme="dark"] {
+  --desk-bg: #171410;
+  --cover-bg: #3D352B;
+  --cover-edge: #241F19;
+  --paper-bg: #1F1B16;
+  --paper: #1F1B16;
+  --stone-50: #1F1B16;
+  --stone-100: #28231D;
+  --stone-200: #332D25;
+  --stone-300: #463E33;
+  --stone-400: #6E6455;
+  --stone-500: #A59B8A;
+  --stone-600: #D1C8B9;
+  --rule: #3B342A;
+  --rule-strong: #625849;
+  --ink: #F3EDE2;
+  --ink-muted: #B8AE9E;
+  --ink-faint: #8A8173;
+  --ink-soft: #DDD5C7;
+  --sage: #9EB08D;
+  --sage-light: #2B3325;
+  --sage-dark: #BFD0B0;
+  --sage-surface: #252C20;
+  --tab-active: #6B785E;
+  --highlight-yellow: rgba(239, 229, 186, 0.24);
+}
+
+:root[data-notebook-theme="forest"][data-lulu-theme="dark"] {
+  --desk-bg: #0E1611;
+  --cover-bg: #25382C;
+  --cover-edge: #121C16;
+  --paper-bg: #152019;
+  --paper: #152019;
+  --stone-50: #152019;
+  --stone-100: #1C2A21;
+  --stone-200: #24362B;
+  --stone-300: #32493A;
+  --stone-400: #5A7362;
+  --stone-500: #93A899;
+  --stone-600: #C2D2C6;
+  --rule: #2A3F32;
+  --rule-strong: #4B6654;
+  --ink: #EDF2EA;
+  --ink-muted: #A9BCAE;
+  --ink-faint: #7E9284;
+  --ink-soft: #D3DFD6;
+  --sage: #8FA584;
+  --sage-light: #223228;
+  --sage-dark: #B2C7A8;
+  --sage-surface: #1B2920;
+  --tab-active: #4B6448;
+  --highlight-yellow: rgba(232, 223, 181, 0.22);
 }
 
 :root[data-lulu-theme="dark"] body {
-  color: #f2eee4;
-  background: #191a16;
+  color: var(--ink);
+  background: var(--desk-bg);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) {
-  --app-bg: #1d1f1a;
-  --app-surface: #24261f;
-  --app-card: #292b25;
-  --app-card-raised: #30332b;
-  --app-border: #41443b;
-  --app-text: #f2eee4;
-  --app-muted: #c1beb2;
-  --app-faint: #98998e;
-  --app-sage: #b7c1a7;
-  --app-sage-surface: #353c31;
+  --app-bg: var(--desk-bg);
+  --app-surface: var(--paper-bg);
+  --app-card: var(--stone-100);
+  --app-card-raised: var(--stone-200);
+  --app-border: var(--stone-300);
+  --app-text: var(--ink);
+  --app-muted: var(--ink-muted);
+  --app-faint: var(--ink-faint);
+  --app-sage: var(--sage);
+  --app-sage-surface: var(--sage-surface);
   color: var(--app-text);
   background:
-    radial-gradient(ellipse at 16% 10%, rgba(116, 126, 96, .12), transparent 38%),
-    radial-gradient(ellipse at 86% 82%, rgba(105, 81, 60, .11), transparent 34%),
-    var(--app-bg);
+    radial-gradient(circle at 18% 12%, rgba(255, 255, 255, .04), transparent 44%),
+    radial-gradient(circle at 86% 84%, rgba(0, 0, 0, .24), transparent 40%),
+    var(--desk-bg);
 }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lulu-viewport-shell {
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .notebook-cover {
+  background: linear-gradient(160deg, var(--cover-bg) 0%, var(--cover-edge) 100%);
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.55),
+    0 8px 20px rgba(0, 0, 0, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.1),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .notebook-spread {
+  background-color: var(--paper-bg);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .paper-dot {
+  background-color: var(--paper-bg);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.2px, transparent 1.2px);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .paper-grid {
+  background-color: var(--paper-bg);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .notebook-spine {
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.08) 30%,
+    rgba(0, 0, 0, 0.26) 48%,
+    rgba(0, 0, 0, 0.35) 50%,
+    rgba(0, 0, 0, 0.22) 53%,
+    rgba(0, 0, 0, 0.05) 72%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.studio-pill, .studio-btn, .studio-paper-group, .topbar-circle-btn, .floating-section-dock) {
+  color: #E2EEF4;
+  background: rgba(25, 41, 51, 0.92);
+  border-color: rgba(147, 196, 209, 0.22);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.studio-btn:hover, .topbar-circle-btn:hover) {
+  background: #223846;
+  color: #FFFFFF;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .studio-btn.is-active,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .studio-paper-btn.is-active {
+  background: #2D6072;
+  border-color: #4F8FA6;
+  color: #FFFFFF;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .studio-paper-btn {
+  color: #9FB5C2;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .floating-section-dock .dock-item-btn {
+  color: #9FB5C2;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .floating-section-dock .dock-item-btn.active {
+  background: rgba(45, 96, 114, 0.45);
+  color: #FFFFFF;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .floating-section-dock .dock-compose-btn {
+  background: #2D6072;
+  color: #FFFFFF;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .highlighter-strip {
+  color: #FFF7D6;
+}
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .highlighter-strip::before {
+  background: rgba(248, 231, 158, 0.22);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lulu-viewport-shell:not(.notebook-desk-shell) {
   color: var(--app-text);
   background: var(--app-bg);
-  box-shadow: 0 0 54px rgba(0,0,0,.3);
+  box-shadow: 0 0 54px rgba(0, 0, 0, .35);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.desktop-web-wrapper, .app-content) {
@@ -60,32 +300,45 @@
   background: transparent;
 }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.desktop-sidebar, .mobile-bottom-nav, .stitch-topbar, .ordinary-navigation-header, .stitch-bottom-dock, .circular-reader-dock) {
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.desktop-sidebar, .mobile-bottom-nav, .stitch-bottom-dock, .circular-reader-dock) {
   color: var(--app-text);
-  background: rgba(38, 40, 34, .94);
-  border-color: rgba(160, 164, 143, .2);
-  box-shadow: 0 -8px 26px rgba(0,0,0,.18);
+  background: rgba(25, 41, 51, .94);
+  border-color: rgba(147, 196, 209, .24);
+  box-shadow: 0 -8px 26px rgba(0, 0, 0, .26);
   backdrop-filter: blur(18px);
 }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.stitch-journal-home, .stitch-main-stream, .story-leaves-screen, .profile-settings-page, .privacy-settings-page, .privacy-demo-page, .cloud-privacy-page, .owner-ai-access-page, .inspector-screen, .transform-protect-screen, .protected-writing-screen, .private-journal-page) {
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.stitch-journal-home, .stitch-main-stream, .story-leaves-screen, .profile-settings-page, .privacy-settings-page, .privacy-demo-page, .cloud-privacy-page, .owner-ai-access-page, .inspector-screen, .transform-protect-screen, .protected-writing-screen) {
   color: var(--app-text);
-  background: var(--app-bg);
+  background: transparent;
 }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(h1, h2, h3, h4, .greeting-headline, .leaves-page-title, .library-view-title-row h1, .entry-title, .stack-card-quote, .collection-stack-title, .collection-spread-heading h2, .deck-title, .leaf-title, .reading-main-title, .library-item-copy h3, .profile-settings-copy strong, .canvas-title, .privacy-model-card h2, .owner-ai-account-card h2) {
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .private-journal-page {
+  color: var(--app-text);
+  background: #142129;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(h1, h2, h3, h4, .greeting-headline, .leaves-page-title, .library-view-title-row h1, .entry-title, .stack-card-quote, .collection-stack-title, .collection-spread-heading h2, .deck-title, .leaf-title, .reading-main-title, .library-item-copy h3, .profile-settings-copy strong, .canvas-title, .privacy-model-card h2, .owner-ai-account-card h2, .home-kpi-value, .home-latest-writing-heading h2) {
   color: var(--app-text);
 }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(p, small, label, time, .greeting-sub, .temporal-date, .collection-stack-count, .collection-stack-preview, .collection-spread-heading span, .entry-snippet, .stack-card-footer, .leaf-excerpt, .leaf-footer-row, .deck-snippet, .library-view-title-row p, .library-view-kicker, .library-results-heading, .library-item-copy p, .library-item-copy time, .profile-settings-copy small, .profile-settings-note, .profile-settings-kicker, .privacy-settings-header > p, .privacy-model-card p, .privacy-cloud-card p, .owner-ai-account-card p) {
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(p, small, label, time, .greeting-sub, .temporal-date, .collection-stack-count, .collection-stack-preview, .collection-spread-heading span, .entry-snippet, .stack-card-footer, .leaf-excerpt, .leaf-footer-row, .deck-snippet, .library-view-title-row p, .library-view-kicker, .library-results-heading, .library-item-copy p, .library-item-copy time, .profile-settings-copy small, .profile-settings-note, .profile-settings-kicker, .privacy-settings-header > p, .privacy-model-card p, .privacy-cloud-card p, .owner-ai-account-card p, .home-kpi-sub, .home-latest-writing-heading span) {
   color: var(--app-muted);
 }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.daily-reflection-card, .quick-entry-well, .home-quick-action, .collection-stack-face, .collection-stack-sheet, .collection-leaf, .stack-layer, .stack-card-front, .entry-row-card, .curated-deck-card, .leaf-card, .library-item-form, .library-item-card, .profile-settings-card, .privacy-model-card, .privacy-cloud-card, .owner-ai-account-card, .inspector-entity-card, .privacy-level-card, .original-entry-card, .composer-processing-panel, .composer-input-dock, .private-journal-history-card, .private-disclosure-review, .sanctuary-screen .sanctuary-card, .ordinary-mobile-menu-panel, .owner-notification-panel, .owner-notification-toast, .judge-invite-card) {
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-kpi-kicker {
+  color: #93C4D1;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-kpi-card--blue { background: rgba(34, 62, 78, 0.72); border-color: #35586C; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-kpi-card--cream { background: rgba(74, 66, 40, 0.55); border-color: #6B5F3B; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-kpi-card--sage { background: rgba(33, 66, 62, 0.65); border-color: #37615D; }
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.daily-reflection-card, .quick-entry-well, .home-quick-action, .collection-stack-face, .collection-stack-sheet, .collection-leaf, .stack-layer, .stack-card-front, .entry-row-card, .curated-deck-card, .leaf-card, .library-item-form, .library-item-card, .profile-settings-card, .privacy-model-card, .privacy-cloud-card, .owner-ai-account-card, .inspector-entity-card, .privacy-level-card, .original-entry-card, .composer-processing-panel, .composer-input-dock, .private-journal-history-card, .private-disclosure-review, .sanctuary-screen .sanctuary-card, .ordinary-mobile-menu-panel, .owner-notification-panel, .owner-notification-toast, .judge-invite-card, .clarity-rhythm-card, .home-latest-writing-empty) {
   color: var(--app-text);
   background: var(--app-card);
   border-color: var(--app-border);
-  box-shadow: 0 8px 24px rgba(0,0,0,.16), inset 0 1px rgba(255,255,255,.025);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .2), inset 0 1px rgba(255, 255, 255, .03);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.collection-stack-sheet, .stack-layer, .daily-reflection-card) {
@@ -96,17 +349,9 @@
   background: linear-gradient(155deg, var(--app-card-raised), var(--app-card));
 }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .collection-leaf-meta {
-  color: #c5c7bb;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .collection-leaf-excerpt {
-  color: #dedbd1;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .collection-leaf-action {
-  color: #d7dfca;
-}
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .collection-leaf-meta { color: #9FB4C2; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .collection-leaf-excerpt { color: #D4E1E9; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .collection-leaf-action { color: #93C4D1; }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .collection-spread-empty {
   color: var(--app-muted);
@@ -115,93 +360,55 @@
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.stack-card-footer, .card-bottom-shelf, .journal-tabs, .reading-story-sequence, .profile-settings-row + .profile-settings-row, .profile-settings-link, .profile-settings-signout) {
-  border-color: rgba(171, 176, 154, .18);
+  border-color: rgba(147, 196, 209, .18);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, .leaves-search-well, .home-search-input, .library-search-input, .support-search-input) {
   color: var(--app-text);
-  background-color: #20221d;
+  background-color: #101B22;
   border-color: var(--app-border);
   caret-color: var(--app-sage);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(input, textarea, select)::placeholder {
-  color: #939489;
+  color: #79909E;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.tab-pill, .filter-pill-stitch, .filter-pill, .library-item-secondary, .library-item-delete-confirm button, .ordinary-mobile-menu-panel button, .reading-sequence-step, .icon-btn-round, .profile-settings-back) {
   color: var(--app-muted);
-  background: #2b2e27;
+  background: #1B2C36;
   border-color: var(--app-border);
   box-shadow: none;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.tab-pill.active, .filter-pill-stitch.active, .filter-pill.active, .journal-source-switch button.active, .original-pill-toggle.active, .ordinary-mobile-menu-panel button[aria-current="page"], .ordinary-desktop-links button[aria-current="page"]) {
-  color: #f0eee4;
-  background: #3a4235;
-  border-color: #66715d;
-  box-shadow: inset 0 1px rgba(255,255,255,.06);
+  color: #FFFFFF;
+  background: #2D6072;
+  border-color: #5390A6;
+  box-shadow: inset 0 1px rgba(255, 255, 255, .1);
 }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-desktop-links button {
-  color: var(--app-muted);
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  box-shadow: none;
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.count-pill-stitch, .lock-indicator, .profile-settings-icon, .appearance-grid button[aria-pressed="true"], .card-tag, .deck-tag, .leaf-tags-group .leaf-tag-pill, .entity-chip-pill, .identified-entities-card, .author-unmasked-banner, .clarity-icon-circle) {
+  color: #DCEAF2;
+  background: #1E323E;
+  border-color: rgba(147, 196, 209, .32);
 }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-desktop-links button:hover {
-  color: var(--app-text);
-  background: transparent;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-desktop-links button[aria-current="page"] {
-  color: var(--app-text);
-  background: transparent;
-  border-color: transparent;
-  border-bottom-color: var(--app-sage);
-  box-shadow: none;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-navigation-header.is-floating {
-  color: var(--app-text);
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-navigation-header.is-floating::before {
-  background: #262822;
-  border-color: rgba(160, 164, 143, .24);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-navigation-header {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.count-pill-stitch, .lock-indicator, .profile-settings-icon, .appearance-grid button[aria-pressed="true"], .card-tag, .deck-tag, .leaf-tags-group .leaf-tag-pill, .entity-chip-pill, .identified-entities-card, .author-unmasked-banner) {
-  color: #d9e0d1;
-  background: #343a31;
-  border-color: rgba(173, 184, 157, .32);
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .clarity-bars-visualizer span {
+  background: #93C4D1;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .reflection-tag {
-  color: #d9e0d1;
-  background: #343a31;
-  border-color: #58634f;
+  color: #FFF2B8;
+  background: rgba(248, 231, 158, 0.16);
+  border-color: rgba(248, 231, 158, 0.35);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.dock-compose-btn, .sidebar-new-btn, .save-protected-btn, .done-pill-btn, .dock-lock-action, .btn-pill-action.primary, .confirm-apply-btn, .library-item-add, .library-item-primary, .oj-primary) {
-  color: #22251f;
-  background: linear-gradient(155deg, #c4cdb7, #9eaa91);
-  border-color: #87937b;
-  box-shadow: 0 5px 18px rgba(0,0,0,.24), inset 0 1px rgba(255,255,255,.32);
+  color: #FFFFFF;
+  background: linear-gradient(155deg, #346F84, #255161);
+  border-color: #4D8DA3;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .3), inset 0 1px rgba(255, 255, 255, .2);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.nav-tab-btn, .nav-tab-btn.active, .icon-btn, .collection-stack-top, .collection-stack-chevron, .profile-settings-value, .profile-settings-status, .profile-settings-link > svg, .library-clear-search, .library-reset-filters, .library-topic-label, .quick-entry-well, .home-quick-action) {
@@ -209,43 +416,43 @@
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.quick-entry-well:hover, .home-quick-action:hover, .entry-row-card:hover, .profile-settings-link:hover, .library-item-secondary:hover, .collection-leaf:hover, .ordinary-mobile-menu-panel button:hover) {
-  background-color: #34372f;
-  border-color: #58604e;
+  background-color: #213542;
+  border-color: #476C80;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-settings-signout {
-  color: #d5a89b;
+  color: #F0A99B;
   background: transparent;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.profile-photo-picker, .profile-save-button, .profile-use-system) {
-  color: #e6e5dc;
-  background: #34372f;
-  border-color: #505449;
+  color: #DCEAF2;
+  background: #1B2C36;
+  border-color: #324C5C;
 }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.profile-photo-picker:hover, .profile-save-button:hover:not(:disabled), .profile-use-system:hover:not(:disabled)) {
-  color: #f3f0e7;
-  background: #3d4237;
-  border-color: #68735d;
+  color: #FFFFFF;
+  background: #253D4B;
+  border-color: #538096;
 }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-settings-toggle {
-  border-color: #5d6255;
-  background: #3d4038;
+  border-color: #3D5A6B;
+  background: #1B2C36;
 }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-settings-toggle::after {
-  background: #eeece2;
+  background: #EDF3F7;
 }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-settings-toggle:checked {
-  border-color: #9eab8f;
-  background: #9eab8f;
+  border-color: #4F8FA6;
+  background: #2D6072;
 }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-settings-toggle:checked::after {
-  background: #24261f;
+  background: #FFFFFF;
 }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-photo-preview {
-  color: #d8ddcf;
-  background: #34372f;
-  border-color: #505449;
+  color: #DCEAF2;
+  background: #1B2C36;
+  border-color: #324C5C;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-settings-name input,
@@ -253,114 +460,184 @@
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .library-item-form textarea,
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-mobile-menu-panel button {
   color: var(--app-text);
-  background: #20221d;
+  background: #101B22;
   border-color: var(--app-border);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-notification-badge {
-  color: #20221d;
-  background: #b8c3a8;
+  color: #0D171E;
+  background: #F8E79E;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .global-toast-stitch {
-  color: #e0e5d8;
-  background: #2d342a;
-  border-color: #4a5745;
-  box-shadow: 0 12px 30px rgba(0,0,0,.32);
+  color: #EDF3F7;
+  background: #1B3340;
+  border-color: #4D8DA3;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .38);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .pull-refresh-indicator {
-  color: #d9e0d1;
-  background: #30372e;
+  color: #DCEAF2;
+  background: #1B3340;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .pull-refresh-icon > span {
-  color: #eeeae0;
-  background: #292b25;
+  color: #EDF3F7;
+  background: #142129;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.account-linking, .protected-gate-dialog, .private-quick-card, .lu-dock-expanded, .lulu-guide-panel) {
-  color: #f2eee4;
-  background: #292b25;
-  border-color: #41443b;
-  box-shadow: 0 18px 55px rgba(0,0,0,.38);
+  color: #EDF3F7;
+  background: #192832;
+  border-color: #2C4352;
+  box-shadow: 0 18px 55px rgba(0, 0, 0, .46);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode):has(.private-journal-page) > .account-actions,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode):has(.private-draft-composer) > .account-actions {
+  background: rgba(20, 33, 41, 0.94);
+  border-bottom-color: #2C4352;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode):has(.private-journal-page) > .account-actions button,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode):has(.private-draft-composer) > .account-actions button {
+  background: #1B2C36;
+  border-color: #324C5C;
+  color: #EDF3F7;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .filter-pill-stitch.is-write-pill {
+  background: #3B4930;
+  border-color: #6B8258;
+  color: #F8E79E;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .filter-pill-stitch.is-write-pill:hover {
+  background: #485A3B;
+  color: #FFF4C2;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-card {
+  background: var(--app-card);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-head label {
+  color: var(--app-muted);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-input,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-quick-task-row {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .spread-column-toggle {
+  background: transparent;
+  border-bottom: 0;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .spread-column-toggle-btn {
+  background: var(--app-card);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .spread-column-toggle-btn.is-active {
+  background: #2D6072;
+  border-color: #4F8FA6;
+  color: #FFFFFF;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ref-daily-spread {
+  background: #FDFDFB;
+  color: #24323A;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ref-daily-spread input,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ref-daily-spread textarea {
+  background-color: transparent !important;
+  color: #24323A !important;
+  border-color: rgba(36, 50, 58, 0.25) !important;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.account-linking, .protected-gate-dialog, .private-quick-card, .lu-dock-expanded, .lulu-guide-panel) :is(h1, h2, h3, strong, summary) {
-  color: #f2eee4;
+  color: #EDF3F7;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.account-linking-heading p, .account-linking-note, .account-linking-method span, .account-linking-form label, .protected-gate-body > p, .protected-gate-note, .private-quick-card p, .private-capture-live time, .lu-dock-expanded small, .lulu-guide-kicker, .lulu-guide-destination-copy small, .lulu-guide-page-detail > p, .lulu-guide-capture p, .lulu-guide-footer, .lulu-guide-info-list p, .lulu-guide-intro) {
-  color: #c1beb2;
+  color: #A9BBC7;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.account-linking-method, .account-linking-email-details, .lulu-guide-page-detail, .lulu-guide-capture, .lulu-guide-group, .lulu-guide-subgroup, .lulu-guide-quick-section .lulu-guide-destination, .lulu-guide-action-grid > .lulu-guide-subgroup, .lulu-guide-review, .private-draft-preview, .private-disclosure-preview, .private-disclosure-text, .private-journal-record, .private-journal-history-card, .private-journal-empty, .private-journal-filters button, .private-capture-live) {
-  color: #ece8dc;
-  background: #30332b;
-  border-color: #45483e;
+  color: #E2EEF4;
+  background: #1E303B;
+  border-color: #324C5C;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.account-linking button, .account-linking-form input, .protected-gate-action, .private-quick-card textarea, .lu-dock-expanded input, .lu-dock-expanded textarea, .lulu-guide-panel textarea, .lulu-guide-review, .private-disclosure-input, .private-draft-title, .private-draft-inputs input, .private-draft-inputs textarea) {
-  color: #f2eee4;
-  background: #20221d;
-  border-color: #45483e;
+  color: #EDF3F7;
+  background: #101B22;
+  border-color: #324C5C;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.account-linking-status, .lulu-guide-destination[aria-current="page"], .lulu-guide-icon, .lulu-guide-chat-modes .is-active, .lulu-guide-unsaved-note, .lulu-guide-ask, .lulu-guide-group > summary, .lulu-guide-subgroup > summary, .lulu-guide-quick-section > h3, .private-journal-record-mark, .private-journal-record-arrow) {
-  color: #dce3d4;
-  background-color: #394033;
-  border-color: #59634f;
+  color: #DCEAF2;
+  background-color: #203744;
+  border-color: #3C6378;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.private-journal-action, .private-journal-history-toggle, .private-draft-retry, .private-draft-preview-toggle, .account-linking button, .lulu-guide-secondary, .lulu-guide-destination, .lulu-guide-close, .lu-dock-menu button, .lu-dock-results button) {
-  color: #ddd9ce;
-  background-color: #30332b;
-  border-color: #4a4d42;
+  color: #D2E1EA;
+  background-color: #1E303B;
+  border-color: #324C5C;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.private-journal-action-primary, .private-draft-save, .lulu-guide-capture-button, .lu-dock-input-row button, .lu-dock-options button) {
-  color: #22251f;
-  background: linear-gradient(155deg, #c4cdb7, #9eaa91);
-  border-color: #87937b;
+  color: #FFFFFF;
+  background: linear-gradient(155deg, #346F84, #255161);
+  border-color: #4D8DA3;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.private-journal-heading h1, .private-journal-section-heading h2, .private-journal-record-copy strong, .lulu-guide-header h2, .lulu-guide-capture-heading h3, .lulu-guide-page-detail h3, .lulu-guide-info-list strong, .protected-gate-body h2, .private-quick-card h2) {
-  color: #f2eee4;
+  color: #EDF3F7;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.private-journal-note, .private-journal-status, .private-draft-explainer, .private-draft-security-note, .private-journal-record-copy span, .private-journal-history-note, .private-writing-kicker, .private-draft-save-status, .lulu-guide-destination-copy small, .lulu-guide-capture p, .lulu-guide-footer, .lulu-guide-info-list p, .lu-dock-expanded small) {
-  color: #b9b7ab;
+  color: #A9BBC7;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.private-journal-alert, .protected-gate-error, .account-linking-error, .lulu-guide-ask-status.is-error) {
-  color: #e4b0a4;
-  background: #382b27;
-  border-color: #65473f;
+  color: #F2B5A5;
+  background: #352122;
+  border-color: #6B3A3B;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lulu-guide-pinned-actions {
-  background: #292b25;
-  border-color: #41443b;
+  background: #192832;
+  border-color: #2C4352;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lulu-guide-panel :is(.lulu-guide-destination:hover, .lulu-guide-destination[aria-current="page"], .lulu-guide-page-actions .lulu-guide-secondary:hover, .lulu-guide-group > summary:hover) {
-  background: #383c32;
+  background: #233845;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .protected-gate-body {
-  color: #f2eee4;
-  background: linear-gradient(160deg, #2c2f28, #22241f);
+  color: #EDF3F7;
+  background: linear-gradient(160deg, #1A2B36, #121E26);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .protected-gate-close {
-  color: #f2eee4;
-  background: #33362f;
+  color: #EDF3F7;
+  background: #223744;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .private-journal-toolbar,
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .private-journal-history,
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .private-disclosure-actions {
-  border-color: rgba(171,176,154,.18);
+  border-color: rgba(147, 196, 209, .18);
 }
 
 :root[data-lulu-theme="dark"] .profile-settings-page,
@@ -368,723 +645,369 @@
 :root[data-lulu-theme="dark"] .privacy-demo-page,
 :root[data-lulu-theme="dark"] .cloud-privacy-page,
 :root[data-lulu-theme="dark"] .owner-ai-access-page {
-  color: #f2eee4;
-  background: radial-gradient(ellipse at 84% 0%, rgba(113, 124, 95, .13), transparent 36%), #1d1f1a;
+  color: #EDF3F7;
+  background: transparent;
 }
 
 :root[data-lulu-theme="dark"] .story-reading-screen:not(.theme-dark) {
-  color: #f2eee4;
-  background: #24261f;
-}
-
-:root[data-lulu-theme="dark"] .story-reading-screen:not(.theme-dark) .circular-reader-dock {
-  color: #f2eee4;
-  background: rgba(39, 42, 35, .94);
-  border-color: #41443b;
+  color: #EDF3F7;
+  background: #142129;
 }
 
 :root[data-lulu-theme="dark"] .story-reading-screen .circular-reader-dock {
-  color: #f2eee4;
-  background: rgba(39, 42, 35, .94);
-  border-color: #41443b;
+  color: #EDF3F7;
+  background: rgba(25, 41, 51, .95);
+  border-color: #2C4352;
 }
 
 :root[data-lulu-theme="dark"] .story-reading-screen .circle-tool-btn {
-  color: #e8e4d9;
-  background: #30332b;
-  border-color: #484b40;
+  color: #DCEAF2;
+  background: #1E303B;
+  border-color: #324C5C;
 }
 
 :root[data-lulu-theme="dark"] .story-reading-screen .circle-tool-btn.active {
-  color: #24271f;
-  background: #c4cdb7;
-  border-color: #87937b;
+  color: #FFFFFF;
+  background: #2D6072;
+  border-color: #5390A6;
 }
 
 :root[data-lulu-theme="dark"] .story-reading-screen:not(.theme-dark) .circle-tool-btn,
 :root[data-lulu-theme="dark"] .story-reading-screen:not(.theme-dark) .entity-chip-pill {
-  color: #e8e4d9;
-  background: #30332b;
-  border-color: #484b40;
+  color: #DCEAF2;
+  background: #1E303B;
+  border-color: #324C5C;
 }
 
 :root[data-lulu-theme="dark"] .onboarding-auth {
-  --oa-paper: #272922;
-  --oa-ink: #f3eee4;
-  --oa-muted: #c2beb2;
-  color: #f2eee4;
-  background: radial-gradient(ellipse at 15% 7%, rgba(120, 128, 98, .16), transparent 34rem), linear-gradient(135deg, #1c1e19, #252720 54%, #1b1d18);
+  --oa-paper: #142129;
+  --oa-ink: #EDF3F7;
+  --oa-muted: #A9BBC7;
+  color: #EDF3F7;
+  background: radial-gradient(ellipse at 18% 12%, rgba(45, 96, 114, .22), transparent 36rem), linear-gradient(145deg, #0D171E, #14222B 54%, #0B141A);
 }
 
 :root[data-lulu-theme="dark"] .onboarding-auth .oa-shell {
-  background: #272922;
-  box-shadow: 0 34px 85px rgba(0,0,0,.44), inset 0 1px rgba(255,255,255,.04);
+  background: #1B3340;
+  box-shadow: 0 34px 85px rgba(0, 0, 0, .54), inset 0 1px rgba(255, 255, 255, .08);
 }
 
 :root[data-lulu-theme="dark"] .onboarding-auth .oa-panel {
-  color: #f2eee4;
-  background: radial-gradient(ellipse at 100% 0%, rgba(129, 140, 105, .16), transparent 55%), linear-gradient(160deg, #2c2f28, #22241f);
+  color: #EDF3F7;
+  background: radial-gradient(ellipse at 100% 0%, rgba(45, 96, 114, .16), transparent 55%), #142129;
 }
 
 :root[data-lulu-theme="dark"] .onboarding-journey {
-  --oj-paper: #1d1f1a;
-  --oj-ivory: #272922;
-  --oj-stone: #373a31;
-  --oj-sand: #504b3e;
-  --oj-sage: #aab39a;
-  --oj-ink: #f2eee4;
-  --oj-muted: #c1beb2;
+  --oj-paper: #0D171E;
+  --oj-ivory: #142129;
+  --oj-stone: #213440;
+  --oj-sand: #2C4352;
+  --oj-sage: #93C4D1;
+  --oj-ink: #EDF3F7;
+  --oj-muted: #A9BBC7;
   color: var(--oj-ink);
-  background: radial-gradient(ellipse at 12% 8%, rgba(120, 128, 98, .14), transparent 38rem), linear-gradient(135deg, #1c1e19, #252720 52%, #1b1d18);
+  background: radial-gradient(ellipse at 12% 8%, rgba(45, 96, 114, .2), transparent 38rem), linear-gradient(135deg, #0D171E, #14222B 52%, #0B141A);
 }
 
 :root[data-lulu-theme="dark"] .onboarding-journey .oj-shell {
-  border-color: rgba(255,255,255,.08);
+  border-color: #284450;
   background: var(--oj-ivory);
-  box-shadow: 0 34px 85px rgba(0,0,0,.42);
+  box-shadow: 0 34px 85px rgba(0, 0, 0, .52);
 }
 
 :root[data-lulu-theme="dark"] .onboarding-journey :is(.oj-back, .oj-choice-card, .oj-note, .oj-input, .oj-light-button) {
   color: var(--oj-ink);
-  background: #30332b;
-  border-color: #474a3f;
+  background: #192832;
+  border-color: #2C4352;
 }
 
 :root[data-lulu-theme="dark"] .onboarding-journey .oj-choice-card.is-selected {
-  background: #394033;
-  border-color: #89957c;
+  background: #203744;
+  border-color: #4D8DA3;
 }
 
 :root[data-lulu-theme="dark"] .onboarding-journey .oj-icon-well {
-  color: #d9e0d1;
-  background: #3b4235;
+  color: #DCEAF2;
+  background: #203744;
 }
 
 :root[data-lulu-theme="dark"] .auth-session-recovery,
 :root[data-lulu-theme="dark"] .auth-draft-recovery {
-  color: #f2eee4;
-  background: #1d1f1a;
+  color: #EDF3F7;
+  background: #0D171E;
 }
 
 :root[data-lulu-theme="dark"] :is(.auth-session-recovery button, .auth-draft-recovery button) {
-  color: #f2eee4;
-  background: #30332b;
-  border-color: #4a4d42;
+  color: #EDF3F7;
+  background: #192832;
+  border-color: #2C4352;
 }
 
 :root[data-lulu-theme="dark"] .oa-login-mode-toggle {
-  color: #d3cdb9;
-  background: rgba(32, 34, 29, .48);
-  border-color: rgba(255,255,255,.12);
+  color: #DCEAF2;
+  background: rgba(20, 33, 41, .7);
+  border-color: rgba(147, 196, 209, .24);
 }
 
 :root[data-lulu-theme="dark"] .profile-settings-icon {
-  color: #d8e0d1;
-  background: #353c31;
+  color: #DCEAF2;
+  background: #203744;
 }
 
 :root[data-lulu-theme="dark"] .profile-settings-toggle {
-  accent-color: #aeb99d;
+  accent-color: #4D8DA3;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-use-system {
-  color: #e4e7dc;
-  background: #343a31;
-  border-color: #59634f;
+  color: #DCEAF2;
+  background: #1E303B;
+  border-color: #365669;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-use-system:disabled {
-  color: #a9ad9f;
-  background: #292b25;
-  border-color: #41443b;
+  color: #7E94A3;
+  background: #16232B;
+  border-color: #273B47;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-settings-appearance-status {
-  color: #c1c9b6;
+  color: #A8D0DA;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .support-directory-page {
-  --vault-card: #292b25;
-  --vault-card-alt: #34372f;
-  --vault-border: #41443b;
-  --vault-text: #f2eee4;
-  --vault-text-muted: #c1beb2;
+  --vault-card: #192832;
+  --vault-card-alt: #20323E;
+  --vault-border: #2C4352;
+  --vault-text: #EDF3F7;
+  --vault-text-muted: #A9BBC7;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lulu-wordmark[src*="lulu-wordmark-black"] {
-  filter: brightness(0) invert(.9);
+  filter: brightness(0) invert(.94);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .topbar-circle-btn {
-  color: #e8e4d9;
-  background: #30332b;
-  border-color: #484b40;
+  color: #DCEAF2;
+  background: #192832;
+  border-color: #2C4352;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .topbar-circle-btn:hover {
-  background: #3a4235;
-  border-color: #66715d;
+  background: #223846;
+  border-color: #4D8DA3;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-notification-button {
-  color: #e8e4d9;
-  background: #30332b;
-  border-color: #484b40;
+  color: #DCEAF2;
+  background: #192832;
+  border-color: #2C4352;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .appearance-grid button {
-  color: #c1beb2;
+  color: #A9BBC7;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .appearance-grid button[aria-pressed="true"] {
-  color: #e7e9df;
-  background: #394033;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .profile-photo-preview {
-  color: #d9e0d1;
-  background: #343a31;
-  border-color: #4a4d42;
+  color: #EDF3F7;
+  background: #203744;
+  border-color: #4D8DA3;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .update-notification-item {
-  color: #eeeae0;
-  background: #30332b;
-  border-color: #45483e;
+  color: #EDF3F7;
+  background: #192832;
+  border-color: #2C4352;
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .update-notification-item span {
-  color: #c1beb2;
+  color: #A9BBC7;
 }
 
-.native-auth-bridge { box-sizing:border-box; min-height:100dvh; display:grid; place-items:center; padding:max(28px,env(safe-area-inset-top)) 28px max(28px,env(safe-area-inset-bottom)); color:#282820; background:#f4f0e6; font:400 14px/1.55 system-ui,sans-serif; text-align:center; }
-.native-auth-bridge > section { width:min(100%,420px); }
-.native-auth-bridge-mark { width:44px; height:44px; display:grid; place-items:center; margin:0 auto 20px; border-radius:50%; color:#30372d; background:#dce4d8; font-weight:700; }
-.native-auth-bridge h1 { margin:0 0 12px; color:#282820; font:500 28px/1.2 Georgia,serif; }
-.native-auth-bridge p { color:#514f46; }
-.native-auth-bridge-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; }
-.native-auth-bridge-button { min-height:46px; padding:0 18px; border:1px solid #d9d1c3; border-radius:999px; color:#343830; background:#fffefa; font:700 13px system-ui,sans-serif; cursor:pointer; }
-.native-auth-bridge a { color:#405b45; text-underline-offset:3px; }
+.native-auth-bridge { box-sizing: border-box; min-height: 100dvh; display: grid; place-items: center; padding: max(28px, env(safe-area-inset-top)) 28px max(28px, env(safe-area-inset-bottom)); color: #24323A; background: #DCE5EC; font: 400 14px/1.55 'Plus Jakarta Sans', system-ui, sans-serif; text-align: center; }
+.native-auth-bridge > section { width: min(100%, 420px); padding: 28px; border-radius: 20px; border: 3px solid #284450; background: #FDFDFB; box-shadow: 0 20px 48px rgba(22, 42, 52, 0.18); }
+.native-auth-bridge-mark { width: 44px; height: 44px; display: grid; place-items: center; margin: 0 auto 20px; border-radius: 50%; color: #1B3644; background: #CFDCE4; font-weight: 700; }
+.native-auth-bridge h1 { margin: 0 0 12px; color: #1B3644; font: 400 28px/1.2 'Short Stack', 'Literata', serif; }
+.native-auth-bridge p { color: #4D5E68; }
+.native-auth-bridge-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.native-auth-bridge-button { min-height: 46px; padding: 0 18px; border: 1.5px solid #284450; border-radius: 999px; color: #FFFFFF; background: #284450; font: 700 13px 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer; }
+.native-auth-bridge a { color: #2D6072; text-underline-offset: 3px; }
 :root[data-lulu-theme="dark"] .native-auth-bridge {
-  color: #f2eee4;
-  background: radial-gradient(ellipse at 18% 8%, rgba(116,126,96,.13), transparent 42%), #1d1f1a;
+  color: #EDF3F7;
+  background: radial-gradient(ellipse at 18% 8%, rgba(45, 96, 114, .2), transparent 42%), #0D171E;
 }
+:root[data-lulu-theme="dark"] .native-auth-bridge > section { background: #142129; border-color: #284450; }
+:root[data-lulu-theme="dark"] .native-auth-bridge :is(h1, p) { color: #EDF3F7; }
+:root[data-lulu-theme="dark"] .native-auth-bridge :is(button, .native-auth-bridge-mark) { color: #EDF3F7; background: #2D6072; border-color: #4D8DA3; }
+:root[data-lulu-theme="dark"] .native-auth-bridge a { color: #93C4D1; }
 
-:root[data-lulu-theme="dark"] .native-auth-bridge :is(h1, p) {
-  color: #f2eee4;
-}
-
-:root[data-lulu-theme="dark"] .native-auth-bridge :is(button, .native-auth-bridge-mark) {
-  color: #f2eee4;
-  background: #30332b;
-  border-color: #4a4d42;
-}
-
-:root[data-lulu-theme="dark"] .native-auth-bridge a {
-  color: #c8d5bc;
-}
-
-:root[data-lulu-theme="dark"] .lu-conversation-page {
-  color: #f2eee4;
-  background: #1d1f1a;
-}
-
-:root[data-lulu-theme="dark"] .lu-conversation-header {
-  border-color: #41443b;
-}
-
-:root[data-lulu-theme="dark"] .lu-conversation-header h2 {
-  color: #f2eee4;
-}
-
+:root[data-lulu-theme="dark"] .lu-conversation-page { color: #EDF3F7; background: #0D171E; }
+:root[data-lulu-theme="dark"] .lu-conversation-header { border-color: #2C4352; }
+:root[data-lulu-theme="dark"] .lu-conversation-header h2 { color: #EDF3F7; }
 :root[data-lulu-theme="dark"] .lu-conversation-page :is(.lulu-guide-close, .lu-text-chat, .lu-text-chat-cloud-warning, .lu-live-disclosure, .lu-live-bubble, .lu-live-reference, .lu-text-chat-message, .lu-text-chat-privacy-side, .lu-text-chat-thread, .lu-text-chat-reference, .lu-chat-composer, .lu-text-chat-scrubbed, .lu-text-chat-entity-row) {
-  color: #f2eee4;
-  background: #292b25;
-  border-color: #41443b;
+  color: #EDF3F7;
+  background: #192832;
+  border-color: #2C4352;
 }
-
-:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-text-chat-cloud-warning, .lu-text-chat-thread, .lu-text-chat-privacy-side, .lu-text-chat-message, .lu-text-chat-reference, .lu-text-chat-scrubbed, .lu-chat-composer) {
-  background: #24261f;
-}
-
+:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-text-chat-cloud-warning, .lu-text-chat-thread, .lu-text-chat-privacy-side, .lu-text-chat-message, .lu-text-chat-reference, .lu-text-chat-scrubbed, .lu-chat-composer) { background: #142129; }
 :root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-text-chat-message.is-you, .lu-live-bubble.is-you, .lu-text-chat-privacy-side.is-scrubbed) {
-  background: #343a31;
-  border-color: #58634f;
+  background: #1E3744;
+  border-color: #3C6378;
 }
-
-:root[data-lulu-theme="dark"] .lu-conversation-page :is(h2, h3, strong, .lu-live-status, .lu-text-chat-heading h3, .lu-text-chat-message p, .lu-live-bubble p, .lu-live-reference strong, .lu-live-reference p) {
-  color: #f2eee4;
-}
-
-:root[data-lulu-theme="dark"] .lu-conversation-page :is(p, small, label, .lu-live-hint, .lu-live-allowance, .lu-text-chat-language-note, .lu-text-chat-footnote, .lu-text-chat-status, .lu-text-chat-confirm, .lu-text-chat-compose-footer small, .lu-text-chat-privacy-side small, .lu-live-disclosure small, .lu-live-bubble small, .lu-live-reference small) {
-  color: #c1beb2;
-}
-
-:root[data-lulu-theme="dark"] .lu-conversation-page .lu-text-chat-error {
-  color: #f0b5a8;
-}
-
-:root[data-lulu-theme="dark"] .lu-conversation-page :is(select, textarea) {
-  color: #f2eee4;
-  background: #20221d;
-  border-color: #45483e;
-}
-
+:root[data-lulu-theme="dark"] .lu-conversation-page :is(h2, h3, strong, .lu-live-status, .lu-text-chat-heading h3, .lu-text-chat-message p, .lu-live-bubble p, .lu-live-reference strong, .lu-live-reference p) { color: #EDF3F7; }
+:root[data-lulu-theme="dark"] .lu-conversation-page :is(p, small, label, .lu-live-hint, .lu-live-allowance, .lu-text-chat-language-note, .lu-text-chat-footnote, .lu-text-chat-status, .lu-text-chat-confirm, .lu-text-chat-compose-footer small, .lu-text-chat-privacy-side small, .lu-live-disclosure small, .lu-live-bubble small, .lu-live-reference small) { color: #A9BBC7; }
+:root[data-lulu-theme="dark"] .lu-conversation-page .lu-text-chat-error { color: #F2B5A5; }
+:root[data-lulu-theme="dark"] .lu-conversation-page :is(select, textarea) { color: #EDF3F7; background: #101B22; border-color: #324C5C; }
 :root[data-lulu-theme="dark"] .lu-conversation-page .lu-text-chat button.is-secondary,
 :root[data-lulu-theme="dark"] .lu-conversation-page .lu-live-secondary,
-:root[data-lulu-theme="dark"] .lu-conversation-page .lu-live-reference button {
-  color: #e5e3d9;
-  background: #30332b;
-  border-color: #4a4d42;
-}
+:root[data-lulu-theme="dark"] .lu-conversation-page .lu-live-reference button { color: #DCEAF2; background: #1E303B; border-color: #324C5C; }
+:root[data-lulu-theme="dark"] .lu-conversation-page .lu-chat-composer { box-shadow: 0 8px 28px #0006; }
 
-:root[data-lulu-theme="dark"] .lu-conversation-page .lu-chat-composer {
-  box-shadow: 0 8px 28px #0005;
-}
-
-:root[data-lulu-theme="dark"] .lu-wheel-overlay {
-  background: rgba(11, 12, 10, .55);
-}
-
-:root[data-lulu-theme="dark"] .lu-wheel {
-  color: #f2eee4;
-}
-
+:root[data-lulu-theme="dark"] .lu-wheel-overlay { background: rgba(7, 13, 18, .62); }
+:root[data-lulu-theme="dark"] .lu-wheel { color: #EDF3F7; }
 :root[data-lulu-theme="dark"] .lu-wheel-action,
-:root[data-lulu-theme="dark"] .lu-wheel-close {
-  color: #f2eee4;
-  background: #30332b;
-  border-color: #59634f;
-}
-
+:root[data-lulu-theme="dark"] .lu-wheel-close { color: #EDF3F7; background: #192832; border-color: #3C6378; }
 :root[data-lulu-theme="dark"] .lu-wheel-action.is-active,
-:root[data-lulu-theme="dark"] .lu-wheel-action:hover {
-  color: #f4f2e8;
-  background: #526047;
-  border-color: #9eab8f;
-}
+:root[data-lulu-theme="dark"] .lu-wheel-action:hover { color: #FFFFFF; background: #2D6072; border-color: #6EA8BD; }
 
-:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-orb-sphere) {
+:root[data-lulu-theme="dark"] .lu-conversation-page .lu-orb-sphere,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-orb-sphere {
   background:
-    radial-gradient(circle at 71% 20%, rgba(214,222,197,.42) 0 5%, rgba(205,215,186,.22) 14%, transparent 32%),
-    radial-gradient(ellipse at 46% 64%, rgba(103,122,87,.56), rgba(91,105,76,.34) 32%, transparent 62%),
-    radial-gradient(circle at 30% 29%, #68735a, #414938 55%, #56604a 79%, #30372c);
-  border-color: rgba(190,200,169,.52);
-  box-shadow: inset 3px 4px 9px rgba(225,232,211,.19), inset -5px -7px 15px rgba(0,0,0,.34), 0 6px 18px rgba(0,0,0,.32), 0 0 14px rgba(141,158,116,.2);
+    radial-gradient(circle at 71% 20%, rgba(207, 220, 228, .45) 0 5%, rgba(168, 208, 218, .24) 14%, transparent 32%),
+    radial-gradient(ellipse at 46% 64%, rgba(45, 96, 114, .65), rgba(35, 73, 89, .4) 32%, transparent 62%),
+    radial-gradient(circle at 30% 29%, #4E7F92, #284450 55%, #375E6E 79%, #192D36);
+  border-color: rgba(147, 196, 209, .5);
+  box-shadow: inset 3px 4px 9px rgba(207, 220, 228, .2), inset -5px -7px 15px rgba(0, 0, 0, .38), 0 6px 18px rgba(0, 0, 0, .35), 0 0 14px rgba(77, 141, 163, .25);
 }
 
-:root[data-lulu-theme="dark"] .lu-conversation-page .lu-orb-eyes > span {
-  background: linear-gradient(135deg, #e3e8d5, #bdc7a8);
-  box-shadow: 0 1px 3px rgba(12,15,10,.7);
+:root[data-lulu-theme="dark"] .lu-conversation-page .lu-orb-eyes > span,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-orb-eyes > span {
+  background: linear-gradient(135deg, #EDF3F7, #B9D4DF);
+  box-shadow: 0 1px 3px rgba(10, 18, 24, .75);
 }
 
-:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-conversation-activity, .lu-live-character-status) {
-  color: #e4e8dc;
-  background: #30352c;
-  border-color: #525b49;
-  box-shadow: 0 8px 24px rgba(0,0,0,.34);
+:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-conversation-activity, .lu-live-character-status),
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-orb-floating-status {
+  color: #DCEAF2;
+  background: rgba(25, 41, 51, .97);
+  border-color: #3C6378;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .38);
 }
 
 :root[data-lulu-theme="dark"] .lu-conversation-page .lu-live-character-status.is-error {
-  color: #f0c2b6;
-  background: #382b27;
-  border-color: #65473f;
+  color: #F2B5A5;
+  background: #352122;
+  border-color: #6B3A3B;
 }
 
 :root[data-lulu-theme="dark"] .lu-conversation-page .lu-orb-status-dot {
-  background: #b8c6a6;
-  box-shadow: 0 0 0 4px rgba(184,198,166,.15);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-orb-floating-status {
-  color: #e4e8dc;
-  background: rgba(43,47,39,.97);
-  border-color: #525b49;
-  box-shadow: 0 8px 24px rgba(0,0,0,.34);
+  background: #93C4D1;
+  box-shadow: 0 0 0 4px rgba(147, 196, 209, .18);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.owner-ai-invitation, .owner-ai-generated-invite) {
-  color: #f2eee4;
-  background: #292b25;
-  border-color: #41443b;
-  box-shadow: 0 8px 24px rgba(0,0,0,.16), inset 0 1px rgba(255,255,255,.025);
+  color: #EDF3F7;
+  background: #192832;
+  border-color: #2C4352;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
 }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.owner-ai-invitation h2, .owner-ai-generated-invite label, .owner-ai-invitation strong) {
-  color: #f2eee4;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.owner-ai-invitation p, .owner-ai-invite-created, .owner-ai-generated-invite small) {
-  color: #c1beb2;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-default {
-  color: #dce3d4;
-  background: #30372d;
-  border-color: #4c5743;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.owner-ai-default strong, .owner-ai-default small) {
-  color: #dce3d4;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-invite-status {
-  color: #c1beb2;
-  background: #34372f;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-invite-status.is-active {
-  color: #dce3d4;
-  background: #353c31;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-disable-invite {
-  color: #f0c2b6;
-  background: #382b27;
-  border-color: #65473f;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.owner-ai-status, .owner-ai-loading) {
-  color: #dce3d4;
-  background: #30372d;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-error {
-  color: #f0c2b6;
-  background: #382b27;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-generated-invite input {
-  color: #f2eee4;
-  background: #20221d;
-  border-color: #45483e;
-}
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.owner-ai-invitation h2, .owner-ai-generated-invite label, .owner-ai-invitation strong) { color: #EDF3F7; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.owner-ai-invitation p, .owner-ai-invite-created, .owner-ai-generated-invite small) { color: #A9BBC7; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-default { color: #DCEAF2; background: #1E323E; border-color: #365669; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.owner-ai-default strong, .owner-ai-default small) { color: #DCEAF2; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-invite-status { color: #A9BBC7; background: #1E303B; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-invite-status.is-active { color: #DCEAF2; background: #203744; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-disable-invite { color: #F2B5A5; background: #352122; border-color: #6B3A3B; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.owner-ai-status, .owner-ai-loading) { color: #DCEAF2; background: #1E323E; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-error { color: #F2B5A5; background: #352122; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .owner-ai-generated-invite input { color: #EDF3F7; background: #101B22; border-color: #324C5C; }
 
 :root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-demo-pane, .privacy-demo-proof, .privacy-entry-picker, .privacy-highlight-preview, .privacy-output-preview, .privacy-entity-row, .privacy-library-row, .privacy-cloud-review, .privacy-model-inventory, .privacy-library-empty) {
-  color: #f2eee4;
-  background: #292b25;
-  border-color: #41443b;
-  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  color: #EDF3F7;
+  background: #192832;
+  border-color: #2C4352;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
 }
-
-:root[data-lulu-theme="dark"] .privacy-settings-page .privacy-model-inventory {
-  color: #f2eee4;
-  background: #292b25;
-  border-color: #41443b;
-}
-
-:root[data-lulu-theme="dark"] .privacy-settings-page .privacy-model-inventory :is(h3, li strong) {
-  color: #f2eee4;
-}
-
-:root[data-lulu-theme="dark"] .privacy-settings-page .privacy-model-inventory :is(li span, p) {
-  color: #c1beb2;
-}
-
-:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-demo-explainer, .privacy-pane-eyebrow, .privacy-word-count, .privacy-model-facts, .privacy-model-origin, .privacy-storage-note, .privacy-storage-footnote, .privacy-demo-footer, .privacy-review-note, .privacy-cloud-copy, .privacy-cloud-consent, .privacy-cloud-field, .privacy-cloud-result-message, .privacy-cloud-review-help, .privacy-library-original, .privacy-entity-value, .privacy-entity-type, .privacy-entity-source) {
-  color: #c1beb2;
-}
-
-:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-demo-title h1, .privacy-pane-heading h2, .privacy-library-original, .privacy-model-inventory h3, .privacy-model-inventory li strong) {
-  color: #f2eee4;
-}
-
-:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-demo-pane textarea, .privacy-entry-picker select, .privacy-library-row select, .privacy-cloud-field textarea, .privacy-cloud-field input) {
-  color: #f2eee4;
-  background: #20221d;
-  border-color: #45483e;
-}
-
-:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-entity-row.selected, .privacy-library-row.selected, .privacy-output-mode, .privacy-count-badge, .privacy-demo-emblem, .privacy-demo-proof) {
-  color: #dce3d4;
-  background: #343a31;
-  border-color: #58634f;
-}
-
-:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-cloud-badge, .privacy-cloud-capability, .privacy-cloud-result) {
-  color: #e2e0d6;
-  background: #30332b;
-  border-color: #45483e;
-}
-
-:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-cloud-badge.available, .privacy-cloud-capability.available, .privacy-inline-success, .privacy-installed-state, .privacy-runtime-state.is-ready, .privacy-run-message) {
-  color: #b8d2b4;
-}
-
-:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-inline-error, .privacy-cloud-warning, .privacy-cloud-result-message.error) {
-  color: #f0b5a8;
-}
-
-:root[data-lulu-theme="dark"] .privacy-demo-page .privacy-cloud-result {
-  background: #30372d;
-}
+:root[data-lulu-theme="dark"] .privacy-settings-page .privacy-model-inventory { color: #EDF3F7; background: #192832; border-color: #2C4352; }
+:root[data-lulu-theme="dark"] .privacy-settings-page .privacy-model-inventory :is(h3, li strong) { color: #EDF3F7; }
+:root[data-lulu-theme="dark"] .privacy-settings-page .privacy-model-inventory :is(li span, p) { color: #A9BBC7; }
+:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-demo-explainer, .privacy-pane-eyebrow, .privacy-word-count, .privacy-model-facts, .privacy-model-origin, .privacy-storage-note, .privacy-storage-footnote, .privacy-demo-footer, .privacy-review-note, .privacy-cloud-copy, .privacy-cloud-consent, .privacy-cloud-field, .privacy-cloud-result-message, .privacy-cloud-review-help, .privacy-library-original, .privacy-entity-value, .privacy-entity-type, .privacy-entity-source) { color: #A9BBC7; }
+:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-demo-title h1, .privacy-pane-heading h2, .privacy-library-original, .privacy-model-inventory h3, .privacy-model-inventory li strong) { color: #EDF3F7; }
+:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-demo-pane textarea, .privacy-entry-picker select, .privacy-library-row select, .privacy-cloud-field textarea, .privacy-cloud-field input) { color: #EDF3F7; background: #101B22; border-color: #324C5C; }
+:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-entity-row.selected, .privacy-library-row.selected, .privacy-output-mode, .privacy-count-badge, .privacy-demo-emblem, .privacy-demo-proof) { color: #DCEAF2; background: #203744; border-color: #3C6378; }
+:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-cloud-badge, .privacy-cloud-capability, .privacy-cloud-result) { color: #DCEAF2; background: #1E303B; border-color: #324C5C; }
+:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-cloud-badge.available, .privacy-cloud-capability.available, .privacy-inline-success, .privacy-installed-state, .privacy-runtime-state.is-ready, .privacy-run-message) { color: #A8D0DA; }
+:root[data-lulu-theme="dark"] .privacy-demo-page :is(.privacy-inline-error, .privacy-cloud-warning, .privacy-cloud-result-message.error) { color: #F2B5A5; }
+:root[data-lulu-theme="dark"] .privacy-demo-page .privacy-cloud-result { background: #1E323E; }
 
 :root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-connection, .cloud-pipeline, .cloud-privacy-pane, .cloud-pattern-results, .cloud-entity-review, .cloud-pattern-card, .cloud-text-preview, .cloud-reset-button) {
-  color: #f2eee4;
-  background: #292b25;
-  border-color: #41443b;
-  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  color: #EDF3F7;
+  background: #192832;
+  border-color: #2C4352;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
 }
+:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-privacy-header h1, .cloud-privacy-header h2, .cloud-privacy-pane-heading h2, .cloud-pattern-results h2, .cloud-pattern-card strong, .cloud-entity-source strong) { color: #EDF3F7; }
+:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-privacy-header p, .cloud-pipeline small, .cloud-privacy-pane p, .cloud-entity-review > p, .cloud-entity-source small, .cloud-before-after h3 small, .cloud-pattern-card p, .cloud-pattern-score small, .cloud-result-disclaimer, .cloud-all-patterns, .cloud-safety-score, .cloud-privacy-footer, .cloud-privacy-footer p, .cloud-library-status) { color: #A9BBC7; }
+:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-privacy-pane textarea, .cloud-entity-replacement input, .cloud-library-picker select, .cloud-purpose input) { color: #EDF3F7; background: #101B22; border-color: #324C5C; }
+:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-privacy-disclosure, .cloud-urgent-signal) { color: #F2B5A5; background: #352122; border-color: #6B3A3B; }
+:root[data-lulu-theme="dark"] .cloud-privacy-page .cloud-urgent-signal button { color: #EDF3F7; background: #1E303B; border-color: #6B3A3B; }
+:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-entity-count, .cloud-result-badge, .cloud-no-patterns) { color: #DCEAF2; background: #203744; }
+:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-entity-editor, .cloud-all-patterns li) { border-color: #2C4352; }
+:root[data-lulu-theme="dark"] .cloud-privacy-page .cloud-pattern-band { color: #FFF2B8; background: rgba(248, 231, 158, 0.2); }
+:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-process-status, .cloud-library-status button, .cloud-save-alias) { color: #93C4D1; }
+:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-purpose, .cloud-consent, .cloud-library-picker, .cloud-disabled-note) { color: #A9BBC7; }
+:root[data-lulu-theme="dark"] .cloud-privacy-page .cloud-disabled-note { color: #F2B5A5; }
 
-:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-privacy-header h1, .cloud-privacy-header h2, .cloud-privacy-pane-heading h2, .cloud-pattern-results h2, .cloud-pattern-card strong, .cloud-entity-source strong) {
-  color: #f2eee4;
-}
-
-:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-privacy-header p, .cloud-pipeline small, .cloud-privacy-pane p, .cloud-entity-review > p, .cloud-entity-source small, .cloud-before-after h3 small, .cloud-pattern-card p, .cloud-pattern-score small, .cloud-result-disclaimer, .cloud-all-patterns, .cloud-safety-score, .cloud-privacy-footer, .cloud-privacy-footer p, .cloud-library-status) {
-  color: #c1beb2;
-}
-
-:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-privacy-pane textarea, .cloud-entity-replacement input, .cloud-library-picker select, .cloud-purpose input) {
-  color: #f2eee4;
-  background: #20221d;
-  border-color: #45483e;
-}
-
-:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-privacy-disclosure, .cloud-urgent-signal) {
-  color: #f0c2b6;
-  background: #382b27;
-  border-color: #65473f;
-}
-
-:root[data-lulu-theme="dark"] .cloud-privacy-page .cloud-urgent-signal button {
-  color: #f2eee4;
-  background: #30332b;
-  border-color: #65473f;
-}
-
-:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-entity-count, .cloud-result-badge, .cloud-no-patterns) {
-  color: #dce3d4;
-  background: #343a31;
-}
-
-:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-entity-editor, .cloud-all-patterns li) {
-  border-color: #41443b;
-}
-
-:root[data-lulu-theme="dark"] .cloud-privacy-page .cloud-pattern-band {
-  color: #eee7d9;
-  background: #45463b;
-}
-
-:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-process-status, .cloud-library-status button, .cloud-save-alias) {
-  color: #c5d3b9;
-}
-
-:root[data-lulu-theme="dark"] .cloud-privacy-page :is(.cloud-purpose, .cloud-consent, .cloud-library-picker, .cloud-disabled-note) {
-  color: #c1beb2;
-}
-
-:root[data-lulu-theme="dark"] .cloud-privacy-page .cloud-disabled-note {
-  color: #e5bda7;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-workspace-intro {
-  color: var(--app-muted);
-  background: #292b25;
-  border-color: var(--app-border);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-workspace-intro :is(strong, .ordinary-writing-consent) {
-  color: var(--app-text);
-}
-
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-workspace-intro { color: var(--app-muted); background: #192832; border-color: var(--app-border); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-workspace-intro :is(strong, .ordinary-writing-consent) { color: var(--app-text); }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-kicker,
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.ordinary-writing-empty, .ordinary-writing-segment > header > div > small, .ordinary-writing-copy > small, .ordinary-writing-copy > em, .ordinary-writing-entity-legend, .ordinary-writing-pattern-status, .ordinary-writing-pattern-results > header > small, .ordinary-writing-pattern-results > ul > li small) {
-  color: var(--app-muted);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-edit-status {
-  color: #d9e0d1;
-  background: #343a31;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-segment {
-  color: var(--app-text);
-  background: linear-gradient(155deg, var(--app-card-raised), var(--app-card));
-  border-color: var(--app-border);
-  box-shadow: 0 5px 14px rgba(0,0,0,.18);
-}
-
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.ordinary-writing-empty, .ordinary-writing-segment > header > div > small, .ordinary-writing-copy > small, .ordinary-writing-copy > em, .ordinary-writing-entity-legend, .ordinary-writing-pattern-status, .ordinary-writing-pattern-results > header > small, .ordinary-writing-pattern-results > ul > li small) { color: var(--app-muted); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-edit-status { color: #DCEAF2; background: #203744; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-segment { color: var(--app-text); background: linear-gradient(155deg, var(--app-card-raised), var(--app-card)); border-color: var(--app-border); box-shadow: 0 5px 14px rgba(0, 0, 0, .2); }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-segment > header strong,
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-copy > p,
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results > header strong {
-  color: var(--app-text);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.ordinary-writing-segment > header button, .ordinary-writing-error button, .ordinary-writing-pattern-actions button) {
-  color: var(--app-text);
-  background: #30332b;
-  border-color: var(--app-border);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-copy {
-  color: var(--app-text);
-  background: #30332b;
-  border-color: var(--app-border);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-copy.is-safe {
-  background: #30372d;
-  border-color: #4b5944;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pii.is-source {
-  color: #f4dfb7;
-  background: #4b3d28;
-  box-shadow: inset 0 -1px #80653c;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pii.is-scrubbed {
-  color: #e0eadb;
-  background: #34433a;
-  box-shadow: inset 0 -1px #536e5e;
-}
-
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results > header strong { color: var(--app-text); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.ordinary-writing-segment > header button, .ordinary-writing-error button, .ordinary-writing-pattern-actions button) { color: var(--app-text); background: #1E303B; border-color: var(--app-border); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-copy { color: var(--app-text); background: #1A2B35; border-color: var(--app-border); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-copy.is-safe { background: #19313A; border-color: #366477; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pii.is-source { color: #FFF2B8; background: rgba(248, 231, 158, 0.22); box-shadow: inset 0 -1px #D8BE69; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pii.is-scrubbed { color: #DCEAF2; background: rgba(45, 96, 114, 0.45); box-shadow: inset 0 -1px #7AB1C5; }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-action,
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results {
-  color: var(--app-muted);
-  background: #292b25;
-  border-color: var(--app-border);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results > ul > li {
-  background: #30332b;
-  border-color: var(--app-border);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results > ul > li strong {
-  color: var(--app-text);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results > ul > li b {
-  color: #d9e0d1;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results > aside {
-  color: #f0c2b6;
-  background: #382b27;
-}
-
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results { color: var(--app-muted); background: #192832; border-color: var(--app-border); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results > ul > li { background: #1E303B; border-color: var(--app-border); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results > ul > li strong { color: var(--app-text); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results > ul > li b { color: #DCEAF2; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-results > aside { color: #F2B5A5; background: #352122; }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-error p,
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-error {
-  color: #f0b5a8;
-}
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-pattern-error { color: #F2B5A5; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-segment.is-error { background: #352122; border-color: #6B3A3B; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-ask-lu { color: #FFFFFF; background: #2D6072; border-color: #4D8DA3; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.ordinary-writing-consent input, .ordinary-writing-pattern-action input) { accent-color: #4D8DA3; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.ordinary-writing-consent input, .ordinary-writing-segment button, .ordinary-writing-pattern-action input, .ordinary-writing-pattern-actions button):focus-visible { outline-color: #93C4D1; }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-segment.is-error {
-  background: #382b27;
-  border-color: #65473f;
-}
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock { color: #EDF3F7; background: rgba(25, 41, 51, .97); border-color: #2C4352; box-shadow: 0 14px 32px rgba(0, 0, 0, .44), inset 0 1px rgba(255, 255, 255, .05); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock > button { color: #A9BBC7; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock > button:is(:hover, .active) { color: #FFFFFF; background: #254252; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock-separator { background: #2C4352; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.lu-dock-inline-icon, .lu-dock-inline button) { color: #DCEAF2; background: #203744; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock-inline input { color: #EDF3F7; }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ordinary-writing-ask-lu {
-  color: #24271f;
-  background: #c4cdb7;
-  border-color: #87937b;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.ordinary-writing-consent input, .ordinary-writing-pattern-action input) {
-  accent-color: #aab89a;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.ordinary-writing-consent input, .ordinary-writing-segment button, .ordinary-writing-pattern-action input, .ordinary-writing-pattern-actions button):focus-visible {
-  outline-color: #bdc7ad;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock {
-  color: #f2eee4;
-  background: rgba(38, 40, 34, .97);
-  border-color: #4b4f44;
-  box-shadow: 0 14px 32px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.045);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock > button {
-  color: #d3d2c7;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock > button:is(:hover, .active) {
-  color: #f3f0e6;
-  background: #3a4235;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock-separator {
-  background: #55584d;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.lu-dock-inline-icon, .lu-dock-inline button) {
-  color: #e8e4d9;
-  background: #3a4235;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock-inline input {
-  color: #f2eee4;
-}
-
-:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-conversation-history-button, .lu-history-row, .lu-history-message, .lu-history-privacy > div, .lu-chat-processing, .lu-chat-tool-event, .lu-live-tool-event, .lu-live-visualizer) {
-  color: #e7e4da;
-  background: #292b25;
-}
-
-:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-history-row-icon, .lu-live-tool-event button, .lu-chat-tool-event button) {
-  color: #e7e4da;
-  background: #3a4235;
-}
-
-:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-history-intro, .lu-history-row-copy small, .lu-history-row time, .lu-history-privacy > div > small, .lu-chat-tool-event small, .lu-live-tool-event small, .lu-chat-image figcaption, .lu-chat-image-omitted) {
-  color: #c1beb2;
-}
-
-:root[data-lulu-theme="dark"] .lu-conversation-page .lu-live-visualizer { color: #bac7a8; }
-
+:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-conversation-history-button, .lu-history-row, .lu-history-message, .lu-history-privacy > div, .lu-chat-processing, .lu-chat-tool-event, .lu-live-tool-event, .lu-live-visualizer) { color: #EDF3F7; background: #192832; }
+:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-history-row-icon, .lu-live-tool-event button, .lu-chat-tool-event button) { color: #EDF3F7; background: #203744; }
+:root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-history-intro, .lu-history-row-copy small, .lu-history-row time, .lu-history-privacy > div > small, .lu-chat-tool-event small, .lu-live-tool-event small, .lu-chat-image figcaption, .lu-chat-image-omitted) { color: #A9BBC7; }
+:root[data-lulu-theme="dark"] .lu-conversation-page .lu-live-visualizer { color: #93C4D1; }
 :root[data-lulu-theme="dark"] .lu-conversation-page .lu-chat-tool-event.is-failed,
-:root[data-lulu-theme="dark"] .lu-conversation-page .lu-live-tool-event.is-failed {
-  color: #f0c2b6;
-  background: #382b27;
-}
+:root[data-lulu-theme="dark"] .lu-conversation-page .lu-live-tool-event.is-failed { color: #F2B5A5; background: #352122; }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-orb-sphere {
-  background:
-    radial-gradient(circle at 71% 20%, rgba(214,222,197,.42) 0 5%, rgba(205,215,186,.22) 14%, transparent 32%),
-    radial-gradient(ellipse at 46% 64%, rgba(103,122,87,.56), rgba(91,105,76,.34) 32%, transparent 62%),
-    radial-gradient(circle at 30% 29%, #68735a, #414938 55%, #56604a 79%, #30372c);
-  border-color: rgba(190,200,169,.52);
-  box-shadow: inset 3px 4px 9px rgba(225,232,211,.19), inset -5px -7px 15px rgba(0,0,0,.34), 0 6px 18px rgba(0,0,0,.32), 0 0 14px rgba(141,158,116,.2);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-orb-eyes > span {
-  background: linear-gradient(135deg, #e3e8d5, #bdc7a8);
-  box-shadow: 0 1px 3px rgba(12,15,10,.7);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.leaf-meta-time, .composer-date-sub, .reading-date-timestamp, .reading-tag-capsule) {
-  color: #c5c7bb;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.leaf-excerpt, .deck-snippet) {
-  color: #d9d6cc;
-}
-
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.leaf-meta-time, .composer-date-sub, .reading-date-timestamp, .reading-tag-capsule) { color: #A9BBC7; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.leaf-excerpt, .deck-snippet) { color: #D2E1EA; }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .story-leaves-screen .leaf-card .leaf-excerpt,
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .story-leaves-screen .curated-deck-card .deck-snippet {
-  color: #e2dfd5;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .story-reading-screen .reading-prose {
-  color: #e5e1d7;
-}
-
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .story-leaves-screen .curated-deck-card .deck-snippet { color: #DCEAF2; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .story-reading-screen .reading-prose { color: #E8F0F5; }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .story-reading-screen .reading-date-timestamp,
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .story-reading-screen .reading-tag-capsule {
-  color: #cfd0c4;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .transform-header .lulu-wordmark[src*="lulu-wordmark-black"] {
-  filter: brightness(0) invert(.9);
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .header-avatar-circle {
-  color: #e8e4d9;
-  background: #30332b;
-  border: 1px solid #484b40;
-}
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .story-reading-screen .reading-tag-capsule { color: #A9BBC7; }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .transform-header .lulu-wordmark[src*="lulu-wordmark-black"] { filter: brightness(0) invert(.94); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .header-avatar-circle { color: #DCEAF2; background: #1E303B; border: 1px solid #324C5C; }
 
 @media (prefers-reduced-motion: reduce) {
   :root[data-lulu-theme="dark"] .lulu-app-root,
