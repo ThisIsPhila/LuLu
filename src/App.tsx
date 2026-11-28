@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { prepareRefreshFeedback, playRefreshFeedback } from './services/refreshFeedback';
 import { useNativePullToRefresh } from './hooks/useNativePullToRefresh';
 import React, { useState, useEffect, useRef, useMemo, useLayoutEffect, useCallback, Suspense } from 'react';
-import { ArrowLeft, CircleAlert, Pencil, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, CircleAlert, Pencil, X } from 'lucide-react';
 import type { Entry } from './domain/journal';
 import type { LibraryItem, LibraryItemDraft, LibraryItemKind } from './domain/libraryItems';
 import { filterOrdinaryEntries } from './domain/ordinaryBrowse';
@@ -24,7 +24,7 @@ import { ReaderView } from './components/ReaderView';
 import { StoryLeavesView } from './components/StoryLeavesView';
 import { LibraryView } from './components/LibraryView';
 import { PrivateSanctuaryView } from './components/PrivateSanctuaryView';
-import { OrdinaryNavigationHeader, type HeaderNavigationRequest, type HeaderNavigationView } from './components/OrdinaryNavigationHeader';
+import { OrdinaryNavigationHeader, type HeaderNavigationRequest, type HeaderNavigationView, type NotebookPaperStyle } from './components/OrdinaryNavigationHeader';
 import { ProtectedGateModal } from './components/ProtectedGateModal';
 import { LocalPrivateJournal } from './components/LocalPrivateJournal';
 import { LocalVault } from './services/vault/localVault';
@@ -33,7 +33,24 @@ import { LocalMediaVault } from './services/vault/localMediaVault';
 import { onAndroidBack, onAppActiveChange, exitNativeApp } from './platform/appLifecycle';
 import { isLocalDevelopment } from './services/localDevelopment';
 import { deleteOrdinaryMedia } from './services/ordinaryMedia';
-import { getSystemTheme, readAppPreferences, resolveAppTheme, writeAppPreferences, type AppPreferences, type AppTheme, type ThemePreference } from './services/appPreferences';
+import {
+  getSystemTheme,
+  NOTEBOOK_THEMES,
+  readAppPreferences,
+  readNotebookTheme,
+  resolveAppTheme,
+  writeAppPreferences,
+  writeNotebookTheme,
+  type AppPreferences,
+  type AppTheme,
+  type NotebookTheme,
+  type ThemePreference,
+} from './services/appPreferences';
+import { NOTEBOOK_WEEKS, resolveCurrentWeekId } from './data/notebookWeeks';
+import { createDefaultWeeklySpread, loadWeeklySpreads, saveWeeklySpreads } from './services/notebookSpreads';
+import type { WeeklyNotebookSpread } from './types/notebookCanvas';
+import { DailyPlannerSpread } from './components/notebook/DailyPlannerSpread';
+import { NotebookDashboardView } from './components/notebook/NotebookDashboardView';
 import { readAccountTheme, readCachedAccountTheme, writeAccountTheme } from './services/backend/appThemePreference';
 import { readDisplayName, writeDisplayName } from './services/displayName';
 import { readProfilePhoto, writeProfilePhoto } from './services/profilePhoto';
@@ -48,6 +65,7 @@ import { OwnerAiAccessSettings } from './components/OwnerAiAccessSettings';
 import { PrivacyModelSettings } from './components/PrivacyModelSettings';
 import { CloudPrivacyDemo } from './components/CloudPrivacyDemo';
 import { SupportDirectory } from './components/SupportDirectory';
+import { SupportHubView } from './components/SupportHubView';
 import { LooLuGuide, type LooLuDestination } from './components/LooLuGuide';
 import { PrivateQuickCapture } from './components/PrivateQuickCapture';
 import type { LuQuickAction } from './components/LuOrb';
@@ -55,7 +73,7 @@ import './privacy-demo.css';
 
 const PrivacyModelDemo = React.lazy(() => import('./components/PrivacyModelDemo').then(module => ({ default: module.PrivacyModelDemo })));
 
-type AppView = 'home' | 'leaves' | 'stories' | 'library' | 'compose' | 'enclave-writing' | 'vault' | 'inspector' | 'reader' | 'local-private' | 'settings' | 'ai-access' | 'model-settings' | 'privacy-demo' | 'cloud-privacy-demo' | 'support';
+type AppView = 'home' | 'leaves' | 'stories' | 'library' | 'canvas' | 'dashboard' | 'compose' | 'enclave-writing' | 'vault' | 'inspector' | 'reader' | 'local-private' | 'settings' | 'ai-access' | 'model-settings' | 'privacy-demo' | 'cloud-privacy-demo' | 'support';
 
 export default function App() {
   return <AuthBoundary>{(session,onSignedOut)=><JournalApp key={session.uid} session={session} onSignedOut={onSignedOut}/>}</AuthBoundary>;
@@ -94,7 +112,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
 
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null);
   const [currentView, setCurrentViewState] = useState<AppView>('home');
-  const isOrdinaryNavigationView = currentView === 'home' || currentView === 'leaves' || currentView === 'stories' || currentView === 'library';
+  const isOrdinaryNavigationView = currentView === 'home' || currentView === 'leaves' || currentView === 'stories' || currentView === 'library' || currentView === 'canvas' || currentView === 'dashboard';
   const currentViewRef = useRef(currentView);
   currentViewRef.current = currentView;
   const navigationHistory = useRef<AppView[]>([]);
@@ -118,6 +136,73 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
   useEdgeSwipeNavigation(currentView, setCurrentView);
 
   const [activeCategoryTab, setActiveCategoryTab] = useState<string>('All');
+  const [paperStyle, setPaperStyle] = useState<NotebookPaperStyle>(() => {
+    try {
+      const saved = localStorage.getItem('lulu.notebook.paperStyle');
+      if (saved === 'BLANK' || saved === 'DOT' || saved === 'GRID') return saved;
+    } catch { /* ignore */ }
+    return 'DOT';
+  });
+  const [notebookTheme, setNotebookTheme] = useState<NotebookTheme>(readNotebookTheme);
+  useEffect(() => {
+    try { localStorage.setItem('lulu.notebook.paperStyle', paperStyle); } catch { /* ignore */ }
+  }, [paperStyle]);
+  useLayoutEffect(() => {
+    writeNotebookTheme(notebookTheme);
+    document.documentElement.dataset.notebookTheme = notebookTheme;
+  }, [notebookTheme]);
+
+  const VISIBLE_WEEK_TABS = 14;
+  const maxWeekOffset = Math.max(0, NOTEBOOK_WEEKS.length - VISIBLE_WEEK_TABS);
+  const [activeWeekId, setActiveWeekId] = useState<string>(resolveCurrentWeekId);
+  const [weekFilterActive, setWeekFilterActive] = useState<boolean>(false);
+  const [railOffset, setRailOffset] = useState<number>(() => {
+    const idx = NOTEBOOK_WEEKS.findIndex(w => w.id === resolveCurrentWeekId());
+    if (idx < 0) return maxWeekOffset;
+    return Math.min(maxWeekOffset, Math.max(0, idx - Math.floor(VISIBLE_WEEK_TABS / 2)));
+  });
+  const [weeklySpreads, setWeeklySpreads] = useState<Record<string, WeeklyNotebookSpread>>(loadWeeklySpreads);
+  useEffect(() => {
+    saveWeeklySpreads(weeklySpreads);
+  }, [weeklySpreads]);
+
+  const activeWeekMeta = useMemo(
+    () => NOTEBOOK_WEEKS.find(w => w.id === activeWeekId) ?? NOTEBOOK_WEEKS[NOTEBOOK_WEEKS.length - 1],
+    [activeWeekId],
+  );
+  const activeWeeklySpread = useMemo(
+    () => weeklySpreads[activeWeekMeta.id] ?? createDefaultWeeklySpread(activeWeekMeta),
+    [weeklySpreads, activeWeekMeta],
+  );
+  const visibleWeekTabs = useMemo(
+    () => NOTEBOOK_WEEKS.slice(railOffset, railOffset + VISIBLE_WEEK_TABS),
+    [railOffset],
+  );
+  const updateActiveWeeklySpread = useCallback(
+    (updater: (prev: WeeklyNotebookSpread) => WeeklyNotebookSpread) => {
+      setWeeklySpreads(prev => {
+        const existing = prev[activeWeekMeta.id] ?? createDefaultWeeklySpread(activeWeekMeta);
+        return { ...prev, [activeWeekMeta.id]: updater(existing) };
+      });
+    },
+    [activeWeekMeta],
+  );
+  const handleSelectWeekTab = (weekId: string) => {
+    setActiveWeekId(weekId);
+    const idx = NOTEBOOK_WEEKS.findIndex(w => w.id === weekId);
+    if (idx >= 0) {
+      setRailOffset(prev => {
+        if (idx < prev) return idx;
+        if (idx >= prev + VISIBLE_WEEK_TABS) return Math.min(maxWeekOffset, idx - VISIBLE_WEEK_TABS + 1);
+        return prev;
+      });
+    }
+  };
+  const handleWeekRailWheel = (event: React.WheelEvent<HTMLElement>) => {
+    event.preventDefault();
+    const step = event.deltaY > 0 ? 1 : -1;
+    setRailOffset(prev => Math.min(maxWeekOffset, Math.max(0, prev + step)));
+  };
   const [readerStorySequence, setReaderStorySequence] = useState<Entry[]>([]);
   const readerReturnView = useRef<'home' | 'leaves' | 'stories' | 'library'>('home');
   const editorReturnView = useRef<'home' | 'leaves' | 'stories' | 'library' | 'reader' | 'local-private'>('home');
@@ -377,8 +462,15 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     setSelectedEntry(entry);setCurrentView('reader');
     if(entry.protected && privateAuthority.current.until>Date.now()) {
       try {const original=await readOriginal(session.uid,entry.id);
-        if(request===originalReadRequest.current && generation===privateAuthority.current.generation && Date.now()<privateAuthority.current.until)
-          setSelectedEntry({...entry,originalBody:original.originalBody});
+        if(request===originalReadRequest.current && generation===privateAuthority.current.generation && Date.now()<privateAuthority.current.until) {
+          const decryptedAliases = original.entities?.filter(item => item.type !== 'Pronoun' && item.alias.trim()).map(item => item.alias.trim()) ?? [];
+          setSelectedEntry({
+            ...entry,
+            originalBody: original.originalBody,
+            ...(original.entities?.length ? { originalEntities: original.entities } : {}),
+            ...(entry.entitiesRecognized?.length ? {} : decryptedAliases.length ? { entitiesRecognized: decryptedAliases } : {}),
+          });
+        }
       }catch(e){if(request===originalReadRequest.current && generation===privateAuthority.current.generation)
         setBackendError(e instanceof Error?e.message:'Could not open the original.');}
     }
@@ -497,7 +589,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     await deleteLibraryItem(session.uid, id);
   }
 
-  const guideMayLeave = (view: string) => ['home', 'leaves', 'stories', 'library', 'reader', 'settings', 'ai-access', 'model-settings', 'privacy-demo', 'cloud-privacy-demo', 'support'].includes(view);
+  const guideMayLeave = (view: string) => ['home', 'leaves', 'stories', 'library', 'canvas', 'dashboard', 'reader', 'settings', 'ai-access', 'model-settings', 'privacy-demo', 'cloud-privacy-demo', 'support'].includes(view);
 
   function handleLooLuNavigate(destination: LooLuDestination) {
     if (!guideMayLeave(currentViewRef.current)) return;
@@ -529,7 +621,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     setLooLuDraft({ text, title, nonce }); setCurrentView('compose');
   }
 
-  function handleOrdinaryNavigate(view: 'home' | 'leaves' | 'stories' | 'library' | 'compose') {
+  function handleOrdinaryNavigate(view: 'home' | 'leaves' | 'stories' | 'library' | 'canvas' | 'dashboard' | 'compose') {
     if (privateAuthority.current.until > 0) handleExitProtected();
     if (currentViewRef.current === 'inspector') setInspectorText('');
     if (view === 'compose') {
@@ -594,8 +686,15 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
       const request=originalReadRequest.current;
       const generation=privateAuthority.current.generation;
       try {const original=await readOriginal(session.uid,selectedEntry.id);
-        if(request===originalReadRequest.current && generation===privateAuthority.current.generation && Date.now()<privateAuthority.current.until)
-          setSelectedEntry(current=>current?.id===selectedEntry.id?{...current,originalBody:original.originalBody}:current);
+        if(request===originalReadRequest.current && generation===privateAuthority.current.generation && Date.now()<privateAuthority.current.until) {
+          const decryptedAliases = original.entities?.filter(item => item.type !== 'Pronoun' && item.alias.trim()).map(item => item.alias.trim()) ?? [];
+          setSelectedEntry(current=>current?.id===selectedEntry.id?{
+            ...current,
+            originalBody:original.originalBody,
+            ...(original.entities?.length ? { originalEntities: original.entities } : {}),
+            ...(current.entitiesRecognized?.length ? {} : decryptedAliases.length ? { entitiesRecognized: decryptedAliases } : {}),
+          }:current);
+        }
       }catch(e){if(request===originalReadRequest.current && generation===privateAuthority.current.generation)
         setBackendError(e instanceof Error?e.message:'Could not open the original.');}
     }
@@ -634,48 +733,206 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     editingOrdinaryEntry: Boolean(editingEntry), hasPrivatePreview: Boolean(privacySource),
     readingProtectedEntry: Boolean(selectedEntry?.protected),
   });
-  const showSharedNavigationHeader = (!privateSurface || (currentView === 'compose' && !protectedMode)) && currentView !== 'vault';
+  const isVaultView = currentView === 'vault';
+  const showSharedNavigationHeader = !isVaultView;
+  const showDesktopPerimeterTabs = !isVaultView;
+  const activePaperClass = `paper-${paperStyle.toLowerCase()}`;
+  const showSpreadSpine = !isVaultView && ['home', 'leaves', 'stories', 'library', 'canvas', 'dashboard', 'reader', 'settings', 'compose', 'local-private', 'support'].includes(currentView);
+  const [stickerDrawerOpen, setStickerDrawerOpen] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1280,
+  );
+  const isTabletOrSmaller = viewportWidth <= 1024;
+  const isNarrowSingleColumn = viewportWidth <= 768;
+  const isDailyPhoneColumn = viewportWidth <= 680;
+  const [narrowColumn, setNarrowColumn] = useState<'left' | 'right'>('left');
+  const [dailyTabletSide, setDailyTabletSide] = useState<'planner' | 'canvas'>('planner');
+  const [dailyNarrowTab, setDailyNarrowTab] = useState<'focus' | 'calendar' | 'canvas'>('focus');
 
-  return (
-    <div className={`lulu-app-root ${currentView === 'vault' ? 'vault-dark-mode' : ''} ${currentView === 'settings' || currentView === 'ai-access' || currentView === 'model-settings' || currentView === 'privacy-demo' || currentView === 'cloud-privacy-demo' || currentView === 'support' ? 'privacy-wide' : ''}`} data-lulu-theme={effectiveTheme}>
-      {showJudgeInvite && <section className="judge-invite-overlay" role="dialog" aria-modal="true" aria-labelledby="judge-invite-title">
-        <div className="judge-invite-card"><h2 id="judge-invite-title">Judge invitation</h2>
-        <p>This shared judge link can be used with your own account. It also lets you request another voice refill after the 24-hour waiting period.</p>
-        <p>Decisions have no per-account daily cap. Live voice uses a five-minute allowance that pauses after one minute without speech. Voice time is charged by the second; reuse this invitation to refill after 24 hours.</p>
-        <button type="button" onClick={() => setShowJudgeInvite(false)}>Not now</button>{' '}
-        <button type="button" onClick={() => setJudgeInviteAccepted(true)}>{judgeAccess?'Use invitation':'Link invitation'}</button></div>
-      </section>}
-      {protectedMode && privateSurface && <div className="account-actions"><button type="button" onClick={handleExitProtected}>Quick exit</button></div>}
-      {backendError&&<div className="backend-error" role="alert"><CircleAlert size={18} aria-hidden="true" /><span><strong>Something needs attention</strong>{backendError}</span><button type="button" onClick={()=>setBackendError('')} aria-label="Dismiss message"><X size={17} aria-hidden="true" /></button></div>}
-      {/* Global Status Toast */}
-      {notice && (
-        <aside className="global-toast-stitch" role="status">
-          <span>{notice}</span>
-          <button onClick={() => setNotice('')} aria-label="Dismiss">
-            ✕
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  useEffect(() => {
+    setNarrowColumn('left');
+    setDailyTabletSide('planner');
+    setDailyNarrowTab('focus');
+  }, [currentView]);
+
+  const spreadColumnLabels: Record<string, [string, string]> = {
+    home: ['Overview', 'Writing'],
+    leaves: ['Journal List', 'Reading'],
+    stories: ['Stories', 'Reading'],
+    reader: ['Details & Reveal', 'Entry'],
+    compose: ['Write', 'Privacy Review'],
+    library: ['Entries', 'Notes & Tasks'],
+    dashboard: ['Insights', 'Rhythm & Weeks'],
+    'local-private': ['Private Vault', 'Content'],
+    support: ['Pattern Guide', 'SA Directory'],
+    settings: ['Account', 'Appearance & Privacy'],
+  };
+
+  const renderLeftPerimeterRail = () => (
+    <nav className="left-tabs-rail" aria-label="Main notebook sections">
+      {(
+        [
+          { view: 'home', label: 'HOME', cls: 'left-tab--t0' },
+          { view: 'canvas', label: 'DAILY', cls: 'left-tab--t4' },
+          { view: 'leaves', label: 'JOURNAL', cls: 'left-tab--t1' },
+          { view: 'stories', label: 'STORIES', cls: 'left-tab--t2' },
+          { view: 'library', label: 'LIBRARY', cls: 'left-tab--t3' },
+          { view: 'dashboard', label: 'INSIGHTS', cls: 'left-tab--t5' },
+        ] as const
+      ).map(tab => (
+        <button
+          key={tab.view}
+          type="button"
+          className={`left-tab ${tab.cls} ${currentView === tab.view ? 'left-tab--active' : ''}`}
+          aria-current={currentView === tab.view ? 'page' : undefined}
+          onClick={() => handleHeaderRequest({ type: 'navigate', view: tab.view })}
+        >
+          <span className="left-tab-label">{tab.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+
+  const renderBottomPerimeterTabs = () => (
+    <div className="bottom-tabs-bar">
+      <div className="bottom-tabs-group" role="group" aria-label="Writing, privacy, and support tools">
+        <button
+          type="button"
+          className={`bottom-tab bottom-tab--t0 ${currentView === 'compose' && !protectedMode ? 'bottom-tab--active' : ''}`}
+          onClick={() => handleHeaderRequest({ type: 'navigate', view: 'compose' })}
+        >
+          WRITE
+        </button>
+        <button
+          type="button"
+          className={`bottom-tab bottom-tab--t1 ${currentView === 'local-private' || protectedMode ? 'bottom-tab--active' : ''}`}
+          onClick={() => {
+            if (protectedMode && Date.now() < privateUntil) setCurrentView('local-private');
+            else { setPendingView('local-private'); setIsProtectedGateOpen(true); }
+          }}
+        >
+          PRIVATE
+        </button>
+        <button
+          type="button"
+          className={`bottom-tab bottom-tab--t2 ${currentView === 'support' ? 'bottom-tab--active' : ''}`}
+          onClick={() => setCurrentView('support')}
+        >
+          SUPPORT
+        </button>
+      </div>
+
+      <div className="bottom-tabs-group" role="group" aria-label="Paper texture, stickers, and settings">
+        {(
+          [
+            { style: 'BLANK', cls: 'bottom-tab--t1' },
+            { style: 'DOT', cls: 'bottom-tab--t2' },
+            { style: 'GRID', cls: 'bottom-tab--t3' },
+          ] as const
+        ).map(({ style, cls }) => (
+          <button
+            key={style}
+            type="button"
+            aria-pressed={paperStyle === style}
+            className={`bottom-tab ${cls} ${paperStyle === style ? 'bottom-tab--active' : ''}`}
+            onClick={() => setPaperStyle(style)}
+          >
+            {style}
           </button>
-        </aside>
+        ))}
+
+        <button
+          type="button"
+          aria-expanded={currentView === 'canvas' && stickerDrawerOpen}
+          className={`bottom-tab bottom-tab--t4 ${currentView === 'canvas' && stickerDrawerOpen ? 'bottom-tab--active' : ''}`}
+          onClick={() => {
+            if (currentView !== 'canvas') {
+              setCurrentView('canvas');
+              setStickerDrawerOpen(true);
+            } else {
+              setStickerDrawerOpen(prev => !prev);
+            }
+          }}
+        >
+          STICKERS
+        </button>
+
+        <button
+          type="button"
+          className={`bottom-tab bottom-tab--t0 ${currentView === 'settings' || currentView === 'model-settings' ? 'bottom-tab--active' : ''}`}
+          onClick={() => handleHeaderRequest({ type: 'settings' })}
+        >
+          SETTINGS
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderRightPerimeterRail = () => (
+    <nav
+      className="right-tabs-rail"
+      aria-label="Weekly date tabs (scroll to browse all 52 weeks)"
+      onWheel={handleWeekRailWheel}
+    >
+      {railOffset > 0 && (
+        <button
+          type="button"
+          className="right-tabs-scroll-hint right-tabs-scroll-hint--top"
+          onClick={() => setRailOffset(prev => Math.max(0, prev - 3))}
+          title="Earlier weeks"
+          aria-label="Scroll to earlier weeks"
+        >
+          <ChevronUp size={13} strokeWidth={2.5} />
+        </button>
       )}
 
-      {/* Main Responsive Application Shell (Edge-to-Edge with clean Max-Width) */}
-      <div ref={pullRefresh.containerRef} className={`lulu-viewport-shell ${isOrdinaryNavigationView ? 'ordinary-navigation-shell' : ''} ${showSharedNavigationHeader && currentView !== 'home' ? 'has-floating-back-control' : ''} ${currentView === 'reader' && showSharedNavigationHeader ? 'reader-navigation-shell' : ''}`} data-ordinary-route={isOrdinaryNavigationView ? currentView : undefined}>
-        {showSharedNavigationHeader && <OrdinaryNavigationHeader
-          notificationUid={development ? undefined : session.uid}
-          photoUrl={photoUrl}
-          currentView={currentView}
-          showMobileMenu={!isOrdinaryNavigationView}
-          onNavigate={view => handleHeaderRequest({ type: 'navigate', view })}
-          onHome={() => handleHeaderRequest({ type: 'navigate', view: 'home' })}
-          onOpenSettings={() => handleHeaderRequest({ type: 'settings' })}
-        />}
-        {showSharedNavigationHeader && currentView !== 'home' && (
+      {visibleWeekTabs.map(tab => {
+        const isActive = tab.id === activeWeekId;
+        const monthClass = `right-tab--${tab.month.toLowerCase()}`;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            className={`right-tab ${monthClass} ${isActive ? 'right-tab--active' : ''}`}
+            onClick={() => handleSelectWeekTab(tab.id)}
+            title={`${tab.shortLabel} (${tab.month}) — ${tab.dateLabel}`}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {tab.shortLabel}
+          </button>
+        );
+      })}
+
+      {railOffset < maxWeekOffset && (
+        <button
+          type="button"
+          className="right-tabs-scroll-hint right-tabs-scroll-hint--bottom"
+          onClick={() => setRailOffset(prev => Math.min(maxWeekOffset, prev + 3))}
+          title="Later weeks"
+          aria-label="Scroll to later weeks"
+        >
+          <ChevronDown size={13} strokeWidth={2.5} />
+        </button>
+      )}
+    </nav>
+  );
+
+  const renderPageRoutes = () => (
+    <>
+        {showSharedNavigationHeader && ['reader', 'compose', 'model-settings', 'privacy-demo', 'cloud-privacy-demo', 'ai-access', 'inspector'].includes(currentView) && (
           <button type="button" className="topbar-circle-btn ordinary-floating-back-button" aria-label="Go back" title="Go back" onClick={() => handleHeaderRequest({ type: 'back' })}>
-            <ArrowLeft size={20} aria-hidden="true" />
+            <ArrowLeft size={18} aria-hidden="true" />
           </button>
         )}
         {showSharedNavigationHeader && currentView === 'reader' && selectedEntry && !selectedEntry.protected && (
           <button type="button" className="topbar-circle-btn ordinary-floating-edit-button" aria-label="Edit entry" title="Edit entry" onClick={handleEditSelectedEntry}>
-            <Pencil size={16} aria-hidden="true" />
+            <Pencil size={15} aria-hidden="true" />
           </button>
         )}
         {nativePull.distance > 0 && <div className="pull-refresh-indicator native-pull-indicator" role="status"><span className={nativePull.refreshing ? 'update-refresh-spinning' : undefined}>↻</span>{nativePull.refreshing ? 'Refreshing…' : nativePull.distance >= 96 ? 'Release to refresh' : 'Pull to refresh'}</div>}
@@ -690,8 +947,17 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
         {currentView === 'home' && (
           <JournalHome
             entries={ordinaryEntries}
+            libraryItems={libraryItems}
             displayName={displayName}
             activeTab={activeCategoryTab}
+            activeWeek={activeWeekMeta}
+            weekFilterActive={weekFilterActive}
+            weeklyFocusLine={activeWeeklySpread.focusLine}
+            onToggleWeekFilter={setWeekFilterActive}
+            onUpdateWeeklyFocus={focusLine => updateActiveWeeklySpread(prev => ({ ...prev, focusLine }))}
+            onToggleTask={async item => {
+              await handleUpdateLibraryItem(item.id, { title: item.title, body: item.body }, !item.completed);
+            }}
             onTabChange={setActiveCategoryTab}
             onNewEntry={() => { editorReturnView.current='home';setComposingKind(activeCategoryTab === 'Stories' ? 'Story' : 'Journal');setEditingEntry(null);setSelectedEntry(null);setCurrentView('compose'); }}
             onQuickCreateLibraryItem={kind => {
@@ -703,8 +969,38 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
           />
         )}
 
+        {currentView === 'canvas' && (
+          <DailyPlannerSpread
+            activeWeekId={activeWeekId}
+            paperStyle={paperStyle}
+            stickerDrawerOpen={stickerDrawerOpen}
+            onCloseStickerDrawer={() => setStickerDrawerOpen(false)}
+            viewportTier={isDailyPhoneColumn ? 'mobile' : isTabletOrSmaller ? 'tablet' : 'desktop'}
+            tabletSide={dailyTabletSide}
+            mobileTab={dailyNarrowTab}
+          />
+        )}
+
+        {currentView === 'dashboard' && (
+          <NotebookDashboardView
+            entries={ordinaryEntries}
+            libraryItems={libraryItems}
+            activeWeek={activeWeekMeta}
+            weeklySpread={activeWeeklySpread}
+            protectedMode={protectedMode}
+            onSelectWeek={handleSelectWeekTab}
+            onOpenCanvas={() => setCurrentView('canvas')}
+            onOpenLibrary={() => setCurrentView('library')}
+            onOpenPrivate={() => {
+              if (protectedMode && Date.now() < privateUntil) setCurrentView('local-private');
+              else { setPendingView('local-private'); setIsProtectedGateOpen(true); }
+            }}
+            onUpdateMood={mood => updateActiveWeeklySpread(prev => ({ ...prev, mood }))}
+          />
+        )}
+
         {currentView === 'settings' && (
-          <ProfileSettingsView preferences={preferences} effectiveTheme={effectiveTheme} appearanceStatus={appearanceStatus} onUseSystemAppearance={() => setPreferences(current => ({...current,theme:'system',themeSet:true}))} onPreferencesChange={next => {writeAppPreferences(next);setPreferences(next);}} displayName={displayName} onDisplayNameChange={async name => {await writeDisplayName(session.uid, name);displayNameEdited.current=true;setDisplayName(name);}} photoUrl={photoUrl} onPhotoSave={async photo => {await writeProfilePhoto(session.uid, photo);setCustomPhoto(photo);}} uid={session.uid} authMethod={session.authMethod} emailVerificationStatus={session.emailVerificationStatus} isPrivateSessionActive={() => !signingOut.current && Date.now() < privateAuthority.current.until} judgeAccess={judgeAccess} judgeVoiceSeconds={judgeVoiceSeconds} judgeVoiceDailyLimit={judgeVoiceDailyLimit} judgeDecisionsPerDay={judgeDecisionsPerDay} judgeLuMessagesPerDay={judgeLuMessagesPerDay} judgeDecisionsUsedToday={judgeDecisionsUsedToday} judgeLuMessagesUsedToday={judgeLuMessagesUsedToday} judgeVoiceRefillAt={judgeVoiceRefillAt} isOwnerAccount={isVerifiedOwner} onOpenAiAccess={() => setCurrentView('ai-access')} judgeInvitePending={Boolean(pendingJudgeInvitation()||reusableJudgeInvitation())} onRetryJudgeInvite={() => {setShowJudgeInvite(true);setJudgeInviteAttempt(value => value + 1);}}
+          <ProfileSettingsView preferences={preferences} effectiveTheme={effectiveTheme} notebookTheme={notebookTheme} onNotebookThemeChange={setNotebookTheme} appearanceStatus={appearanceStatus} onUseSystemAppearance={() => setPreferences(current => ({...current,theme:'system',themeSet:true}))} onPreferencesChange={next => {writeAppPreferences(next);setPreferences(next);}} displayName={displayName} onDisplayNameChange={async name => {await writeDisplayName(session.uid, name);displayNameEdited.current=true;setDisplayName(name);}} photoUrl={photoUrl} onPhotoSave={async photo => {await writeProfilePhoto(session.uid, photo);setCustomPhoto(photo);}} uid={session.uid} authMethod={session.authMethod} emailVerificationStatus={session.emailVerificationStatus} isPrivateSessionActive={() => !signingOut.current && Date.now() < privateAuthority.current.until} judgeAccess={judgeAccess} judgeVoiceSeconds={judgeVoiceSeconds} judgeVoiceDailyLimit={judgeVoiceDailyLimit} judgeDecisionsPerDay={judgeDecisionsPerDay} judgeLuMessagesPerDay={judgeLuMessagesPerDay} judgeDecisionsUsedToday={judgeDecisionsUsedToday} judgeLuMessagesUsedToday={judgeLuMessagesUsedToday} judgeVoiceRefillAt={judgeVoiceRefillAt} isOwnerAccount={isVerifiedOwner} onOpenAiAccess={() => setCurrentView('ai-access')} judgeInvitePending={Boolean(pendingJudgeInvitation()||reusableJudgeInvitation())} onRetryJudgeInvite={() => {setShowJudgeInvite(true);setJudgeInviteAttempt(value => value + 1);}}
             onOpenModelSettings={() => setCurrentView('model-settings')}
             onSignOut={() => void signOutAccount()} />
         )}
@@ -728,14 +1024,14 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
           onAskLu={message => setLuChatRequest(previous => ({id:(previous?.id ?? 0)+1,message}))}
         />}
 
-        {currentView === 'support' && <main className="cloud-privacy-page support-directory-page">
-          <header className="cloud-privacy-header">
-            <span className="privacy-settings-kicker">SUPPORT WHEN YOU CHOOSE</span>
-            <h1>Talk to a person</h1>
-            <p>Choose a service and contact it yourself. LuLu does not send your journal, make calls, or share your details.</p>
-          </header>
-          <SupportDirectory />
-        </main>}
+        {currentView === 'support' && (
+          <SupportHubView
+            entries={ordinaryEntries}
+            protectedMode={protectedMode}
+            onAskLu={message => setLuChatRequest(previous => ({ id: (previous?.id ?? 0) + 1, message }))}
+            onSelectEntry={handleSelectEntry}
+          />
+        )}
 
         {currentView === 'privacy-demo' && (
           <Suspense fallback={<main className="privacy-demo-page"><p role="status">Loading the local model runtime…</p></main>}>
@@ -762,7 +1058,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
           onInitialIntentConsumed={() => setLibraryLaunch(null)} />}
 
         {(currentView === 'compose' || (currentView === 'inspector' && protectedMode && inspectorReturnView.current === 'compose')) && (
-          <div style={currentView === 'inspector' ? {display:'none'} : undefined}>
+          <div style={currentView === 'inspector' ? {display:'none'} : {display:'flex',flex:'1 1 auto',minHeight:0,flexDirection:'column'}}>
           <TransformProtectView
             key={`compose-${privateAuthority.current.generation}-${editingEntry?.id ?? `new-${composingKind}-${looLuDraft?.nonce ?? ''}`}`}
             entities={entities}
@@ -795,6 +1091,8 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
 
         {currentView === 'local-private' && protectedMode && localVault.current && (
           <LocalPrivateJournal key={privateAuthority.current.generation} vault={localVault.current} mediaVault={localMediaVault.current ?? undefined}
+            demoEntries={ordinaryEntries}
+            onSelectDemoEntry={handleSelectEntry}
             onInspectText={(text,revision)=>{
               localVault.current?.assertUnlocked();
               if(!privacySession?.isUnlocked())return;
@@ -845,7 +1143,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
               onReviewReplacements={() => { if (selectedEntry) navigatePrivate('inspector', selectedEntry.body); }}
               onUpdateEntry={async (updated) => {
                 if (!session?.uid) return;
-                await updateEntry(session.uid, updated.id, { title: updated.title, body: updated.body, kind: updated.kind, curatedDeck: updated.curatedDeck, favorite: updated.favorite, tags: updated.tags });
+                await updateEntry(session.uid, updated.id, { title: updated.title, body: updated.body, kind: updated.kind, curatedDeck: updated.curatedDeck, favorite: updated.favorite, tags: updated.tags, entitiesRecognized: updated.entitiesRecognized });
                 setSelectedEntry(updated);
               }}
               storySequence={readerStorySequence}
@@ -855,17 +1153,186 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
               }}
             />
         )}
+    </>
+  );
 
+  return (
+    <div className={`lulu-app-root ${currentView === 'vault' ? 'vault-dark-mode' : ''} ${currentView === 'settings' || currentView === 'ai-access' || currentView === 'model-settings' || currentView === 'privacy-demo' || currentView === 'cloud-privacy-demo' || currentView === 'support' ? 'privacy-wide' : ''}`} data-lulu-theme={effectiveTheme}>
+      {showJudgeInvite && <section className="judge-invite-overlay" role="dialog" aria-modal="true" aria-labelledby="judge-invite-title">
+        <div className="judge-invite-card"><h2 id="judge-invite-title">Judge invitation</h2>
+        <p>This shared judge link can be used with your own account. It also lets you request another voice refill after the 24-hour waiting period.</p>
+        <p>Decisions have no per-account daily cap. Live voice uses a five-minute allowance that pauses after one minute without speech. Voice time is charged by the second; reuse this invitation to refill after 24 hours.</p>
+        <button type="button" onClick={() => setShowJudgeInvite(false)}>Not now</button>{' '}
+        <button type="button" onClick={() => setJudgeInviteAccepted(true)}>{judgeAccess?'Use invitation':'Link invitation'}</button></div>
+      </section>}
+      {protectedMode && privateSurface && currentView !== 'local-private' && <div className="account-actions"><button type="button" onClick={handleExitProtected}>Quick exit</button></div>}
+      {backendError&&<div className="backend-error" role="alert"><CircleAlert size={18} aria-hidden="true" /><span><strong>Something needs attention</strong>{backendError}</span><button type="button" onClick={()=>setBackendError('')} aria-label="Dismiss message"><X size={17} aria-hidden="true" /></button></div>}
+      {/* Global Status Toast */}
+      {notice && (
+        <aside className="global-toast-stitch" role="status">
+          <span>{notice}</span>
+          <button onClick={() => setNotice('')} aria-label="Dismiss">
+            ✕
+          </button>
+        </aside>
+      )}
 
+      {/* Main Responsive Application Shell */}
+      <div
+        ref={pullRefresh.containerRef}
+        className={`lulu-viewport-shell ${!isVaultView ? 'notebook-desk-shell' : ''} ${!isVaultView && !showSharedNavigationHeader ? 'is-private-shell' : ''} ${isOrdinaryNavigationView ? 'ordinary-navigation-shell' : ''} ${showSharedNavigationHeader && currentView !== 'home' ? 'has-floating-back-control' : ''} ${currentView === 'reader' && showSharedNavigationHeader ? 'reader-navigation-shell' : ''}`}
+        data-ordinary-route={isOrdinaryNavigationView ? currentView : undefined}
+      >
+        {showSharedNavigationHeader && <OrdinaryNavigationHeader
+          notificationUid={development ? undefined : session.uid}
+          photoUrl={photoUrl}
+          currentView={currentView}
+          activeWeekLabel={activeWeekMeta.shortLabel}
+          showMobileMenu={!isOrdinaryNavigationView}
+          onNavigate={view => handleHeaderRequest({ type: 'navigate', view })}
+          onHome={() => handleHeaderRequest({ type: 'navigate', view: 'home' })}
+          onOpenSettings={() => handleHeaderRequest({ type: 'settings' })}
+          isDark={effectiveTheme === 'dark'}
+        />}
+
+        {isVaultView ? (
+          renderPageRoutes()
+        ) : (
+          <div className="notebook-assembly">
+            {showDesktopPerimeterTabs && renderLeftPerimeterRail()}
+            <div className="notebook-cover">
+              <div
+                className={`notebook-spread ${activePaperClass}`}
+                data-narrow-side={isNarrowSingleColumn && showSpreadSpine && currentView !== 'canvas' ? narrowColumn : undefined}
+              >
+                {showSpreadSpine && ((currentView === 'canvas' && isTabletOrSmaller) || (currentView !== 'canvas' && isNarrowSingleColumn)) && (
+                  <div className="spread-column-toggle" role="tablist" aria-label="Switch page column">
+                    {currentView === 'canvas' && isDailyPhoneColumn ? (
+                      <>
+                        {([
+                          ['focus', 'Focus & Habits'],
+                          ['calendar', 'Schedule'],
+                          ['canvas', 'Canvas'],
+                        ] as const).map(([key, label]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            role="tab"
+                            aria-selected={dailyNarrowTab === key}
+                            className={`spread-column-toggle-btn ${dailyNarrowTab === key ? 'is-active' : ''}`}
+                            onClick={() => setDailyNarrowTab(key)}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                        {dailyNarrowTab === 'canvas' && (
+                          <button
+                            type="button"
+                            className={`spread-column-toggle-btn ${stickerDrawerOpen ? 'is-active' : ''}`}
+                            onClick={() => setStickerDrawerOpen(v => !v)}
+                          >
+                            Stickers
+                          </button>
+                        )}
+                      </>
+                    ) : currentView === 'canvas' ? (
+                      <>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={dailyTabletSide === 'planner'}
+                          className={`spread-column-toggle-btn ${dailyTabletSide === 'planner' ? 'is-active' : ''}`}
+                          onClick={() => setDailyTabletSide('planner')}
+                        >
+                          Focus &amp; Schedule
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={dailyTabletSide === 'canvas'}
+                          className={`spread-column-toggle-btn ${dailyTabletSide === 'canvas' ? 'is-active' : ''}`}
+                          onClick={() => setDailyTabletSide('canvas')}
+                        >
+                          Canvas
+                        </button>
+                        {dailyTabletSide === 'canvas' && (
+                          <button
+                            type="button"
+                            className={`spread-column-toggle-btn ${stickerDrawerOpen ? 'is-active' : ''}`}
+                            onClick={() => setStickerDrawerOpen(v => !v)}
+                          >
+                            Stickers
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={narrowColumn === 'left'}
+                          className={`spread-column-toggle-btn ${narrowColumn === 'left' ? 'is-active' : ''}`}
+                          onClick={() => setNarrowColumn('left')}
+                        >
+                          {spreadColumnLabels[currentView]?.[0] ?? 'Left page'}
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={narrowColumn === 'right'}
+                          className={`spread-column-toggle-btn ${narrowColumn === 'right' ? 'is-active' : ''}`}
+                          onClick={() => setNarrowColumn('right')}
+                        >
+                          {spreadColumnLabels[currentView]?.[1] ?? 'Right page'}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+                {showSpreadSpine && !isNarrowSingleColumn && !(currentView === 'canvas' && isTabletOrSmaller) && (
+                  <div className="notebook-spine" aria-hidden="true" />
+                )}
+                {renderPageRoutes()}
+                <LooLuGuide
+                  accountId={session.uid}
+                  dockEnabled={isOrdinaryNavigationView || isTabletOrSmaller}
+                  entries={ordinaryEntries}
+                  onSelectEntry={handleSelectEntry}
+                  onDockNavigate={handleOrdinaryNavigate}
+                  currentView={currentView === 'leaves' ? 'journal' : currentView === 'compose' ? 'write' : currentView === 'model-settings' ? 'privacy-settings' : currentView === 'local-private' ? 'private-writing' : currentView}
+                  privateAvailable={protectedMode && privateSurface && Date.now() < privateUntil}
+                  canLeaveCurrentView={guideMayLeave(currentView)}
+                  canStartDraft={!protectedMode && guideMayLeave(currentView)}
+                  captureBlockReason={protectedMode ? 'Finish or leave this screen before starting another draft.' : !guideMayLeave(currentView) ? 'Finish or leave this screen before starting another draft.' : ''}
+                  hasEntries={ordinaryEntries.length > 0}
+                  ownerAiAccess={isVerifiedOwner}
+                  judgeAccess={judgeAccess} judgeVoiceSeconds={judgeVoiceSeconds} judgeVoiceDailyLimit={judgeVoiceDailyLimit} judgeDecisionsPerDay={judgeDecisionsPerDay} judgeLuMessagesPerDay={judgeLuMessagesPerDay} judgeDecisionsUsedToday={judgeDecisionsUsedToday} judgeLuMessagesUsedToday={judgeLuMessagesUsedToday} judgeVoiceRefillAt={judgeVoiceRefillAt}
+                  chatRequest={luChatRequest}
+                  onJudgeUsageRefresh={() => {if(development)return;void request<{judgeAccess:boolean;voiceSecondsRemaining?:number;voiceDailyLimit?:number;decisionsPerDay?:number|null;luMessagesPerDay?:number|null;decisionsUsedToday?:number;luMessagesUsedToday?:number;refillAvailableAt?:number|null}>('/judge/access').then(result=>{setJudgeAccess(result.judgeAccess===true);setJudgeVoiceSeconds(Number.isSafeInteger(result.voiceSecondsRemaining)?Math.max(0,result.voiceSecondsRemaining!):null);setJudgeVoiceDailyLimit(Number.isSafeInteger(result.voiceDailyLimit)?Math.max(0,result.voiceDailyLimit!):null);setJudgeDecisionsPerDay(Number.isSafeInteger(result.decisionsPerDay)?Math.max(0,result.decisionsPerDay!):null);setJudgeLuMessagesPerDay(Number.isSafeInteger(result.luMessagesPerDay)?Math.max(0,result.luMessagesPerDay!):null);setJudgeDecisionsUsedToday(Number.isSafeInteger(result.decisionsUsedToday)?Math.max(0,result.decisionsUsedToday!):0);setJudgeLuMessagesUsedToday(Number.isSafeInteger(result.luMessagesUsedToday)?Math.max(0,result.luMessagesUsedToday!):0);setJudgeVoiceRefillAt(typeof result.refillAvailableAt==='number'?result.refillAvailableAt:null);}).catch(()=>{});}}
+                  onNavigate={handleLooLuNavigate}
+                  onStartDraft={handleLooLuStartDraft}
+                  onQuickAction={action => {
+                    if (action !== 'private-content') {setQuickCapture(action);return;}
+                    if (!guideMayLeave(currentViewRef.current) && !window.confirm('Opening private content leaves this screen. Unsaved changes may be lost. Continue?')) return;
+                    if (protectedMode && Date.now() < privateUntil) setCurrentView('local-private');
+                    else {setPendingView('local-private');setIsProtectedGateOpen(true);}
+                  }}
+                />
+              </div>
+            </div>
+            {showDesktopPerimeterTabs && renderRightPerimeterRail()}
+            {showDesktopPerimeterTabs && renderBottomPerimeterTabs()}
+          </div>
+        )}
       </div>
 
-      <LooLuGuide
+      {isVaultView && <LooLuGuide
         accountId={session.uid}
         dockEnabled={isOrdinaryNavigationView}
         entries={ordinaryEntries}
         onSelectEntry={handleSelectEntry}
         onDockNavigate={handleOrdinaryNavigate}
-        currentView={currentView === 'leaves' ? 'journal' : currentView === 'compose' ? 'write' : currentView === 'model-settings' ? 'privacy-settings' : currentView === 'local-private' ? 'private-writing' : currentView}
+        currentView="vault"
         privateAvailable={protectedMode && privateSurface && Date.now() < privateUntil}
         canLeaveCurrentView={guideMayLeave(currentView)}
         canStartDraft={!protectedMode && guideMayLeave(currentView)}
@@ -883,7 +1350,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
           if (protectedMode && Date.now() < privateUntil) setCurrentView('local-private');
           else {setPendingView('local-private');setIsProtectedGateOpen(true);}
         }}
-      />
+      />}
       {quickCapture && accountSessionActive() && <PrivateQuickCapture key={quickCapture} mode={quickCapture} uid={session.uid} isAccountActive={accountSessionActive} onClose={()=>setQuickCapture(null)} />}
 
       {/* Biometric Passkey Modal (Screen C) */}

@@ -50,6 +50,7 @@ export function LuOrb({ open, disabled, onOpen, onLive, onAction, activity = nul
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const held = useRef(false);
   const moved = useRef(false);
+  const pointerIsDown = useRef(false);
   const dragging = useRef(false);
   const suppressClick = useRef(false);
   const lastTapAt = useRef(0);
@@ -113,17 +114,24 @@ export function LuOrb({ open, disabled, onOpen, onLive, onAction, activity = nul
   function pointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (event.button !== 0) return;
     clearTimer(); held.current = false; moved.current = false;
+    pointerIsDown.current = true;
     dragging.current = false; suppressClick.current = false;
     start.current = { x: event.clientX, y: event.clientY };
-    const bounds = event.currentTarget.closest('.lulu-guide-root')?.getBoundingClientRect() ?? event.currentTarget.getBoundingClientRect();
-    dragOrigin.current = { left: bounds.left, top: bounds.top };
+    const rootEl = event.currentTarget.closest<HTMLElement>('.lulu-guide-root');
+    if (rootEl && window.getComputedStyle(rootEl).position === 'absolute') {
+      dragOrigin.current = { left: rootEl.offsetLeft, top: rootEl.offsetTop };
+    } else {
+      const bounds = rootEl?.getBoundingClientRect() ?? event.currentTarget.getBoundingClientRect();
+      dragOrigin.current = { left: bounds.left, top: bounds.top };
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
     timer.current = setTimeout(() => {
-      if (moved.current) return;
+      if (moved.current || !pointerIsDown.current) return;
       held.current = true; void nativeHaptic(); openWheel(start.current.x, start.current.y);
     }, 450);
   }
   function pointerMove(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (!pointerIsDown.current) return;
     if (Math.hypot(event.clientX - start.current.x, event.clientY - start.current.y) > 12) moved.current = true;
     if (draggable && moved.current && !held.current) {
       clearTimer();
@@ -136,6 +144,7 @@ export function LuOrb({ open, disabled, onOpen, onLive, onAction, activity = nul
   }
   function pointerUp() {
     clearTimer();
+    pointerIsDown.current = false;
     if (dragging.current) {
       dragging.current = false;
       suppressClick.current = true;
@@ -148,7 +157,7 @@ export function LuOrb({ open, disabled, onOpen, onLive, onAction, activity = nul
     {activity && <span className="lu-orb-floating-status" role="status"><span className="lu-orb-status-dot" aria-hidden="true" />{activity}</span>}
     <button type="button" className={`lu-orb-launcher${draggable ? ' is-draggable' : ''}${activity ? ' is-active' : ''}`} aria-label={draggable ? 'Open Lu. Press and hold for quick actions; drag to move' : 'Open Lu. Press and hold for quick actions'} aria-haspopup="dialog" aria-expanded={open || wheel}
       onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
-      onPointerCancel={() => { clearTimer(); if (dragging.current) onDragEnd?.(); dragging.current = false; held.current = false; setWheel(false); }}
+      onPointerCancel={() => { clearTimer(); pointerIsDown.current = false; if (dragging.current) onDragEnd?.(); dragging.current = false; held.current = false; setWheel(false); }}
       onContextMenu={event => event.preventDefault()}
       onClick={event => {
         if (suppressClick.current) { suppressClick.current = false; event.preventDefault(); return; }

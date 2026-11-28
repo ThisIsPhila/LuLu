@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { BookOpen, Camera, Compass, FileText, ImagePlus, LibraryBig, Menu, MessageCircle, Mic, PenLine, Search, X } from 'lucide-react';
+import { BarChart3, BookOpen, Calendar, Camera, Compass, FileText, HeartHandshake, ImagePlus, LibraryBig, LockKeyhole, Menu, MessageCircle, Mic, PenLine, Search, X } from 'lucide-react';
 import type { Entry } from '../domain/journal';
 import './LuDock.css';
 
-type View = 'home' | 'leaves' | 'stories' | 'library' | 'compose';
+type View = 'home' | 'leaves' | 'stories' | 'library' | 'canvas' | 'dashboard' | 'compose';
 type Mode = 'draft' | 'search' | 'upload' | 'menu' | null;
-type Props = { anchor: ReactNode; onDismissGuide: () => void; entries: Entry[]; onNavigate: (view: View) => void; onGuideNavigate: (view: 'reader' | 'settings') => void; hasEntries: boolean; onSelect: (entry: Entry) => void; onChat: (text: string) => void; onDraft: (text: string, kind: 'Journal' | 'Story') => void; canStartDraft: boolean; onCapture: (action: 'record' | 'camera' | 'upload') => void };
+type GuideDest = 'reader' | 'settings' | 'private-writing' | 'support';
+type Props = { anchor: ReactNode; onDismissGuide: () => void; entries: Entry[]; onNavigate: (view: View) => void; onGuideNavigate: (view: GuideDest) => void; hasEntries: boolean; onSelect: (entry: Entry) => void; onChat: (text: string) => void; onDraft: (text: string, kind: 'Journal' | 'Story') => void; canStartDraft: boolean; onCapture: (action: 'record' | 'camera' | 'upload') => void };
 
 export function LuDock({ anchor, onDismissGuide, entries, onNavigate, onGuideNavigate, hasEntries, onSelect, onChat, onDraft, canStartDraft, onCapture }: Props) {
   const [mode, setMode] = useState<Mode>(null);
@@ -23,15 +24,18 @@ export function LuDock({ anchor, onDismissGuide, entries, onNavigate, onGuideNav
         {mode === 'draft' && <div><p>Choose where to continue your draft.</p><div className="lu-dock-options"><button type="button" disabled={!canStartDraft || !draft.trim()} onClick={() => {onDraft(draft,'Journal');setDraft('');setMode(null);}}>Continue in Journal</button><button type="button" disabled={!canStartDraft || !draft.trim()} onClick={() => {onDraft(draft,'Story');setDraft('');setMode(null);}}>Continue in Stories</button></div>{!canStartDraft && <small>Finish your current screen before starting a draft.</small>}</div>}
         {mode === 'search' && <div className="lu-dock-results">{query.trim() ? results.length ? results.map(entry => <button type="button" key={entry.id} onClick={() => {onSelect(entry);setMode(null);setQuery('');}}><strong>{entry.title}</strong><small>{entry.kind} · {entry.groupDate}</small></button>) : <p>No matching entries.</p> : <small>Search your journal and stories.</small>}</div>}
         {mode === 'upload' && <div className="lu-dock-menu"><button type="button" onClick={() => {setMode(null);onCapture('camera');}}><Camera size={18}/> Take a photo</button><button type="button" onClick={() => {setMode(null);onCapture('upload');}}><ImagePlus size={18}/> Choose a photo</button></div>}
-        {mode === 'menu' && <nav className="lu-dock-menu lu-dock-navigation" aria-label="Main navigation">{([
-          {view:'home',label:'Home',description:'See recent writing and quick actions for notes and tasks.',icon:BookOpen},
-          {view:'leaves',label:'Journal',description:'Browse your journal entries.',icon:FileText},
-          {view:'stories',label:'Stories',description:'Browse saved stories and their collections.',icon:BookOpen},
-          {view:'library',label:'Library',description:'Find entries, notes and tasks in one place.',icon:LibraryBig},
-          {view:'reader',label:'Reader',description:'Read your latest saved entry.',icon:BookOpen},
+        {mode === 'menu' && <nav className="lu-dock-menu lu-dock-navigation" aria-label="Main navigation" data-testid="ordinary-mobile-dock-menu">{([
+          {view:'home',label:'Home',description:'Overview, collections, and latest writing.',icon:BookOpen},
+          {view:'canvas',label:'Daily',description:'Daily planner, habits, schedule, and freeform canvas.',icon:Calendar},
+          {view:'leaves',label:'Journal',description:'Browse and read your journal entries.',icon:FileText},
+          {view:'stories',label:'Stories',description:'Browse saved stories and collections.',icon:BookOpen},
+          {view:'library',label:'Library',description:'Entries, notes, and tasks in one place.',icon:LibraryBig},
+          {view:'dashboard',label:'Insights',description:'Writing rhythm, mood pulse, and weekly trends.',icon:BarChart3},
           {view:'compose',label:'Write',description:'Start a new journal entry or story.',icon:PenLine},
-          {view:'settings',label:'Settings',description:'Review account, accessibility and storage settings.',icon:Compass},
-        ] as const).map(({view,label,description,icon:Icon}) => <button key={view} type="button" disabled={view === 'reader' && !hasEntries} onClick={() => {if(view === 'reader' || view === 'settings') onGuideNavigate(view); else onNavigate(view);setMode(null);}}><span className="lulu-guide-icon"><Icon size={17} aria-hidden="true" /></span><span className="lulu-guide-destination-copy"><strong>{label}</strong><small>{description}</small></span></button>)}</nav>}
+          {view:'private-writing',label:'Private',description:'Passkey-locked vault, originals, and disclosure copies.',icon:LockKeyhole},
+          {view:'support',label:'Support',description:'Decision pattern insights, anonymous guide, and SA directory.',icon:HeartHandshake},
+          {view:'settings',label:'Settings',description:'Themes, appearance, privacy, and account.',icon:Compass},
+        ] as const).map(({view,label,description,icon:Icon}) => <button key={view} type="button" onClick={() => {if(view === 'settings' || view === 'private-writing' || view === 'support') onGuideNavigate(view); else onNavigate(view);setMode(null);}}><span className="lulu-guide-icon"><Icon size={17} aria-hidden="true" /></span><span className="lulu-guide-destination-copy"><strong>{label}</strong><small>{description}</small></span></button>)}</nav>}
       </motion.section>}
     </AnimatePresence>
     <motion.nav layout transition={reduced ? {duration:0} : {type:'spring',stiffness:400,damping:34}} className="lu-dock" aria-label="Lu and app actions" onClickCapture={event => { if (!(event.target as HTMLElement).closest('.lu-dock-anchor')) onDismissGuide(); }}>

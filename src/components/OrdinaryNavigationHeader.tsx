@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Menu, BookOpen, Layers, LibraryBig, PenLine } from 'lucide-react';
 import { LuLuLogo } from './Logo';
 import { OwnerAccountActivity } from './OwnerAccountActivity';
 import { ProfileAvatar } from './ProfileAvatar';
 
-export type HeaderNavigationView = 'home' | 'leaves' | 'stories' | 'library' | 'compose';
+export type HeaderNavigationView = 'home' | 'leaves' | 'stories' | 'library' | 'canvas' | 'dashboard' | 'compose';
 export type HeaderNavigationRequest = { type: 'back' } | { type: 'settings' } | { type: 'navigate'; view: HeaderNavigationView };
+export type NotebookPaperStyle = 'BLANK' | 'DOT' | 'GRID';
 
 type Props = {
   notificationUid?: string;
@@ -13,42 +13,45 @@ type Props = {
   onOpenSettings: () => void;
   onHome: () => void;
   currentView: string;
+  activeWeekLabel?: string;
   showMobileMenu: boolean;
   onNavigate: (view: HeaderNavigationView) => void;
+  isDark?: boolean;
 };
 
-const navigationItems = [
-  { view: 'home', label: 'Home', icon: BookOpen },
-  { view: 'leaves', label: 'Journal', icon: Layers },
-  { view: 'stories', label: 'Stories', icon: Layers },
-  { view: 'library', label: 'Library', icon: LibraryBig },
-] as const;
-const mobileNavigationItems = [
-  { view: 'home', label: 'Home', icon: BookOpen },
-  { view: 'leaves', label: 'Journal', icon: Layers },
-  { view: 'compose', label: 'Write', icon: PenLine },
-  { view: 'stories', label: 'Stories', icon: Layers },
-  { view: 'library', label: 'Library', icon: LibraryBig },
-] as const;
+const VIEW_LABELS: Record<string, string> = {
+  home: 'Home',
+  leaves: 'Journal',
+  stories: 'Stories',
+  library: 'Library',
+  canvas: 'Daily',
+  dashboard: 'Insights',
+  compose: 'Write',
+  reader: 'Reader',
+  settings: 'Settings',
+  'local-private': 'Private',
+  'model-settings': 'Privacy',
+  'privacy-demo': 'Local Model',
+  'cloud-privacy-demo': 'Cloud Review',
+  'ai-access': 'AI Access',
+  support: 'Support',
+};
 
-/** Shared navigation header for LuLu's standard app pages. Private/immersive routes retain their own controls. */
+/** Minimal studio navigation header for LuLu's canonical book frame. */
 export const OrdinaryNavigationHeader: React.FC<Props> = ({
   notificationUid,
   photoUrl,
   onOpenSettings,
   onHome,
   currentView,
-  showMobileMenu,
-  onNavigate,
+  activeWeekLabel,
+  isDark = false,
 }) => {
   const [isFloating, setIsFloating] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
 
   useEffect(() => {
     const update = (event: Event) => {
-      // Close the mobile dock menu as soon as the page scrolls.
-      setMenuOpen(false);
       const target = event.target;
       const scrollTop = target instanceof Document
         ? target.scrollingElement?.scrollTop ?? window.scrollY
@@ -60,97 +63,68 @@ export const OrdinaryNavigationHeader: React.FC<Props> = ({
     return () => document.removeEventListener('scroll', update, true);
   }, []);
 
-  // Reset floating state and close the menu when the view changes.
-  useEffect(() => { setIsFloating(false); setMenuOpen(false); }, [currentView]);
+  useEffect(() => {
+    setIsFloating(false);
+  }, [currentView]);
 
-  const toggleMenu = () => {
-    setMenuOpen(open => {
-      const next = !open;
-      // Menu and notification panel are mutually exclusive.
-      if (next) setNotifOpen(false);
-      return next;
-    });
-  };
-
-  const handleNotifOpenChange = (open: boolean) => {
-    setNotifOpen(open);
-    if (open) setMenuOpen(false);
-  };
-
-  const handleNavigate = (view: HeaderNavigationView) => {
-    setMenuOpen(false);
-    onNavigate(view);
-  };
+  const todayLabel = new Intl.DateTimeFormat('en-ZA', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).format(new Date());
+  const viewLabel = VIEW_LABELS[currentView] ?? 'Notebook';
 
   return (
-    <>
-      <header
-        className={`stitch-topbar ordinary-navigation-header${isFloating ? ' is-floating' : ''}`}
-        data-ordinary-navigation-header="true"
-        data-testid="ordinary-navigation-header"
-        data-view={currentView}
-        data-floating={isFloating ? 'true' : 'false'}
-      >
-        <div className="topbar-container">
-          <div className="ordinary-header-brand">
-            {showMobileMenu && <button
+    <header
+      className={`stitch-topbar ordinary-navigation-header studio-topbar-nav${isFloating ? ' is-floating' : ''}`}
+      data-ordinary-navigation-header="true"
+      data-testid="ordinary-navigation-header"
+      data-view={currentView}
+      data-floating={isFloating ? 'true' : 'false'}
+    >
+      <div className="topbar-container">
+        <div className="studio-topbar-left">
+          <div className="studio-pill">
+            <button
               type="button"
-              className="topbar-circle-btn ordinary-mobile-menu-button"
-              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={menuOpen}
-              onClick={toggleMenu}
+              className="ordinary-header-logo"
+              aria-label="LuLu home"
+              title="LuLu home"
+              onClick={onHome}
             >
-              <Menu size={18} aria-hidden="true" />
-            </button>}
-            <button type="button" className="ordinary-header-logo" aria-label="LuLu home" title="LuLu home" onClick={onHome}>
-              <LuLuLogo size="sm" />
+              <LuLuLogo size="sm" dark={isDark} />
             </button>
-          </div>
-          <nav className="ordinary-desktop-links" aria-label="Main navigation">
-            {navigationItems.map(item => (
-              <button key={item.view} type="button" aria-current={currentView === item.view ? 'page' : undefined} onClick={() => onNavigate(item.view)}>
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="topbar-actions">
-            <OwnerAccountActivity
-              uid={notificationUid ?? 'local-preview'}
-              enabled={Boolean(notificationUid)}
-              onOpenSettings={onOpenSettings}
-              open={notifOpen}
-              onOpenChange={handleNotifOpenChange}
-            />
-            <button type="button" className="user-avatar-circle ordinary-profile-button" aria-label="Profile and settings" onClick={onOpenSettings}>
-              <ProfileAvatar photoUrl={photoUrl} />
-            </button>
+            <span style={{ opacity: 0.38 }} aria-hidden="true">•</span>
+            <span>{viewLabel}</span>
+            {activeWeekLabel && (
+              <>
+                <span className="studio-pill-meta" aria-hidden="true">·</span>
+                <span className="studio-pill-meta">{activeWeekLabel}</span>
+              </>
+            )}
+            <span className="studio-pill-meta" aria-hidden="true">·</span>
+            <span className="studio-pill-meta">{todayLabel}</span>
           </div>
         </div>
-      </header>
 
-      {menuOpen && (
-        <nav className="stitch-bottom-dock ordinary-mobile-dock-menu" aria-label="Main navigation" data-testid="ordinary-mobile-dock-menu">
-          <div className="dock-inner-container">
-            {mobileNavigationItems.map(item => {
-              const Icon = item.icon;
-              return (
-                <button
-                  key={item.view}
-                  type="button"
-                  className={item.view === 'compose' ? 'dock-compose-btn' : `dock-item-btn ${currentView === item.view ? 'active' : ''}`}
-                  aria-current={currentView === item.view ? 'page' : undefined}
-                  aria-label={item.label}
-                  onClick={() => handleNavigate(item.view)}
-                >
-                  {item.view !== 'compose' && <><div className="dock-icon-wrapper"><Icon size={18} /></div><span className="dock-label">{item.label}</span></>}
-                  {item.view === 'compose' && <Icon size={20} />}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      )}
-    </>
+        <div className="studio-topbar-right">
+          <OwnerAccountActivity
+            uid={notificationUid ?? 'local-preview'}
+            enabled={Boolean(notificationUid)}
+            onOpenSettings={onOpenSettings}
+            open={notifOpen}
+            onOpenChange={setNotifOpen}
+          />
+          <button
+            type="button"
+            className="user-avatar-circle ordinary-profile-button"
+            aria-label="Profile and settings"
+            onClick={onOpenSettings}
+          >
+            <ProfileAvatar photoUrl={photoUrl} />
+          </button>
+        </div>
+      </div>
+    </header>
   );
 };

@@ -28,27 +28,26 @@ function readFloatingOrbPosition(): FloatingOrbPosition | null {
 function orbViewportBounds(root: HTMLElement) {
   const style = window.getComputedStyle(root);
   const inset = (side: string) => Number.parseFloat(style.getPropertyValue(`--lu-safe-${side}`)) || 0;
+  const container = style.position === 'absolute' ? (root.offsetParent as HTMLElement | null) : null;
   const viewport = window.visualViewport;
-  const left = viewport?.offsetLeft ?? 0;
-  const top = viewport?.offsetTop ?? 0;
-  const width = viewport?.width ?? window.innerWidth;
-  const height = viewport?.height ?? window.innerHeight;
+  const left = container ? 0 : (viewport?.offsetLeft ?? 0);
+  const top = container ? 0 : (viewport?.offsetTop ?? 0);
+  const width = container ? container.clientWidth : (viewport?.width ?? window.innerWidth);
+  const height = container ? container.clientHeight : (viewport?.height ?? window.innerHeight);
   const rect = root.getBoundingClientRect();
-  const readerTools = document.querySelector<HTMLElement>('.circular-reader-dock');
-  const readerToolsRect = readerTools?.getBoundingClientRect();
-  const edge = 12;
-  const minLeft = left + inset('left') + edge;
-  const minTop = top + inset('top') + edge;
+  const containerRect = container?.getBoundingClientRect();
+  const edge = 14;
+  const minLeft = left + (container ? 0 : inset('left')) + edge;
+  const minTop = top + (container ? 0 : inset('top')) + edge;
   const maxViewportTop = Math.max(minTop, top + height - rect.height - edge);
-  const defaultMaxTop = Math.max(minTop, top + height - inset('bottom') - rect.height - edge);
-  const readerAlignedTop = readerToolsRect
-    ? readerToolsRect.top + (readerToolsRect.height - rect.height) / 2
-    : defaultMaxTop;
+  const defaultMaxTop = Math.max(minTop, top + height - (container ? 0 : inset('bottom')) - rect.height - edge);
   return {
+    containerRect,
+    containerWidth: width,
     minLeft,
-    maxLeft: Math.max(minLeft, left + width - inset('right') - rect.width - edge),
+    maxLeft: Math.max(minLeft, left + width - (container ? 0 : inset('right')) - rect.width - edge),
     minTop,
-    maxTop: Math.min(maxViewportTop, Math.max(defaultMaxTop, readerAlignedTop)),
+    maxTop: Math.min(maxViewportTop, defaultMaxTop),
     width: rect.width,
     height: rect.height,
   };
@@ -68,20 +67,33 @@ function findClearOrbPosition(position: FloatingOrbPosition, root: HTMLElement):
   for (let x = start.left + stepX; x <= bounds.maxLeft; x += stepX) xs.push(x);
   for (let y = start.top - stepY; y >= bounds.minTop; y -= stepY) ys.push(y);
   for (let y = start.top + stepY; y <= bounds.maxTop; y += stepY) ys.push(y);
+  const originLeft = bounds.containerRect?.left ?? 0;
+  const originTop = bounds.containerRect?.top ?? 0;
   const blockers = Array.from(document.querySelectorAll<HTMLElement>('body *')).flatMap(element => {
     if (element === root || root.contains(element) || element.contains(root)) return [];
-    // The reader controls are the intended alignment row for Lu's saved
-    // position. Let the orb sit alongside those icons instead of jumping
-    // above the whole dock after a resize or route change.
     if (element.closest('.circular-reader-dock')) return [];
     const computed = window.getComputedStyle(element);
-    if (computed.position !== 'fixed' && computed.position !== 'sticky') return [];
+    if (computed.position !== 'fixed' && computed.position !== 'sticky' && computed.position !== 'absolute') return [];
+    if (element.classList.contains('notebook-spine') || element.classList.contains('notebook-spread')) return [];
     if (computed.display === 'none' || computed.visibility === 'hidden' || Number.parseFloat(computed.opacity) < .05) return [];
     const rect = element.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 ? [rect] : [];
+    if (rect.width <= 0 || rect.height <= 0) return [];
+    return [{
+      left: rect.left - originLeft,
+      right: rect.right - originLeft,
+      top: rect.top - originTop,
+      bottom: rect.bottom - originTop,
+    }];
   });
+  // Keep Lu Orb clear of the center spine gutter on wide two-page spreads.
+  const hasCenterSpine = Boolean(document.querySelector('.notebook-spine')) && bounds.containerWidth > 720;
+  const spineLeft = bounds.containerWidth / 2 - 42;
+  const spineRight = bounds.containerWidth / 2 + 42;
+
   for (const top of ys) for (const left of xs) {
     const candidate = clampOrbPosition({ left, top }, root);
+    const hitsSpine = hasCenterSpine && candidate.left < spineRight && candidate.left + bounds.width > spineLeft;
+    if (hitsSpine) continue;
     const blocked = blockers.some(rect => candidate.left < rect.right + 8 && candidate.left + bounds.width > rect.left - 8 && candidate.top < rect.bottom + 8 && candidate.top + bounds.height > rect.top - 8);
     if (!blocked) return candidate;
   }
@@ -101,7 +113,7 @@ type Props = {
   dockEnabled: boolean;
   entries: Entry[];
   onSelectEntry: (entry: Entry) => void;
-  onDockNavigate: (view: 'home' | 'leaves' | 'stories' | 'library' | 'compose') => void;
+  onDockNavigate: (view: 'home' | 'leaves' | 'stories' | 'library' | 'compose' | 'canvas' | 'dashboard') => void;
   onQuickAction: (action: LuQuickAction) => void;
   judgeAccess: boolean;
   ownerAiAccess: boolean;
@@ -232,35 +244,22 @@ export function LooLuGuide({ accountId, currentView, canLeaveCurrentView, canSta
   }
   useLayoutEffect(()=>{
     if(dockEnabled)return;
-    let observedReaderTools:HTMLElement|null=null;
     const place=()=>{
       const root=floatingOrbRoot.current;if(!root)return;
-      const readerTools=document.querySelector<HTMLElement>('.circular-reader-dock');
       const bounds=orbViewportBounds(root),bottomRight={left:bounds.maxLeft,top:bounds.maxTop};
-      const readerDock=document.querySelector<HTMLElement>('.circular-reader-dock');
-      const readerDockRect=readerDock?.getBoundingClientRect();
-      const readerAligned=readerDockRect?{left:bounds.maxLeft,top:readerDockRect.top+(readerDockRect.height-root.offsetHeight)/2}:bottomRight;
-      const preferred=manualOrbPosition.current&&floatingOrbPositionRef.current?floatingOrbPositionRef.current:readerAligned;
+      const preferred=manualOrbPosition.current&&floatingOrbPositionRef.current?floatingOrbPositionRef.current:bottomRight;
       const next=findClearOrbPosition(preferred,root);
       if(manualOrbPosition.current){
         if(next.left!==floatingOrbPositionRef.current?.left||next.top!==floatingOrbPositionRef.current?.top){floatingOrbPositionRef.current=next;setFloatingOrbPosition(next);try{window.localStorage.setItem(floatingOrbPositionKey,JSON.stringify(next));}catch{/* Keep the current in-memory position. */}}
       }else{
-        const useDefaultCssPosition=!readerTools&&Math.abs(next.left-bottomRight.left)<1&&Math.abs(next.top-bottomRight.top)<1;
+        const useDefaultCssPosition=Math.abs(next.left-bottomRight.left)<1&&Math.abs(next.top-bottomRight.top)<1;
         const nextPosition=useDefaultCssPosition?null:next;
         floatingOrbPositionRef.current=nextPosition;setFloatingOrbPosition(nextPosition);
       }
     };
-    const readerResizeObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(place);
-    const placeAfterLayout=()=>{
-      const readerTools=document.querySelector<HTMLElement>('.circular-reader-dock');
-      if(readerTools!==observedReaderTools){readerResizeObserver?.disconnect();observedReaderTools=readerTools;if(readerTools)readerResizeObserver?.observe(readerTools);}
-      place();
-    };
-    const mutationObserver=new MutationObserver(placeAfterLayout);
-    mutationObserver.observe(document.body,{childList:true,subtree:true});
-    const frame=window.requestAnimationFrame(placeAfterLayout);
-    window.addEventListener('resize',placeAfterLayout);window.visualViewport?.addEventListener('resize',placeAfterLayout);
-    return()=>{window.cancelAnimationFrame(frame);mutationObserver.disconnect();readerResizeObserver?.disconnect();window.removeEventListener('resize',placeAfterLayout);window.visualViewport?.removeEventListener('resize',placeAfterLayout);};
+    const frame=window.requestAnimationFrame(place);
+    window.addEventListener('resize',place);window.visualViewport?.addEventListener('resize',place);
+    return()=>{window.cancelAnimationFrame(frame);window.removeEventListener('resize',place);window.visualViewport?.removeEventListener('resize',place);};
   },[currentView,dockEnabled]);
 
   const floatingOrbStyle=!dockEnabled&&floatingOrbPosition?{left:`${floatingOrbPosition.left}px`,top:`${floatingOrbPosition.top}px`,right:'auto',bottom:'auto'}:undefined;

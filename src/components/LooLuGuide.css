@@ -1,20 +1,21 @@
-.lulu-guide-root { --lu-safe-top: env(safe-area-inset-top, 0px); --lu-safe-right: env(safe-area-inset-right, 0px); --lu-safe-bottom: env(safe-area-inset-bottom, 0px); --lu-safe-left: env(safe-area-inset-left, 0px); position: fixed; z-index: 80; right: max(18px, env(safe-area-inset-right)); bottom: calc(82px + env(safe-area-inset-bottom)); font-family: var(--font-sans, inherit); color: #282720; }
-.lulu-guide-root:not(.has-lu-dock) { right: max(14px, env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); }
-.lulu-guide-launcher { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(96, 105, 83, .28); border-radius: 999px; background: #30352c; color: #fffaf0; box-shadow: 0 6px 20px rgba(38, 37, 31, .2); font: 600 14px/1 var(--font-sans, sans-serif); cursor: pointer; }
-.lulu-guide-launcher:hover { background: #454b3e; }
-.lulu-guide-launcher:focus-visible, .lulu-guide-panel button:focus-visible, .lulu-guide-panel input:focus-visible, .lulu-guide-panel textarea:focus-visible { outline: 3px solid #9bb389; outline-offset: 2px; }
-.lulu-guide-panel { position: absolute; right: 0; bottom: calc(100% + 12px); width: min(390px, calc(100vw - 28px)); max-height: min(76dvh, 780px); overflow: auto; padding: 20px; border: 1px solid rgba(96, 88, 72, .2); border-radius: 20px; background: #fbf8f2; box-shadow: 0 18px 55px rgba(36, 36, 33, .24); }
+.lulu-guide-root { --lu-safe-top: env(safe-area-inset-top, 0px); --lu-safe-right: env(safe-area-inset-right, 0px); --lu-safe-bottom: env(safe-area-inset-bottom, 0px); --lu-safe-left: env(safe-area-inset-left, 0px); position: absolute; z-index: 80; right: 20px; bottom: 16px; font-family: var(--font-sans, inherit); color: var(--ink); }
+.lulu-guide-root:not(.has-lu-dock) { right: 20px; bottom: 16px; }
+.lulu-app-root.vault-dark-mode .lulu-guide-root { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); }
+.lulu-guide-launcher { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--tab-active); border-radius: 999px; background: var(--cover-bg); color: #ffffff; box-shadow: 0 6px 20px rgba(20, 38, 46, .24); font: 700 13.5px/1 var(--font-sans, sans-serif); cursor: pointer; }
+.lulu-guide-launcher:hover { background: var(--tab-active); }
+.lulu-guide-launcher:focus-visible, .lulu-guide-panel button:focus-visible, .lulu-guide-panel input:focus-visible, .lulu-guide-panel textarea:focus-visible { outline: 3px solid var(--cover-bg); outline-offset: 2px; }
+.lulu-guide-panel { position: absolute; right: 0; bottom: calc(100% + 12px); width: min(390px, calc(100vw - 28px)); max-height: min(76dvh, 780px); overflow: auto; padding: 20px; border: 1.5px solid rgba(36, 50, 58, 0.22); border-radius: 20px; background: var(--paper-bg); box-shadow: 0 18px 55px rgba(20, 38, 46, .24); }
 .lulu-guide-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; padding-bottom: 12px; }
-.lulu-guide-kicker { display: block; color: #777061; font: 600 9px/1.4 var(--font-mono, monospace); letter-spacing: .14em; text-transform: uppercase; }
-.lulu-guide-header h2, .lulu-guide-capture-heading h3 { margin: 5px 0 0; color: #2d2b25; font-family: var(--font-serif, Georgia, serif); font-weight: 500; }
+.lulu-guide-kicker { display: block; color: var(--cover-bg); font: 800 9.5px/1.4 var(--font-sans); letter-spacing: .14em; text-transform: uppercase; }
+.lulu-guide-header h2, .lulu-guide-capture-heading h3 { margin: 5px 0 0; color: var(--tab-active); font-family: var(--font-hand); font-weight: 400; }
 .lulu-guide-header h2 { font-size: 22px; line-height: 1.15; }
-.lulu-guide-close { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border: 1px solid #ded8cc; border-radius: 50%; background: transparent; color: #49463e; cursor: pointer; }
+.lulu-guide-close { display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 auto; border: 1.5px solid var(--rule); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
 .lulu-guide-destinations { display: grid; gap: 5px; }
-.lulu-guide-destination { display: grid; grid-template-columns: 34px 1fr 16px; align-items: center; gap: 10px; width: 100%; padding: 8px 8px; border: 0; border-radius: 12px; background: transparent; color: #38362f; text-align: left; cursor: pointer; }
-.lulu-guide-destination:hover:not(:disabled) { background: #f0ece3; }
+.lulu-guide-destination { display: grid; grid-template-columns: 34px 1fr 16px; align-items: center; gap: 10px; width: 100%; padding: 8px 8px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+.lulu-guide-destination:hover:not(:disabled) { background: rgba(207, 220, 228, 0.45); }
 .lulu-guide-destination:disabled { opacity: .45; cursor: not-allowed; }
-.lulu-guide-destination[aria-current="page"] { background: #eeeadf; }
-.lulu-guide-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #eae5d9; color: #59624e; }
+.lulu-guide-destination[aria-current="page"] { background: rgba(207, 220, 228, 0.6); }
+.lulu-guide-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--soft-blue); color: var(--tab-active); }
 .lulu-guide-destination-copy { display: grid; gap: 2px; }
 .lulu-guide-destination-copy strong { font-size: 13px; font-weight: 650; }
 .lulu-guide-destination-copy small { color: #716c60; font-size: 11px; line-height: 1.35; }
@@ -85,7 +86,7 @@
 .lulu-guide-info-list strong { color: #38362f; font-size: 12px; }
 .lulu-guide-info-list p { margin: 3px 0 0; color: #696457; font-size: 12px; line-height: 1.5; }
 
-.lulu-guide-pinned-actions { position: sticky; bottom: -20px; z-index: 1; margin: 12px -20px -20px; padding: 10px 20px 20px; background: #fbf8f2; border-top: 1px solid #e1dacd; }
+.lulu-guide-pinned-actions { position: sticky; bottom: -20px; z-index: 1; margin: 12px -20px -20px; padding: 10px 20px 20px; background: var(--paper-bg, #FDFDFB); border-top: 1px solid var(--rule, #D6DEE4); }
 @media (max-width: 420px) { .lulu-guide-pinned-actions { bottom: -16px; margin: 12px -16px -16px; padding: 10px 16px 16px; } }
 
 /* Keep Lu's header and primary actions in view while the explanations scroll. */
@@ -99,8 +100,15 @@
 @media (max-width: 699px) { .lulu-guide-panel { max-height: min(76dvh, calc(100dvh - 170px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); } }
 @media (min-width: 700px) { .lulu-guide-panel { max-height: min(76dvh, 780px, calc(100dvh - 106px - env(safe-area-inset-top, 0px))); } }
 
-.lulu-guide-root.has-lu-dock { left:50%; right:auto; bottom:max(12px, env(safe-area-inset-bottom)); transform:translateX(-50%); }
-.lulu-guide-root.has-lu-dock .lulu-guide-panel { right:0; bottom:calc(100% + 10px); width:min(390px, calc(100vw - 28px)); max-height:min(76dvh, calc(100dvh - 100px - env(safe-area-inset-top, 0px))); }
+@media (min-width: 769px) {
+  .lulu-guide-root.has-lu-dock { left: 25%; right: auto; bottom: 14px; transform: translateX(-50%); }
+  .lulu-guide-root.has-lu-dock .lulu-guide-panel { left: 0; right: auto; }
+}
+@media (max-width: 768px) {
+  .lulu-guide-root.has-lu-dock { left: 50%; right: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); }
+  .lulu-guide-root:not(.has-lu-dock) { right: 16px; bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
+}
+.lulu-guide-root.has-lu-dock .lulu-guide-panel { right: 0; bottom: calc(100% + 10px); width: min(390px, calc(100vw - 48px)); max-height: min(68dvh, 520px); }
 @media(max-width:420px) { .lulu-guide-root.has-lu-dock .lulu-guide-panel { right:0; } }
 
 
@@ -111,9 +119,9 @@
 .lulu-guide-intro { margin: 2px 8px 10px; color: #696457; font-size: 12px; line-height: 1.55; }
 
 /* A conversation is a workspace, not a floating menu. */
-.lu-conversation-page { position:fixed; inset:0; z-index:200; display:flex; flex-direction:column; overflow:hidden; background:#faf8f3; color:#302e29; font-family:var(--font-sans, sans-serif); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.lu-conversation-page { position:fixed; inset:0; z-index:200; display:flex; flex-direction:column; overflow:hidden; background:var(--paper-bg, #FDFDFB); color:var(--ink, #24323A); font-family:var(--font-sans, sans-serif); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .lu-conversation-page.is-hidden { display:none; }
-.lu-conversation-header { box-sizing:border-box; flex:none; display:flex; align-items:center; gap:14px; width:100%; margin:0; padding:16px clamp(18px, 5vw, 64px); border-bottom:1px solid #e8e2d8; }
+.lu-conversation-header { box-sizing:border-box; flex:none; display:flex; align-items:center; gap:14px; width:100%; margin:0; padding:16px clamp(18px, 5vw, 64px); border-bottom:1px solid var(--rule, #D6DEE4); }
 .lu-conversation-header h2 { margin:0; font:500 clamp(22px,2.2vw,28px)/1.2 var(--font-serif, Georgia, serif); }
 .lu-conversation-brand { display:flex; min-width:0; flex:1; align-items:center; gap:12px; }
 .lu-conversation-character-wrap { position:relative; display:grid; flex:none; width:44px; height:44px; place-items:center; }
@@ -121,7 +129,7 @@
 .lu-conversation-character .lu-orb-sphere { position:absolute; inset:0; width:100%; height:100%; }
 .lu-conversation-character .lu-orb-eyes { z-index:1; gap:7px; }
 .lu-conversation-character .lu-orb-eyes > span { width:5px; height:8px; }
-.lu-conversation-activity { position:absolute; z-index:2; bottom:calc(100% + 8px); left:50%; display:flex; align-items:center; gap:7px; width:max-content; max-width:min(260px,calc(100vw - 48px)); padding:8px 12px; transform:translateX(-50%); border:1px solid rgba(106,117,91,.25); border-radius:999px; background:#fbf8f2; color:#4e5546; box-shadow:0 8px 24px rgba(49,44,34,.14); font:600 11px/1.35 var(--font-sans,sans-serif); white-space:normal; }
+.lu-conversation-activity { position:absolute; z-index:2; bottom:calc(100% + 8px); left:50%; display:flex; align-items:center; gap:7px; width:max-content; max-width:min(260px,calc(100vw - 48px)); padding:8px 12px; transform:translateX(-50%); border:1px solid rgba(40, 68, 80, 0.22); border-radius:999px; background:var(--paper-bg, #FDFDFB); color:var(--ink, #24323A); box-shadow:0 8px 24px rgba(24, 44, 54, 0.14); font:600 11px/1.35 var(--font-sans,sans-serif); white-space:normal; }
 .lu-conversation-activity .lu-orb-status-dot { width:6px; height:6px; }
 .lu-conversation-child { display:flex; flex:1 1 auto; min-height:0; width:100%; }
 .lu-live-controller { display:flex; flex:1 1 auto; min-height:0; width:100%; }

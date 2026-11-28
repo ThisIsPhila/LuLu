@@ -469,7 +469,7 @@ export const TransformProtectView: React.FC<Props> = ({
   }
 
   return (
-    <div className={`transform-protect-screen keyboard-writing-screen${showNavigationHeader ? '' : ' uses-app-navigation-header'}`} style={!showNavigationHeader ? {...viewport, top: viewport.top + 56, height: Math.max(0, viewport.height - 56)} : viewport}>
+    <div className={`transform-protect-screen notebook-composer-screen${showNavigationHeader ? '' : ' uses-app-navigation-header'}`}>
       {/* Header */}
       {showNavigationHeader && <header className="transform-header">
         <button className="icon-btn-round" onClick={requestBack} aria-label="Go back" disabled={busy || deleteBusy}>
@@ -481,52 +481,146 @@ export const TransformProtectView: React.FC<Props> = ({
         </div>
       </header>}
 
-      {/* Main Flow */}
-      <main className="transform-flow-body">
-        {/* Date Row */}
-        <div className="composer-date-row">
-          <div>
-            <h2 className="composer-day">Today</h2>
-            <span className="composer-date-sub">{new Date().toLocaleDateString('en-ZA',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span>
-          </div>
-          <details className="account-menu" ref={optionsMenu} inert={deleteBusy} onToggle={event=>{if(!event.currentTarget.open){setMenuAction('menu');setDeleteAcknowledged(false);}}}>
-            <summary className="icon-btn-ghost" aria-label="Entry options" title="Entry options"><MoreHorizontal size={18} /></summary>
-            <div className="account-menu-panel">
-              {menuAction==='menu' ? <>
-                <span className="account-menu-label">Entry options</span>
-                <button type="button" aria-pressed={kind==='Journal'} onClick={()=>{setKind('Journal');setCuratedDeck('');closeOptions();}}>Journal{kind==='Journal'?' · current':''}</button>
-                <button type="button" aria-pressed={kind==='Story'} onClick={()=>{setKind('Story');closeOptions();}}>Story{kind==='Story'?' · current':''}</button>
-                {kind==='Story' && <label className="story-collection-field">Story collection <span>(optional)</span>
-                  <input value={curatedDeck} onChange={event=>setCuratedDeck(event.target.value)} maxLength={80} placeholder="For example, Summer memories" />
-                  <small>Use the same name to group saved stories together.</small>
-                </label>}
-                <label className="ordinary-entry-metadata-field"><input type="checkbox" checked={favorite} onChange={event=>setFavorite(event.target.checked)} /> Save to Favorites</label>
-                <label className="story-collection-field">Topics <span>(optional, up to 12)</span>
-                  <input value={tagsDraft} onChange={event=>setTagsDraft(event.target.value)} placeholder="For example, family, work" aria-label="Entry topics, separated by commas" />
-                  <small>Separate topics with commas. Topics appear in Library filters.</small>
-                </label>
-                {editingEntry && !editingEntry.protected && <>
-                  <span className="account-menu-label">Saved entry</span>
-                  <button type="button" onClick={()=>setMenuAction('export')}>Export saved copy</button>
-                  <button type="button" onClick={()=>{setMenuAction('delete');setDeleteAcknowledged(false);}}>Delete entry</button>
-                </>}
-              </> : menuAction==='export' ? <>
-                <span className="account-menu-label">Saved copy</span>
-                <p className="private-journal-note">This downloads an unencrypted JSON copy of the saved source entry. Unsaved edits are excluded. Keep the file somewhere private.</p>
-                <button type="button" onClick={downloadSavedCopy}>Download saved copy</button>
-                <button type="button" onClick={closeOptions}>Cancel export</button>
-              </> : <>
-                <span className="account-menu-label">Delete saved entry</span>
-                <p className="private-journal-note">This permanently deletes only this ordinary entry. There is no history or backup for this action. Unsaved edits will be discarded; private records and other entries are not included.</p>
-                <label className="private-journal-note"><input type="checkbox" checked={deleteAcknowledged} disabled={deleteBusy} onChange={event=>setDeleteAcknowledged(event.target.checked)} /> I understand this cannot be undone.</label>
-                <button type="button" disabled={!deleteAcknowledged || deleteBusy} onClick={()=>void deleteSavedEntry()}>{deleteBusy?'Deleting…':'Delete permanently'}</button>
-                <button type="button" disabled={deleteBusy} onClick={closeOptions}>Cancel deletion</button>
-              </>}
+      {/* Main Flow — Decoupled 2-page spread on wide screens */}
+      <main className="home-decoupled-spread composer-two-page-spread">
+        <div className="notebook-page notebook-page-left home-page-scroll composer-left-page">
+          {/* Clear Entry Kind & Date Header */}
+          <div className="composer-date-row">
+            <div>
+              <h1 className="composer-day">
+                <span className="highlighter-strip">
+                  {editingEntry ? `Edit ${kind}` : `New ${kind}`}
+                </span>
+              </h1>
+              <span className="composer-date-sub">
+                {new Date().toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+              </span>
             </div>
-          </details>
+            <details className="account-menu" ref={optionsMenu} inert={deleteBusy} onToggle={event=>{if(!event.currentTarget.open){setMenuAction('menu');setDeleteAcknowledged(false);}}}>
+              <summary className="icon-btn-ghost" aria-label="Entry options" title="Entry options"><MoreHorizontal size={18} /></summary>
+              <div className="account-menu-panel">
+                {menuAction==='menu' ? <>
+                  <span className="account-menu-label">Entry options</span>
+                  <button type="button" aria-pressed={kind==='Journal'} onClick={()=>{setKind('Journal');setCuratedDeck('');closeOptions();}}>Journal{kind==='Journal'?' · current':''}</button>
+                  <button type="button" aria-pressed={kind==='Story'} onClick={()=>{setKind('Story');closeOptions();}}>Story{kind==='Story'?' · current':''}</button>
+                  <label className="ordinary-entry-metadata-field"><input type="checkbox" checked={favorite} onChange={event=>setFavorite(event.target.checked)} /> Save to Favorites</label>
+                  <label className="story-collection-field">Topics <span>(optional, up to 12)</span>
+                    <input value={tagsDraft} onChange={event=>setTagsDraft(event.target.value)} placeholder="For example, family, work" aria-label="Entry topics, separated by commas" />
+                    <small>Separate topics with commas. Topics appear in Library filters.</small>
+                  </label>
+                  {editingEntry && !editingEntry.protected && <>
+                    <span className="account-menu-label">Saved entry</span>
+                    <button type="button" onClick={()=>setMenuAction('export')}>Export saved copy</button>
+                    <button type="button" onClick={()=>{setMenuAction('delete');setDeleteAcknowledged(false);}}>Delete entry</button>
+                  </>}
+                </> : menuAction==='export' ? <>
+                  <span className="account-menu-label">Saved copy</span>
+                  <p className="private-journal-note">This downloads an unencrypted JSON copy of the saved source entry. Unsaved edits are excluded. Keep the file somewhere private.</p>
+                  <button type="button" onClick={downloadSavedCopy}>Download saved copy</button>
+                  <button type="button" onClick={closeOptions}>Cancel export</button>
+                </> : <>
+                  <span className="account-menu-label">Delete saved entry</span>
+                  <p className="private-journal-note">This permanently deletes only this ordinary entry. There is no history or backup for this action. Unsaved edits will be discarded; private records and other entries are not included.</p>
+                  <label className="private-journal-note"><input type="checkbox" checked={deleteAcknowledged} disabled={deleteBusy} onChange={event=>setDeleteAcknowledged(event.target.checked)} /> I understand this cannot be undone.</label>
+                  <button type="button" disabled={!deleteAcknowledged || deleteBusy} onClick={()=>void deleteSavedEntry()}>{deleteBusy?'Deleting…':'Delete permanently'}</button>
+                  <button type="button" disabled={deleteBusy} onClick={closeOptions}>Cancel deletion</button>
+                </>}
+              </div>
+            </details>
+          </div>
+
+          {/* Explicit Entry Type Switcher */}
+          <div className="composer-kind-bar" role="group" aria-label="Entry type">
+            <button
+              type="button"
+              className={`filter-pill-stitch ${kind === 'Journal' ? 'active' : ''}`}
+              aria-pressed={kind === 'Journal'}
+              onClick={() => { setKind('Journal'); setCuratedDeck(''); }}
+            >
+              Journal entry
+            </button>
+            <button
+              type="button"
+              className={`filter-pill-stitch ${kind === 'Story' ? 'active' : ''}`}
+              aria-pressed={kind === 'Story'}
+              onClick={() => setKind('Story')}
+            >
+              Story piece
+            </button>
+            <span className="composer-word-count">{wordsCount} {wordsCount === 1 ? 'word' : 'words'}</span>
+          </div>
+
+          {kind === 'Story' && (
+            <label className="composer-inline-field">
+              <span>Story collection (optional)</span>
+              <input
+                value={curatedDeck}
+                onChange={event => setCuratedDeck(event.target.value)}
+                maxLength={80}
+                placeholder="e.g. Summer memories or Quiet mornings"
+              />
+            </label>
+          )}
+
+          {/* Unmistakable Paper Writing Sheet */}
+          <div className="composer-writing-sheet">
+            <input
+              className="composer-title-input"
+              aria-label="Entry title"
+              placeholder={kind === 'Story' ? 'Give your story a title...' : 'Entry title (optional)...'}
+              value={title}
+              onChange={e => setTitle(e.target.value)}
+              maxLength={200}
+              disabled={deleteBusy}
+            />
+            {error && <p className="composer-error-note" role="alert">{error}</p>}
+            <textarea
+              ref={textarea}
+              className="composer-body-textarea"
+              aria-label="Write your entry"
+              value={naturalText}
+              onChange={handleWritingInput}
+              disabled={deleteBusy}
+              rows={10}
+              placeholder={
+                kind === 'Story'
+                  ? 'Begin writing your story here… Press Enter twice to send a finished paragraph to the privacy workspace on the right.'
+                  : 'Start writing in your own words… Press Enter twice to review a paragraph for identifying details on the right.'
+              }
+            />
+
+            {attachments.length > 0 && <div className="ordinary-composer-attachments" aria-label="Entry attachments">
+              {attachments.map(({ref,url})=><div className="ordinary-composer-attachment" key={ref.id}>
+                {ref.kind==='image'?<img src={url} alt={ref.name||'Attached image'}/>:<div className="ordinary-audio-attachment"><span>Voice note</span><audio controls preload="metadata" src={url}/></div>}
+                <button type="button" aria-label="Remove attachment" title="Remove attachment" onClick={()=>removeAttachment(ref.id)}><X size={14}/></button>
+              </div>)}
+              <p className="ordinary-media-local-note">Attachments stay on this device; journal text syncs with your account.</p>
+            </div>}
+
+            <div className="card-bottom-shelf">
+              <div className="shelf-tools">
+                <button type="button" className="shelf-tool-btn" aria-label="Add image" title="Add image" disabled={captureBusy||audioState==='recording'} onClick={()=>void captureImage()}>
+                  <Image size={15} />
+                </button>
+                <input ref={mediaInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" hidden onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void addAttachment(file,{kind:'image',name:file.name});}} />
+                <button type="button" className="shelf-tool-btn" title={audioState==='recording'?'Stop recording':'Record voice note'} aria-label={audioState==='recording'?'Stop recording':'Record voice note'} disabled={captureBusy||audioState==='requesting'||audioState==='stopping'} onClick={()=>{setMediaMessage('');if(audioState==='recording')recorder.current?.stop();else void recorder.current?.start();}}>
+                  {audioState==='recording'?<Square size={15}/>:<Mic size={15} />}
+                </button>
+                <button className="shelf-tool-btn" type="button" title="Options" aria-label="Entry options" disabled={deleteBusy} onClick={()=>{if(optionsMenu.current)optionsMenu.current.open=!optionsMenu.current.open;}}>
+                  <MoreHorizontal size={15} />
+                </button>
+              </div>
+              <button className="save-protected-btn composer-save" onClick={handleSave} disabled={busy || deleteBusy || !transformedText.trim()}>
+                <ShieldCheck size={15} />
+                <span>{busy?'Saving…':editingEntry?'Save changes':`Save ${kind.toLowerCase()}`}</span>
+              </button>
+            </div>
+            {mediaMessage && <p className="ordinary-media-status" role={mediaMessage.includes('denied')||mediaMessage.includes('could not')?'alert':'status'}>{audioState==='recording'?'Recording voice note… ':''}{mediaMessage}</p>}
+          </div>
+          {downloadNotice && <p className="journal-source-status" role="status">{downloadNotice}</p>}
         </div>
 
-        <section className="composer-processing-panel ordinary-writing-workspace" aria-label="Privacy-reviewed writing workspace">
+        <section className="notebook-page notebook-page-right home-page-scroll composer-processing-panel ordinary-writing-workspace" aria-label="Privacy-reviewed writing workspace">
           <div className="ordinary-writing-workspace-intro">
             <span className="ordinary-writing-kicker">CLOUD DEMO · WRITING WORKSPACE</span>
             <p>Finish a paragraph with <strong>two line breaks</strong> to move it here. LuLu’s cloud privacy service receives the original to find personal details; only the scrubbed version below is ready to share with Lu. A scan can miss details.</p>
@@ -564,60 +658,6 @@ export const TransformProtectView: React.FC<Props> = ({
             </div> : segment.status === 'error' ? <div className="ordinary-writing-error"><p>{segment.message}</p><button type="button" disabled={!cloudScrubConsent} onClick={() => void processWritingSegment(segment)}>Try cloud review again</button></div> : null}
           </article>)}
         </section>
-
-<div className="composer-input-dock">        {/* 1. Original Entry Card (Warm Paper) */}
-        <div className="original-entry-card">
-          <div className="card-top-meta">
-            <div className="source-badge">
-              <span className="dot-orange" />
-              <span>{editingEntry ? `Edit your ${kind.toLowerCase()}` : `Your ${kind.toLowerCase()}`}</span>
-            </div>
-            <span className="timestamp">{wordsCount} words</span>
-          </div>
-
-
-          <input aria-label="Entry title" placeholder="Title (optional)" value={title} onChange={e=>setTitle(e.target.value)} maxLength={200} disabled={deleteBusy} style={{width:'100%',border:0,background:'transparent',padding:'12px 0',font:'inherit'}}/>
-          {error && <p role="alert">{error}</p>}
-          <textarea
-            ref={textarea}
-            className="original-natural-textarea"
-            aria-label="Write your entry"
-            value={naturalText}
-            onChange={handleWritingInput}
-            disabled={deleteBusy}
-            rows={1}
-            style={textareaHeight?{height:textareaHeight}:undefined}
-            placeholder="Write naturally in your own words..."
-          />
-
-          {attachments.length>0 && <div className="ordinary-composer-attachments" aria-label="Entry attachments">
-            {attachments.map(({ref,url})=><div className="ordinary-composer-attachment" key={ref.id}>
-              {ref.kind==='image'?<img src={url} alt={ref.name||'Attached image'}/>:<div className="ordinary-audio-attachment"><span>Voice note</span><audio controls preload="metadata" src={url}/></div>}
-              <button type="button" aria-label="Remove attachment" title="Remove attachment" onClick={()=>removeAttachment(ref.id)}><X size={14}/></button>
-            </div>)}
-            <p className="ordinary-media-local-note">Attachments stay on this device; journal text syncs with your account.</p>
-          </div>}
-
-          <div className="card-bottom-shelf">
-            <div className="shelf-tools">
-              <button type="button" className="shelf-tool-btn" aria-label="Add image" title="Add image" disabled={captureBusy||audioState==='recording'} onClick={()=>void captureImage()}>
-                <Image size={15} />
-              </button>
-              <input ref={mediaInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" hidden onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void addAttachment(file,{kind:'image',name:file.name});}} />
-              <button type="button" className="shelf-tool-btn" title={audioState==='recording'?'Stop recording':'Record voice note'} aria-label={audioState==='recording'?'Stop recording':'Record voice note'} disabled={captureBusy||audioState==='requesting'||audioState==='stopping'} onClick={()=>{setMediaMessage('');if(audioState==='recording')recorder.current?.stop();else void recorder.current?.start();}}>
-                {audioState==='recording'?<Square size={15}/>:<Mic size={15} />}
-              </button>
-              <button className="shelf-tool-btn" type="button" title="Options" aria-label="Entry options" disabled={deleteBusy} onClick={()=>{if(optionsMenu.current)optionsMenu.current.open=!optionsMenu.current.open;}}>
-                <MoreHorizontal size={15} />
-              </button>
-            </div>
-          <button className="save-protected-btn composer-save" onClick={handleSave} disabled={busy || deleteBusy || !transformedText.trim()}><ShieldCheck size={15} /><span>{busy?'Saving…':editingEntry?'Save changes':'Save entry'}</span></button>
-          </div>
-          {mediaMessage && <p className="ordinary-media-status" role={mediaMessage.includes('denied')||mediaMessage.includes('could not')?'alert':'status'}>{audioState==='recording'?'Recording voice note… ':''}{mediaMessage}</p>}
-        </div>
-        {downloadNotice && <p className="journal-source-status" role="status">{downloadNotice}</p>}
-
-</div>
       </main>
       <dialog ref={discardDialog} className="composer-discard-dialog" aria-labelledby="discard-title" aria-describedby="discard-copy"
         onCancel={event=>{event.preventDefault();setConfirmDiscard(false);}}
