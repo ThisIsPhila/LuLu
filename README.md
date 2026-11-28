@@ -93,12 +93,12 @@ For detailed engineering notes, see the [implementation tracker](docs/product/20
 | --- | --- | --- |
 | **Web** | **[Open the live demo](https://lulu.thisisphila.co.za/)** | Recommended for demos and reviews; hosted release available. |
 | **PWA install** | Not available yet; use the regular web link above. | LuLu does not currently provide a web manifest/install prompt. Offline account access and private-vault recovery are not guaranteed. |
-| **Android** | [Download the development APK](https://github.com/ThisIsPhila/LuLu/releases/download/android-ios-preview-2026-10-27/LuLu-Android-preview.apk). | Debug-signed preview for Android 7.0 or later; not a Play Store release. |
+| **Android** | [Download the development APK](https://github.com/ThisIsPhila/LuLu/releases/download/android-preview-2026-11-28/LuLu-Notes-Android-preview.apk). | Debug-signed preview for Android 7.0 or later, built 28 November 2026; not a Play Store release. |
 | **iOS** | Build from source or obtain the registered-device build privately from the project owner. | The development build is limited to the registered iPhone and installed from a Mac with Xcode. No TestFlight or App Store download is available. |
 
 ### Download and install a mobile preview
 
-- **Android:** [Download the preview APK](https://github.com/ThisIsPhila/LuLu/releases/download/android-ios-preview-2026-10-27/LuLu-Android-preview.apk). This is a debug-signed test build, not the latest source or a Play Store release.
+- **Android:** [Download the preview APK](https://github.com/ThisIsPhila/LuLu/releases/download/android-preview-2026-11-28/LuLu-Notes-Android-preview.apk). This is a debug-signed test build, not a Play Store release.
 - **iPhone:** The current development app is installed privately from a Mac onto the registered iPhone. There is no public IPA, TestFlight or App Store link.
 
 See the [mobile installation guide](docs/mobile-installation.md) for the detailed steps. On-device AI is on hold and is not part of the live cloud demo.

@@ -4,14 +4,14 @@ The easiest way to try the current LuLu demo is to [open the web app](https://lu
 
 ## Android
 
-The Android APK is an older development preview for phones running Android 7.0 or later. Use the live web app for the current cloud features.
+The Android APK is the current development preview (28 November 2026) for phones running Android 7.0 or later. Use the live web app for the newest cloud features.
 
-1. On your phone, [download the Android APK](https://github.com/ThisIsPhila/LuLu/releases/download/android-ios-preview-2026-10-27/LuLu-Android-preview.apk).
+1. On your phone, [download the Android APK](https://github.com/ThisIsPhila/LuLu/releases/download/android-preview-2026-11-28/LuLu-Notes-Android-preview.apk).
 2. Open the downloaded file from your browser or Downloads app.
 3. If Android asks, allow that app to install the preview, then tap **Install**.
-4. Open LuLu and sign in or create an account.
+4. Open LuLu Notes and sign in or create an account.
 
-This is a debug-signed test build, not a Play Store release. The complete experience on this exact build has not yet been verified on an Android device. The [release page](https://github.com/ThisIsPhila/LuLu/releases/tag/android-ios-preview-2026-10-27) also includes a checksum. The package was built from a development working tree and may differ from the source at the release tag.
+This is a debug-signed test build, not a Play Store release. The [release page](https://github.com/ThisIsPhila/LuLu/releases/tag/android-preview-2026-11-28) also includes a checksum. The package was built from the committed source at `f39b631`, and the web bundle matches the deployed `1.1.19` assets.
 
 ## iPhone
 
