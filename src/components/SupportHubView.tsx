@@ -14,9 +14,8 @@ import {
 import { detectFormattedPii, mergeDetectedEntities } from '../services/privacy/formattedIdentifiers';
 import { scrubForLu } from '../services/privacy/luTextActions';
 import { LU_CHAT_MAX_INPUT_CHARACTERS } from '../services/luChatContracts';
-import type { Entry } from '../domain/journal';
+import { isDemoEntry, type Entry } from '../domain/journal';
 import { buildDemoRevealData, demoEntityLabel } from '../domain/privacy/demoReveal';
-import type { PatternBand } from '../services/privacy/patternIntelligenceContracts';
 import { SupportDirectory } from './SupportDirectory';
 
 type Props = {
@@ -35,8 +34,6 @@ type ChatMessage = {
 type ClassifiedSignal = {
   id: string;
   title: string;
-  band: PatternBand;
-  probability: number;
   reason: string;
 };
 
@@ -45,98 +42,58 @@ const PATTERN_RULES: Array<{
   title: string;
   keywords: RegExp;
   reason: string;
-  baseProb: number;
 }> = [
   {
     id: 'coercive_control',
     title: 'Coercive control',
     keywords: /\b(coercive|permission|check(ed|ing)? (my|her) phone|where (i|she) was|took (my|her) keys|small rules|allowed to|curfew)\b/i,
     reason: 'Mentions monitoring, restricted movement, or needing permission for everyday choices.',
-    baseProb: 0.78,
   },
   {
     id: 'threats_intimidation',
     title: 'Threats & intimidation',
     keywords: /\b(threat(s|en|ened)?|intimidat|consequences|slap|hit|grabbed|shoved|afraid to|unsafe|danger|yelled at)\b/i,
     reason: 'Includes cues of intimidation, threats of consequences, or feeling physically unsafe.',
-    baseProb: 0.82,
   },
   {
     id: 'social_isolation',
     title: 'Social isolation',
     keywords: /\b(isolat|stopped calling|cut off|not allowed to see|kept (me|her) away from|alone in the house)\b/i,
     reason: 'References pressure or tension around staying connected with family or trusted people.',
-    baseProb: 0.71,
   },
   {
     id: 'emotional_abuse',
     title: 'Emotional pressure',
     keywords: /\b(blam(e|ed|ing)|guilt|crazy|walking on eggshells|apologised? for nothing|made (me|her) feel small)\b/i,
     reason: 'Contains wording around fear, blame-shifting, or emotional pressure.',
-    baseProb: 0.68,
   },
   {
     id: 'financial_abuse',
     title: 'Financial restriction',
     keywords: /\b(withheld money|took (my|her) card|bank account|salary|allowance|control(s|ling)? the money|afford to leave)\b/i,
     reason: 'Mentions restricted access to money, bank accounts, or household resources.',
-    baseProb: 0.72,
   },
   {
     id: 'stalking_harassment',
     title: 'Tracking & follow-ups',
     keywords: /\b(followed (me|her)|waiting outside|missed calls|showed up at|tracking (my|her)|location sharing)\b/i,
     reason: 'Notes repeated unwanted contact, tracking, or someone showing up unexpectedly.',
-    baseProb: 0.74,
   },
 ];
 
-function bandForProbability(p: number): PatternBand {
-  if (p >= 0.85) return 'strong_indication';
-  if (p >= 0.65) return 'possible_indication';
-  if (p >= 0.4) return 'uncertain';
-  return 'not_indicated';
-}
-
-function bandLabel(band: PatternBand): string {
-  switch (band) {
-    case 'strong_indication':
-      return 'Strong indication';
-    case 'possible_indication':
-      return 'Possible indication';
-    case 'uncertain':
-      return 'Uncertain signal';
-    default:
-      return 'Low signal';
-  }
-}
+const CATALOGUE_SIGNALS = new Map([
+  ['pattern: coercive control', 'coercive_control'],
+  ['pattern: threats', 'threats_intimidation'],
+  ['pattern: financial control', 'financial_abuse'],
+  ['pattern: digital monitoring', 'stalking_harassment'],
+]);
 
 function classifyEntrySignals(entry: Entry): ClassifiedSignal[] {
-  const combined = `${entry.title} ${entry.body} ${entry.tags.join(' ')}`;
-  const matched: ClassifiedSignal[] = [];
-  for (const rule of PATTERN_RULES) {
-    if (rule.keywords.test(combined)) {
-      const entityBoost = Math.min(0.12, (entry.entitiesRecognized?.length ?? 0) * 0.02);
-      const prob = Math.min(0.92, rule.baseProb + entityBoost);
-      matched.push({
-        id: rule.id,
-        title: rule.title,
-        band: bandForProbability(prob),
-        probability: prob,
-        reason: rule.reason,
-      });
-    }
-  }
-  if (!matched.length && (entry.entitiesRecognized?.length ?? 0) >= 3) {
-    matched.push({
-      id: 'emotional_abuse',
-      title: 'Contextual sensitivity',
-      band: 'uncertain',
-      probability: 0.48,
-      reason: `Contains ${entry.entitiesRecognized?.length} recurring masked references (people, places, or times) worth keeping together in a timeline.`,
-    });
-  }
-  return matched.sort((a, b) => b.probability - a.probability).slice(0, 2);
+  const catalogueThemes = isDemoEntry(entry) ? entry.tags.map(tag => CATALOGUE_SIGNALS.get(tag.toLowerCase())) : [];
+  const catalogueSignals = PATTERN_RULES.filter(rule => catalogueThemes.includes(rule.id));
+  if (catalogueSignals.length) return catalogueSignals;
+  const combined = `${entry.title} ${entry.body}`;
+  return PATTERN_RULES.filter(rule => rule.keywords.test(combined)).slice(0, 2);
 }
 
 const QUICK_CONCERNS = [
@@ -172,8 +129,7 @@ export const SupportHubView: React.FC<Props> = ({
     return entries
       .map(entry => ({ entry, signals: classifyEntrySignals(entry) }))
       .filter(item => item.signals.length > 0)
-      .sort((a, b) => (b.signals[0]?.probability ?? 0) - (a.signals[0]?.probability ?? 0))
-      .slice(0, 6);
+      .sort((a, b) => Date.parse(b.entry.date) - Date.parse(a.entry.date));
   }, [entries]);
 
   const [selectedShareId, setSelectedShareId] = useState<string>(() => flaggedEntries[0]?.entry.id ?? '');
@@ -279,10 +235,10 @@ export const SupportHubView: React.FC<Props> = ({
         <header className="support-hub-header">
           <span className="privacy-settings-kicker">SAFE &amp; ANONYMOUS SUPPORT</span>
           <h1>
-            <span className="highlighter-strip">Decision Pattern Insights</span>
+            <span className="highlighter-strip">Pattern Insights</span>
           </h1>
           <p className="support-hub-lead">
-            Advisory text signals highlight possible patterns across your entries (advisory cues only), so you can decide whether and how to reach out.
+            Demo story themes come from the shared catalogue. Text matches in other entries are prompts for your own review.
           </p>
         </header>
 
@@ -321,12 +277,12 @@ export const SupportHubView: React.FC<Props> = ({
                     <div className="support-entry-pick-body">
                       <div className="support-entry-pick-top">
                         <strong>{entry.title}</strong>
-                        <span className={`support-signal-badge is-${top.band}`}>
-                          {top.title} · {Math.round(top.probability * 100)}%
+                        <span className="support-signal-badge is-possible_indication">
+                          {top.title}
                         </span>
                       </div>
                       <p className="support-flag-reason">
-                        {bandLabel(top.band)}: {top.reason}
+                        {isDemoEntry(entry) ? 'Demo · ' : ''}{top.reason}
                       </p>
                     </div>
                   </button>
