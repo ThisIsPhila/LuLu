@@ -4,7 +4,7 @@ import { registerOfflineShell } from './offline/registerOfflineShell';
 import { captureJudgeInvitation } from './services/judgeInvite';
 import { Capacitor } from '@capacitor/core';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
-import { getSystemTheme, readAppPreferences, resolveAppTheme } from './services/appPreferences';
+import { getSystemTheme, readAppPreferences, readNotebookTheme, resolveAppTheme } from './services/appPreferences';
 import './fonts.css';
 import './styles.css';
 import './app-layout.css';
@@ -13,6 +13,7 @@ import './theme.css';
 import { LoadingScreen } from './components/LoadingScreen';
 
 document.documentElement.dataset.luluPlatform = Capacitor.getPlatform();
+document.documentElement.dataset.notebookTheme = readNotebookTheme();
 document.documentElement.dataset.luluTheme = resolveAppTheme(readAppPreferences(), null, getSystemTheme());
 if (Capacitor.isNativePlatform()) void CapacitorUpdater.notifyAppReady();
 registerOfflineShell();

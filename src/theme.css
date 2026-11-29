@@ -50,7 +50,7 @@
 
 /* Deep Forest — Editorial Olive & Cream Studio */
 :root[data-notebook-theme="forest"] {
-  --desk-bg: #18241D;
+  --desk-bg: #E4E9E1;
   --cover-bg: #25382C;
   --cover-edge: #131D17;
   --paper-bg: #F5F2EA;
@@ -74,7 +74,7 @@
   --sage-surface: #EBF0E8;
   --tab-active: #4B6448;
   --highlight-yellow: #E8DFB5;
-  --app-bg: #18241D;
+  --app-bg: #E4E9E1;
   --app-surface: #F5F2EA;
   --app-card: #ECE8DD;
   --app-card-raised: #FAF8F2;
@@ -138,7 +138,7 @@
   --theme-accent-soft: #EBF0E8;
 }
 
-:root[data-notebook-theme="slate"][data-lulu-theme="dark"] {
+:root[data-lulu-theme="dark"] {
   --theme-desk:#0D171E; --theme-cover:#1B3340; --theme-cover-deep:#0F2029;
   --theme-paper:#142129; --theme-paper-raised:#192933; --theme-border:#2A404E;
   --theme-text:#EDF3F7; --theme-muted:#A9BBC7; --theme-accent:#86B3BD; --theme-accent-soft:#192832;

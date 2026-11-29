@@ -1,3 +1,4 @@
+import { readNotebookTheme } from '../services/appPreferences';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -359,7 +360,7 @@ function Header({ onSignIn }: { onSignIn?: () => void }) {
 }
 
 export default function LandingPage({ onSignIn, onCreateAccount, onDevelopmentEnter }: LandingPageProps = {}) {
-  const [previewTheme, setPreviewTheme] = useState<NotebookTheme>('slate');
+  const [previewTheme, setPreviewTheme] = useState<NotebookTheme>(readNotebookTheme);
 
   return (
     <div className="lp-page" id="top" data-notebook-theme={previewTheme}>
