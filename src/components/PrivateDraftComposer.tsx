@@ -31,7 +31,7 @@ export function PrivateDraftComposer({vault,mediaVault,initialTitle,initialBody,
         </div>}
       </div>
       <div className="composer-input-dock"><div className="original-entry-card">
-        <PrivateDraftFields vault={vault} initialTitle={initialTitle} initialBody={initialBody} onSaved={onSaved}
+        <PrivateDraftFields vault={vault} initialTitle={initialTitle} initialBody={initialBody} onSaved={onSaved} onClose={onBack}
           onContentChange={content=>{setBody(content.body);setShowPreview(false);}} />
         {mediaVault && <PrivateMediaCapture vault={mediaVault} />}
       </div></div>

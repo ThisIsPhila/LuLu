@@ -74,7 +74,10 @@ type WritingSegment = {
   assessmentStatus: 'idle' | 'assessing' | 'ready' | 'error';
   assessment?: PatternAssessment;
   assessmentMessage?: string;
+  fixtureOnly?: boolean;
 };
+
+const ORDINARY_COMPOSER_FIXTURE = 'I am Maya, a synthetic example person, and I live at 14 Example Street in Sampletown. This paragraph exists only to demonstrate how LuLu finds and replaces identifying details.';
 
 function makeWritingSegment(originalText: string, status: WritingSegment['status']): WritingSegment {
   return { id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`, originalText, status, entities: [], assessmentConsent: false, assessmentStatus: 'idle' };
@@ -184,8 +187,10 @@ export const TransformProtectView: React.FC<Props> = ({
     };
   },[]);
 
-  async function processWritingSegment(segment: WritingSegment) {
+  async function processWritingSegment(segment: WritingSegment, consentGranted = cloudScrubConsent) {
     if (segmentRequests.current.has(segment.id)) return;
+    const exactFixture = segment.fixtureOnly === true && segment.originalText === ORDINARY_COMPOSER_FIXTURE;
+    if (!exactFixture && !consentGranted) return;
     if (!isOrdinarySessionActive()) {
       setWritingSegments(current => current.map(item => item.id === segment.id ? { ...item, status: 'error', message: 'Your LuLu session expired. Sign in again before cloud processing.' } : item));
       return;
@@ -199,9 +204,9 @@ export const TransformProtectView: React.FC<Props> = ({
     try {
       const result = await scrubLuMessage(segment.originalText);
       if (!isOrdinarySessionActive()) throw new Error('Your LuLu session expired. Sign in again before cloud processing.');
-      if (mounted.current) setWritingSegments(current => current.map(item => item.id === segment.id ? { ...item, status: 'ready', scrubbedText: result.scrubbed, entities: result.entities, message: undefined, assessmentConsent: false, assessmentStatus: 'idle', assessment: undefined, assessmentMessage: undefined } : item));
+      if (mounted.current) setWritingSegments(current => current.map(item => item.id === segment.id && item.originalText === segment.originalText && item.status === 'processing' ? { ...item, status: 'ready', scrubbedText: result.scrubbed, entities: result.entities, message: undefined, assessmentConsent: false, assessmentStatus: 'idle', assessment: undefined, assessmentMessage: undefined } : item));
     } catch (cause) {
-      if (mounted.current) setWritingSegments(current => current.map(item => item.id === segment.id ? { ...item, status: 'error', message: cause instanceof Error ? cause.message : 'Cloud review failed. Your original writing is still here.' } : item));
+      if (mounted.current) setWritingSegments(current => current.map(item => item.id === segment.id && item.originalText === segment.originalText && item.status === 'processing' ? { ...item, status: 'error', message: cause instanceof Error ? cause.message : 'Cloud review failed. Your original writing is still here.' } : item));
     } finally {
       segmentRequests.current.delete(segment.id);
     }
@@ -270,8 +275,14 @@ export const TransformProtectView: React.FC<Props> = ({
   function setCloudConsent(allowed: boolean) {
     setCloudScrubConsent(allowed);
     if (allowed) {
-      for (const segment of writingSegments) if (segment.status === 'waiting') void processWritingSegment(segment);
+      for (const segment of writingSegments) if (segment.status === 'waiting') void processWritingSegment(segment, true);
     }
+  }
+
+  function addComposerFixture() {
+    const segment = { ...makeWritingSegment(ORDINARY_COMPOSER_FIXTURE, 'processing'), fixtureOnly: true };
+    setWritingSegments(current => [...current, segment]);
+    void processWritingSegment(segment);
   }
 
   function editWritingSegment(segment: WritingSegment) {
@@ -379,6 +390,11 @@ export const TransformProtectView: React.FC<Props> = ({
     if (busy || deleteBusy) return;
     setBusy(true);setError('');
     try {
+      if (cloudScrubConsent) {
+        const eligible = writingSegments.filter(segment => segment.status === 'waiting');
+        if (naturalText.trim()) eligible.push(makeWritingSegment(naturalText, 'waiting'));
+        await Promise.all(eligible.map(segment => processWritingSegment(segment, true)));
+      }
       await onSaveProtected({entryId,title:title || (kind === 'Story' ? 'Story' : 'Journal entry'),body:transformedText,originalBody:naturalText,kind,curatedDeck:kind==='Story'?curatedDeck.trim().replace(/\s+/g,' '):'',favorite,tags:normalizeOrdinaryTags(tagsDraft.split(','))});
       saveCompleted.current=true;
       if(removedMediaIds.current.size)await deleteOrdinaryMedia(ownerId,entryId,[...removedMediaIds.current]);
@@ -621,9 +637,10 @@ export const TransformProtectView: React.FC<Props> = ({
             <span className="ordinary-writing-kicker">CLOUD DEMO · WRITING WORKSPACE</span>
             <p>Finish a paragraph with <strong>two line breaks</strong> to move it here. LuLu’s cloud privacy service receives the original to find personal details; only the scrubbed version below is ready to share with Lu. A scan can miss details.</p>
             <label className="ordinary-writing-consent"><input type="checkbox" checked={cloudScrubConsent} onChange={event => setCloudConsent(event.target.checked)} /><span>Allow completed paragraphs to be sent to the cloud privacy service for PII review.</span></label>
+            <button type="button" className="ordinary-writing-ask-lu" onClick={addComposerFixture}>Review synthetic example</button>
           </div>
           {editingSegmentId && <p className="ordinary-writing-edit-status" role="status">Editing the original paragraph below. Complete it with two line breaks to review it again.</p>}
-          {writingSegments.length === 0 && <p className="ordinary-writing-empty">Your completed paragraphs will appear here. Nothing is sent until you allow cloud review.</p>}
+          {writingSegments.length === 0 && <p className="ordinary-writing-empty">Your completed paragraphs will appear here. Your own paragraphs are sent only if you allow cloud review. The synthetic example goes to cloud review when you select it.</p>}
           {writingSegments.map(segment => <article className={`ordinary-writing-segment is-${segment.status}`} key={segment.id}>
             <header><div><strong>{segment.status === 'ready' ? 'Paragraph reviewed' : segment.status === 'processing' ? 'Reviewing paragraph' : segment.status === 'error' ? 'Review needs attention' : 'Waiting for cloud review'}</strong><small>{segment.status === 'ready' ? `${segment.entities.length} identifying mention${segment.entities.length === 1 ? '' : 's'} replaced` : segment.status === 'processing' ? 'Searching for personal details…' : segment.status === 'error' ? segment.message : 'This paragraph has not left this device.'}</small></div><button type="button" onClick={() => editWritingSegment(segment)} disabled={deleteBusy || Boolean(editingSegmentId)} aria-label="Edit this original paragraph">Edit original</button></header>
             {segment.status === 'waiting' && cloudScrubConsent && <button type="button" className="ordinary-writing-ask-lu" onClick={() => void processWritingSegment(segment)}>Review this paragraph with LuLu</button>}

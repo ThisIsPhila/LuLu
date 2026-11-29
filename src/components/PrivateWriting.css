@@ -461,6 +461,9 @@
 .private-draft-save-status.is-finalized { border-color: rgba(75, 86, 74, .28); background: #edf0e9; color: #4b564a; }
 .private-draft-save-status.is-error { border-color: rgba(151, 95, 78, .35); background: #f7eeea; color: #744b40; }
 .private-draft-retry { justify-self: start; min-height: 34px; }
+.private-draft-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.private-draft-close { min-height: 40px; padding: 9px 14px; border: 1px solid rgba(158,150,133,.45); border-radius: 999px; background: transparent; color: #514d44; cursor: pointer; }
+.private-draft-close:disabled { opacity: .58; cursor: not-allowed; }
 .private-draft-save { min-height: 42px; padding: 10px 15px; background: #282a26; box-shadow: 0 4px 12px rgba(32, 32, 28, .16); }
 .private-draft-save:hover:not(:disabled) { background: #3a3d37; transform: translateY(-1px); }
 .private-draft-save:disabled { opacity: .58; cursor: not-allowed; }

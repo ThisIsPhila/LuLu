@@ -12,10 +12,11 @@ type Props = {
   initialBody?: string;
   onSaved: (revision: LocalVaultRevision) => void;
   onContentChange?: (content: PrivateText) => void;
+  onClose?: () => void;
 };
 
 /** Private-session-only editor. Drafts never enter ordinary entry state or previews. */
-export function PrivateDraftFields({vault, draft, target, initialTitle='', initialBody='', onSaved, onContentChange}: Props) {
+export function PrivateDraftFields({vault, draft, target, initialTitle='', initialBody='', onSaved, onContentChange, onClose}: Props) {
   const [initial] = useState(() => ({
     id: draft?.draftId ?? crypto.randomUUID(),
     content: draft ? readPrivateTextContent(draft.content) : {
@@ -67,6 +68,22 @@ export function PrivateDraftFields({vault, draft, target, initialTitle='', initi
     finally {if(controller.current===autosave) setSavingRecord(false);}
   }
 
+  async function saveAndClose() {
+    const autosave=controller.current;
+    if (!autosave || savingRecord) return;
+    setSavingRecord(true);
+    try {
+      if (content.body.trim()) {
+        const revision=await autosave.finalize();
+        savedCallback.current(revision);
+      } else {
+        await autosave.flush();
+        onClose?.();
+      }
+    } catch { /* Keep the editor open so the user can retry. */ }
+    finally {setSavingRecord(false);}
+  }
+
   return <div className="private-draft-fields">
     <p className="private-draft-explainer">Drafts save encrypted in this browser. Reopen them after private verification. A sudden exit may lose changes still saving.</p>
     <fieldset className="private-draft-inputs" disabled={savingRecord}>
@@ -86,9 +103,12 @@ export function PrivateDraftFields({vault, draft, target, initialTitle='', initi
     {status.state==='error' && status.retryable && <button className="private-draft-retry" type="button" disabled={savingRecord}
       onClick={()=>{if(status.stage==='record')void saveRecord();else void controller.current?.retry().catch(()=>{});}}>
       {status.stage==='record'?'Retry saving private record':'Retry draft save'}</button>}
-    <button type="button" disabled={savingRecord || !content.body.trim() || status.state==='finalized' || Boolean(initial.target && status.state==='idle')}
-      className="save-protected-btn composer-save private-draft-save" onClick={()=>void saveRecord()}>
-      {savingRecord?'Saving…':initial.target?'Save as a new revision':'Save private record'}
-    </button>
+    <div className="private-draft-actions">
+      <button type="button" disabled={savingRecord || !content.body.trim() || status.state==='finalized' || Boolean(initial.target && status.state==='idle')}
+        className="save-protected-btn composer-save private-draft-save" onClick={()=>void saveRecord()}>
+        {savingRecord?'Saving…':initial.target?'Save as a new revision':'Save private record'}
+      </button>
+      {onClose && <button type="button" className="private-draft-close" disabled={savingRecord} onClick={()=>void saveAndClose()}>{savingRecord?'Saving…':'Save and close'}</button>}
+    </div>
   </div>;
 }
