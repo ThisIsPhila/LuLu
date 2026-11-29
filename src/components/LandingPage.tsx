@@ -17,7 +17,6 @@ import {
   Palette,
   PenLine,
   PhoneCall,
-  Search,
   ShieldAlert,
   ShieldCheck,
   Smartphone,
@@ -25,10 +24,11 @@ import {
   X,
 } from 'lucide-react';
 import { NOTEBOOK_THEMES, type NotebookTheme } from '../services/appPreferences';
+import TechnicalLanding from './TechnicalLanding';
 import './LandingPage.css';
 
 const signInUrl = '/?auth=signin';
-const androidUrl = 'https://github.com/ThisIsPhila/LuLu/releases/tag/android-ios-preview-2026-10-27';
+const androidUrl = 'https://github.com/ThisIsPhila/LuLu/releases/download/android-preview-2026-11-28/LuLu-Notes-Android-preview.apk';
 
 type LandingPageProps = {
   onSignIn?: () => void;
@@ -55,7 +55,7 @@ function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span className={`lp-wordmark ${className}`}>
       <img src="/media/brand/lulu-wordmark-black.png" alt="LuLu" />
-      <span className="lp-wordmark-note">Note</span>
+      <span className="lp-wordmark-note">Notes</span>
     </span>
   );
 }
@@ -94,7 +94,7 @@ const previewScreens = [
     icon: ShieldCheck,
     heading: 'Share only what you choose',
     context: 'Selective Disclosure · Review before copying',
-    note: 'Before sharing with a social worker, clinic, or trusted person, inspect a separate disclosure copy side-by-side against the saved revision—keeping the original in your vault.',
+    note: 'Before sharing with a social worker, clinic, or trusted person, inspect a separate disclosure copy side-by-side against the saved revision, keeping the original in your vault.',
     items: [['Revision lock', 'Bound to exact saved entry'], ['Recipient control', 'Manual copy, never auto-sent']],
   },
   {
@@ -103,7 +103,7 @@ const previewScreens = [
     icon: PhoneCall,
     heading: 'Support when you are ready',
     context: 'SA Support & Lu · Local guidance & directory',
-    note: 'Browse source-linked South African helplines (GBV Command Centre, SAPS, LifeLine, Childline, SADAG) and ask Lu—with scrubbed text—to help organise thoughts or find resources.',
+    note: 'Browse source-linked South African helplines (GBV Command Centre, SAPS, LifeLine, Childline, SADAG) and ask Lu to help organise thoughts or find resources using scrubbed text.',
     items: [['SA Directory', '0800 428 428 · 10111 · SADAG'], ['Lu assistant', 'Works from concealed text only']],
   },
 ] as const;
@@ -156,25 +156,28 @@ function NotebookSpreadPreview({ activeTheme }: { activeTheme: NotebookTheme }) 
   };
 
   return (
-    <div className="lp-notebook-assembly" data-preview-theme={activeTheme} aria-label="Interactive notebook preview of LuLu Note">
+    <div className="lp-notebook-assembly" data-preview-theme={activeTheme} aria-label="Interactive notebook preview of LuLu Notes">
+      <div className="lp-perimeter-top" role="tablist" aria-label="Explore notebook capabilities">
+        <div className="lp-perimeter-group">
+          {previewScreens.map(({ name, tabCls }, index) => (
+            <button key={name} type="button" role="tab" aria-selected={index === selected} aria-controls="lp-preview-content"
+              className={`lp-bottom-tab ${tabCls} ${index === selected ? 'is-active' : ''}`} onClick={() => handleSelectScreen(index)}>
+              {name}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="lp-notebook-cover">
         <div className="lp-notebook-spread">
           {/* Left Page: Active LuLu Capability */}
           <div className="lp-spread-page lp-spread-left">
-            <div className="lp-spread-bar">
-              <Wordmark />
-              <span className="lp-spread-badge">
-                <Sparkles size={12} aria-hidden="true" />
-                {NOTEBOOK_THEMES.find(t => t.id === activeTheme)?.label ?? 'Slate Studio'}
-              </span>
-            </div>
-
             <div className="lp-spread-nav-mobile" role="tablist" aria-label="Preview capabilities">
               {previewScreens.map(({ name, icon: Icon }, index) => (
                 <button
                   key={name}
                   type="button"
                   role="tab"
+                  aria-controls="lp-preview-content"
                   aria-selected={index === selected}
                   className={index === selected ? 'is-active' : undefined}
                   onClick={() => handleSelectScreen(index)}
@@ -183,6 +186,14 @@ function NotebookSpreadPreview({ activeTheme }: { activeTheme: NotebookTheme }) 
                   <span>{name}</span>
                 </button>
               ))}
+            </div>
+
+            <div className="lp-spread-bar">
+              <Wordmark />
+              <span className="lp-spread-badge">
+                <Sparkles size={12} aria-hidden="true" />
+                {NOTEBOOK_THEMES.find(t => t.id === activeTheme)?.label ?? 'Slate Studio'}
+              </span>
             </div>
 
             <div className="lp-preview-panel" id="lp-preview-content" aria-live="polite">
@@ -301,30 +312,19 @@ function NotebookSpreadPreview({ activeTheme }: { activeTheme: NotebookTheme }) 
         </div>
       </div>
 
-      {/* Physical Tucked Perimeter Bottom Tabs (Desktop) */}
-      <div className="lp-perimeter-bottom" role="tablist" aria-label="Explore notebook capabilities">
-        <div className="lp-perimeter-group">
-          {previewScreens.map(({ name, tabCls }, index) => (
-            <button
-              key={name}
-              type="button"
-              role="tab"
-              aria-selected={index === selected}
-              aria-controls="lp-preview-content"
-              className={`lp-bottom-tab ${tabCls} ${index === selected ? 'is-active' : ''}`}
-              onClick={() => handleSelectScreen(index)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }
 
 function Header({ onSignIn }: { onSignIn?: () => void }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
   const links = [
     ['Why secrecy matters', '#why'],
     ['Capabilities', '#capabilities'],
@@ -333,14 +333,14 @@ function Header({ onSignIn }: { onSignIn?: () => void }) {
     ['Private vault', '#private'],
   ] as const;
   return (
-    <header className="lp-header">
-      <a className="lp-brand" href="#top" aria-label="LuLu Note, back to the top of the page"><Wordmark /></a>
+    <header className={`lp-header ${scrolled ? 'is-floating' : ''}`}>
+      <a className="lp-brand" href="#top" aria-label="LuLu Notes preview, back to the top of the page"><Wordmark /><span className="lp-brand-preview">Preview</span></a>
       <nav id="lp-nav" className={open ? 'is-open' : ''} aria-label="Page sections">
         {links.map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>)}
       </nav>
       <div className="lp-header-actions">
         <EntryAction action={onSignIn} href={signInUrl} className="lp-btn lp-btn-dark lp-btn-sm lp-header-cta">
-          <span className="lp-cta-full">Open LuLu Note</span>
+          <span className="lp-cta-full">Open LuLu Notes</span>
           <span className="lp-cta-compact">Open LuLu</span>
         </EntryAction>
         <button
@@ -373,7 +373,7 @@ export default function LandingPage({ onSignIn, onCreateAccount, onDevelopmentEn
           <h1 id="lp-hero-title">An everyday notebook that protects your story in plain sight.</h1>
           <p className="lp-hero-intro">
             Obvious &ldquo;safety&rdquo; or &ldquo;panic&rdquo; apps can put a survivor in danger if someone checks their phone.
-            LuLu looks, feels, and works like a genuine daily notebook and storybook—while keeping passkey-locked
+            LuLu looks, feels, and works like a genuine daily notebook and storybook while keeping passkey-locked
             documentation, contextual identity concealment, and South African GBV support quietly hidden inside.
           </p>
 
@@ -441,7 +441,7 @@ export default function LandingPage({ onSignIn, onCreateAccount, onDevelopmentEn
             <p className="lp-kicker">2 · Core Capabilities</p>
             <h2 id="lp-capabilities-title">Five layers designed around survivor agency.</h2>
             <p>
-              Every capability serves everyday life first and confidential protection second—giving you full
+              Every capability serves everyday life first and confidential protection second, giving you full
               control over what is written, concealed, revealed, or shared.
             </p>
           </div>
@@ -460,7 +460,7 @@ export default function LandingPage({ onSignIn, onCreateAccount, onDevelopmentEn
             <article className="lp-cap-card">
               <span className="lp-tile-icon"><EyeOff size={20} aria-hidden="true" /></span>
               <h3>Contextual Concealment &amp; Original Reveal</h3>
-              <p>Automatically substitute names, locations, organisations, and times with consistent aliases and 3rd-person distance—and reveal originals inline when unlocked.</p>
+              <p>Automatically substitute names, locations, organisations, and times with consistent aliases and 3rd-person distance. You can reveal originals inline when unlocked.</p>
             </article>
             <article className="lp-cap-card">
               <span className="lp-tile-icon"><ShieldCheck size={20} aria-hidden="true" /></span>
@@ -564,33 +564,11 @@ export default function LandingPage({ onSignIn, onCreateAccount, onDevelopmentEn
             </div>
           </div>
           <p className="lp-limit">
-            <b>A limit to know.</b> The key that opens private entries is held in this browser, so clearing site data can make them unreadable. Export what you need to keep. LuLu Note helps you document and organise—it does not replace emergency services, legal advice, or professional care.
+            <b>A limit to know.</b> The key that opens private entries is held in this browser, so clearing site data can make them unreadable. Export what you need to keep. LuLu Notes helps you document and organise. It does not replace emergency services, legal advice, or professional care.
           </p>
         </section>
 
-        <section className="lp-section" id="technology" aria-labelledby="lp-technology-title">
-          <div className="lp-heading">
-            <h2 id="lp-technology-title">What happens to your words.</h2>
-            <p>Saving privately, preparing a disclosure copy, and using the optional cloud review are separate, explicit actions.</p>
-          </div>
-          <div className="lp-steps lp-technology">
-            <article className="lp-step">
-              <LockKeyhole size={24} aria-hidden="true" />
-              <h3>Keep the original</h3>
-              <p>New protected records and media use AES-GCM encryption in browser storage behind passkey verification, never mixed into ordinary documents.</p>
-            </article>
-            <article className="lp-step">
-              <EyeOff size={24} aria-hidden="true" />
-              <h3>Review a separate copy</h3>
-              <p>Prepare a copy bound to a specific saved revision. Inspect the wording and identifying details before copying it manually.</p>
-            </article>
-            <article className="lp-step">
-              <Search size={24} aria-hidden="true" />
-              <h3>Explore optional cloud review</h3>
-              <p>With invitation access, the cloud privacy service suggests entity replacements, and the Decisions demo flags possible patterns from scrubbed text.</p>
-            </article>
-          </div>
-        </section>
+        <TechnicalLanding androidHref={androidUrl} />
 
         <section className="lp-section lp-faq" id="questions" aria-labelledby="lp-questions-title">
           <div className="lp-heading">
@@ -620,7 +598,7 @@ export default function LandingPage({ onSignIn, onCreateAccount, onDevelopmentEn
           <p>Open it on the web in seconds, or take the Android preview with you.</p>
           <div className="lp-actions lp-actions-center">
             <EntryAction action={onSignIn} href={signInUrl} className="lp-btn lp-btn-dark">
-              Open LuLu Note <ArrowRight size={18} />
+              Open LuLu Notes <ArrowRight size={18} />
             </EntryAction>
             {onCreateAccount ? (
               <button type="button" className="lp-btn lp-btn-ghost" onClick={onCreateAccount}>Create an account</button>
@@ -644,7 +622,7 @@ export default function LandingPage({ onSignIn, onCreateAccount, onDevelopmentEn
           <a href="#questions">Questions</a>
           {onSignIn ? <button type="button" onClick={onSignIn}>Open app</button> : <a href={signInUrl}>Open app</a>}
         </nav>
-        <small>Team KHÔRA · FNB App of the Year Hackathon 2026</small>
+        <small>Made in South Africa · Team KHÔRA · FNB App of the Year Hackathon 2026</small>
       </footer>
     </div>
   );

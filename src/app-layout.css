@@ -1138,6 +1138,12 @@ body:has(.lulu-app-root)::-webkit-scrollbar,
   box-shadow: 0 3px 10px rgba(24, 44, 54, 0.05);
   cursor: pointer;
 }
+.curated-deck-card { text-align: start; color: inherit; }
+.curated-deck-card:focus-visible { outline: 2px solid var(--cover-bg); outline-offset: 2px; }
+.curated-deck-card[aria-pressed="true"] { border-color: var(--tab-active); }
+.curated-deck-section { display: grid; gap: 14px; }
+.curated-deck-card .deck-card-content { display: block; padding-block: 4px; }
+.curated-deck-card :is(.deck-title, .deck-snippet) { display: block; }
 
 .collection-leaf-meta { font: 700 10px/1.4 var(--font-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-muted); }
 .collection-leaf strong { margin-top: 7px; font: 700 15px/1.35 var(--font-sans); color: var(--tab-active); }

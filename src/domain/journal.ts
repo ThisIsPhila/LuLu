@@ -62,3 +62,7 @@ export function persistEntries(entries: Entry[]) {
 
 export const persist = persistEntries;
 export const loadJournal = loadEntries;
+
+export function isDemoEntry(entry: Entry): boolean {
+  return !entry.protected && /^(?:demo-|starter-johannesburg-v1-)[a-z0-9-]{1,80}$/.test(entry.id);
+}

@@ -65,30 +65,13 @@ export function watchDemoEntries(receive: (entries: Entry[]) => void, fail: (err
   return () => { closed = true; generation += 1; stop(); };
 }
 
-// Entry IDs written by the earlier v1 catalogue. They are removed when present.
-const OLD_V1_ENTRY_IDS = [
-  'starter-johannesburg-v1-quiet-start',
-  'starter-johannesburg-v1-small-win',
-  'starter-johannesburg-v1-saturday-market',
-  'starter-johannesburg-v1-room-to-think',
-  'starter-johannesburg-v1-end-of-week',
-  'starter-johannesburg-v1-juniper-01',
-  'starter-johannesburg-v1-juniper-02',
-  'starter-johannesburg-v1-juniper-03',
-  'starter-johannesburg-v1-lantern-01',
-  'starter-johannesburg-v1-lantern-02',
-  'starter-johannesburg-v1-river-01',
-  'starter-johannesburg-v1-river-02',
-  'starter-johannesburg-v1-river-03',
-];
-
 /**
  * Copy the shared fictional catalogue into an account's ordinary journal.
  *
  * One transaction, reads before writes:
- * - deletes v1 starter entries that exist (OLD_V1_ENTRY_IDS and any ids listed by a v1 marker);
- * - creates v2 starter entries that are in the manifest, do not exist, and were never recorded
- *   in a v2 marker, so a starter the user deleted is not restored;
+ * - leaves existing v1 and v2 entries intact; these may contain user edits;
+ * - creates only manifest entries that do not exist and were never recorded
+ *   in the prior marker, so a starter the user deleted is not restored;
  * - writes the v2 marker, or upgrades the v1 marker in place.
  * Entries that are not starters are never read for writes or modified.
  * Returns the number of starter entries created.
@@ -109,16 +92,12 @@ export async function ensureStarterEntries(uid: string, firestore: Firestore = d
     const manifest = parseManifest(manifestSnapshot.data());
     const marker = parseMarker(markerSnapshot);
 
-    const oldCandidates = [...new Set([...OLD_V1_ENTRY_IDS, ...(marker?.version === 1 ? marker.entryIds : [])])];
-    const oldSnapshots = await Promise.all(oldCandidates.map(id => transaction.get(entryRef(id))));
-    const oldIdsToDelete = oldCandidates.filter((_, index) => oldSnapshots[index].exists());
-
     const sourceSnapshots = await Promise.all(manifest.entryIds.map(id =>
       transaction.get(doc(firestore, 'demoCatalogues', DEMO_CATALOGUE_ID, 'entries', id))));
     const targetIds = manifest.entryIds.map(starterEntryId);
     const targetSnapshots = await Promise.all(targetIds.map(id => transaction.get(entryRef(id))));
 
-    const recorded = new Set(marker?.version === 2 ? marker.entryIds : []);
+    const recorded = new Set(marker?.entryIds ?? []);
     const toCreate = manifest.entryIds.flatMap((sourceId, index) => {
       if (targetSnapshots[index].exists() || recorded.has(targetIds[index])) return [];
       const snapshot = sourceSnapshots[index];
@@ -129,10 +108,9 @@ export async function ensureStarterEntries(uid: string, firestore: Firestore = d
 
     const markerIsCurrent = marker?.version === 2 && marker.entryIds.length === targetIds.length &&
       targetIds.every(id => marker.entryIds.includes(id));
-    if (!oldIdsToDelete.length && !toCreate.length && markerIsCurrent) return 0;
+    if (!toCreate.length && markerIsCurrent) return 0;
 
     // All writes come after all reads.
-    for (const id of oldIdsToDelete) transaction.delete(entryRef(id));
     for (const { ref, mapped } of toCreate) {
       transaction.set(ref, {
         ownerId: uid,

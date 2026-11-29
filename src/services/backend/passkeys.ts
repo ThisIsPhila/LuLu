@@ -27,6 +27,19 @@ export async function authenticate(create: boolean): Promise<AppSession> {
   await signInWithCustomToken(auth, customToken);
   return request<AppSession>('/session');
 }
+/** Add a WebAuthn credential to the currently signed-in Firebase account. */
+export async function enrollPasskeyForCurrentAccount(uid: string): Promise<void> {
+  if (isNativePlatform()) throw new Error('Open LuLu in your phone browser to add a passkey to this account.');
+  const user = auth.currentUser;
+  if (user?.uid !== uid) throw new Error('Sign in to this account before adding a passkey.');
+  if (!browserSupportsWebAuthn()) throw new Error('Passkeys are not available in this browser. Try a browser that supports device passkeys.');
+  const token = await user.getIdToken();
+  const {options, challengeId} = await request<{options: Parameters<typeof startRegistration>[0]['optionsJSON']; challengeId: string}>('/auth/register/options', {enroll: true}, token);
+  const response = await startRegistration({optionsJSON: options});
+  if (auth.currentUser !== user) throw new Error('The active account changed. Sign in again before retrying.');
+  const result = await request<{uid: string}>('/auth/register/verify', {challengeId, response}, token);
+  if (result.uid !== uid) throw new Error('The passkey could not be confirmed for this account.');
+}
 async function finishProviderSignIn(): Promise<AppSession> {
   const {customToken} = await request<{customToken:string}>('/auth/provider/session');
   if (!customToken) throw new Error('LuLu could not establish your account session. Please try again.');

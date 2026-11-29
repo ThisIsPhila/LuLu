@@ -411,11 +411,13 @@ export const api = onRequest({region: 'africa-south1', memory: '256MiB', maxInst
     }
     if (route === '/auth/register/options') {
       stage = 'register-options';
-      const existing = request.get('authorization') ? await sessionFor(request.get('authorization'), true) : null;
+      const enroll = body.enroll === true;
+      const authorization = request.get('authorization');
+      const existing = enroll || authorization ? await sessionFor(authorization, !enroll) : null;
       const uid = existing?.uid ?? randomUUID();
       const options = await generateRegistrationOptions({rpName:'LuLu', rpID, userID:new TextEncoder().encode(uid), userName:`LuLu ${uid.slice(0,8)}`, attestationType:'none', authenticatorSelection:{residentKey:'required',userVerification:'required'}});
       const challengeId = randomUUID();
-      await challenges.doc(challengeId).create({challenge:options.challenge, kind:'register',uid,sid:existing?.sid ?? null,origin,rpID,expiresAt:Date.now()+CHALLENGE_TTL,used:false,purgeAfter:Timestamp.fromMillis(Date.now()+CHALLENGE_TTL)});
+      await challenges.doc(challengeId).create({challenge:options.challenge, kind:'register',uid,sid:existing?.sid ?? null,enroll,origin,rpID,expiresAt:Date.now()+CHALLENGE_TTL,used:false,purgeAfter:Timestamp.fromMillis(Date.now()+CHALLENGE_TTL)});
       response.json({options,challengeId}); return;
     }
     if (route === '/auth/register/verify') {
@@ -423,8 +425,8 @@ export const api = onRequest({region: 'africa-south1', memory: '256MiB', maxInst
       const challenge = await takeChallenge(body.challengeId, 'register', origin);
       if (!challenge.uid) throw new ApiError(401,'Invalid registration.');
       const registrationUid = challenge.uid;
-      if (challenge.sid) {
-        const existing = await sessionFor(request.get('authorization'), true);
+      if (challenge.enroll || challenge.sid) {
+        const existing = await sessionFor(request.get('authorization'), !challenge.enroll);
         if (existing.uid !== challenge.uid || existing.sid !== challenge.sid) throw new ApiError(401,'Registration session changed.');
       }
       let result;
@@ -444,6 +446,7 @@ export const api = onRequest({region: 'africa-south1', memory: '256MiB', maxInst
         await withCompensation(() => identity.createUser({uid:registrationUid}).then(() => undefined), () => ref.delete());
       }
       registrationAccountAvailable = true;
+      if (challenge.enroll) { response.json({uid: registrationUid}); return; }
       response.json(await issueSession(registrationUid, next => {stage = next;})); return;
     }
     if (route === '/auth/login/options' || route === '/auth/stepup/options') {

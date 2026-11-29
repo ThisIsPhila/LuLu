@@ -65,35 +65,28 @@ export const StoryLeavesView: React.FC<Props> = ({ entries, onSelectEntry, initi
   );
 
   const renderDeckCard = (curatedDeck: ReturnType<typeof findCuratedDecks>[number]) => (
-    <div className="curated-deck-card" key={curatedDeck.name}>
-      <div className="deck-card-head">
-        <span className="deck-tag">CURATED DECK • {curatedDeck.count} {curatedDeck.count === 1 ? 'entry' : 'entries'}</span>
-        <button
-          type="button"
-          className="deck-flip-trigger"
-          aria-label={`Open ${curatedDeck.name} collection`}
-          aria-pressed={selectedDeck === curatedDeck.name}
-          onClick={() => openDeck(curatedDeck.name)}
-        >
-          <Layers size={14} />
-        </button>
-      </div>
-
-      <div className="deck-card-content">
-        <div className="deck-text-col">
-          <h2 className="deck-title">{curatedDeck.name}</h2>
-          <p className="deck-snippet">{curatedDeck.entry.body}</p>
-        </div>
-      </div>
-
-      <div className="deck-footer-row">
-        <span className="deck-touch-meta">{curatedDeck.count} {curatedDeck.count === 1 ? 'entry' : 'entries'}</span>
-        <button type="button" className="deck-flip-btn" aria-pressed={selectedDeck === curatedDeck.name} onClick={() => openDeck(curatedDeck.name)}>
-          <span>{selectedDeck === curatedDeck.name ? 'Showing collection' : 'Open collection'}</span>
-          <ArrowRight size={13} />
-        </button>
-      </div>
-    </div>
+    <button
+      type="button"
+      className="curated-deck-card"
+      key={curatedDeck.name}
+      aria-pressed={selectedDeck === curatedDeck.name}
+      onClick={() => openDeck(curatedDeck.name)}
+    >
+      <span className="deck-card-head">
+        <span className="deck-tag">Collection · {curatedDeck.count} {curatedDeck.count === 1 ? 'entry' : 'entries'}</span>
+        <Layers size={14} aria-hidden="true" />
+      </span>
+      <span className="deck-card-content">
+        <span className="deck-text-col">
+          <strong className="deck-title">{curatedDeck.name}</strong>
+          <span className="deck-snippet">{curatedDeck.entry.body}</span>
+        </span>
+      </span>
+      <span className="deck-footer-row">
+        <span>{selectedDeck === curatedDeck.name ? 'Showing collection' : 'Open collection'}</span>
+        <ArrowRight size={13} aria-hidden="true" />
+      </span>
+    </button>
   );
 
   const emptyMessage = searchQuery.trim() && selectedDeck

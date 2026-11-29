@@ -136,7 +136,7 @@ export function ProfileSettingsView({
               </button>
               {isOwnerAccount && <button className="profile-settings-link" type="button" onClick={onOpenAiAccess}>
                 <span className="profile-settings-icon"><Sparkles size={18} aria-hidden="true" /></span>
-                <span className="profile-settings-copy"><strong>AI access &amp; tester accounts</strong><small>Enable or disable AI by account and set Decisions, Lu text, and live voice limits.</small></span>
+                <span className="profile-settings-copy"><strong>Owner controls for AI &amp; tester accounts</strong><small>Enable or disable AI by account and set Decisions, Lu text, and live voice limits.</small></span>
                 <ChevronRight size={18} aria-hidden="true" />
               </button>}
             </div>
@@ -148,6 +148,27 @@ export function ProfileSettingsView({
       {/* Right Page: Themes, Appearance, Privacy & Accessibility */}
       <section className="notebook-page notebook-page-right profile-settings-col" aria-label="Appearance, themes, and privacy settings">
         <div className="profile-settings-sections">
+          <section className="profile-settings-section" aria-labelledby="start-view-heading">
+            <h2 id="start-view-heading">Start view</h2>
+            <label className="profile-settings-row">
+              <span className="profile-settings-copy"><strong>Open on this device</strong></span>
+              <select
+                value={preferences.startView ?? 'home'}
+                onChange={event => onPreferencesChange({...preferences, startView: event.target.value === 'canvas' ? 'canvas' : 'home'})}
+              >
+                <option value="home">Home</option>
+                <option value="canvas">Daily</option>
+              </select>
+            </label>
+            <label className="profile-settings-row">
+              <span className="profile-settings-copy"><strong>Show demo journal and story entries</strong><small>Turning this off hides the samples and keeps any edits.</small></span>
+              <input
+                type="checkbox"
+                checked={preferences.demoEntriesEnabled !== false}
+                onChange={event => onPreferencesChange({...preferences, demoEntriesEnabled: event.target.checked})}
+              />
+            </label>
+          </section>
           <section className="profile-settings-section" aria-labelledby="notebook-theme-heading">
             <h2 id="notebook-theme-heading">Notebook color theme</h2>
             <div className="profile-settings-card profile-theme-picker-card">

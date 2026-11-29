@@ -1,3 +1,4 @@
+import { isDemoEntry } from '../domain/journal';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -512,6 +513,8 @@ export const ReaderView: React.FC<Props> = ({
   const renderEntryHeader = () => (
     <>
       <div className="reading-meta-bar">
+        {isDemoEntry(entry) && <span className="reading-collection-breadcrumb">Demo entry</span>}
+        {entry.kind === 'Story' && entry.curatedDeck?.trim() && <span className="reading-collection-breadcrumb">Stories / {entry.curatedDeck.trim()}</span>}
         <time className="reading-date-timestamp" dateTime={entry.date}>
           {new Date(entry.date).toLocaleString('en-ZA', {
             day: 'numeric',
@@ -586,7 +589,7 @@ export const ReaderView: React.FC<Props> = ({
           </div>
           <p className="reader-demo-note">
             In a real entry, the original is stored encrypted on this device, separately from the
-            scrubbed copy — the two are never kept together. Unlock to toggle between the scrubbed
+            scrubbed copy. The two are kept separately. Unlock to toggle between the scrubbed
             copy and the original, and highlight where details were identified and replaced.
           </p>
         </section>
@@ -747,7 +750,7 @@ export const ReaderView: React.FC<Props> = ({
 
       {reviewMode && cloudResult && (
         <section className="reader-cloud-review" aria-label="Cloud processing review">
-          <h4>Model found entities — review before saving</h4>
+          <h4>Review the entities found by the model before saving</h4>
           <p className="cloud-review-note">
             Choose a replacement for each detected entity, then Save to apply to this entry.
           </p>

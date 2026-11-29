@@ -11,6 +11,7 @@ import { AuthBoundary } from './components/auth/AuthBoundary';
 import { watchEntries, saveEntry, readOriginal, updateEntry, deleteEntry } from './services/backend/journal';
 import { watchLibraryItems, createLibraryItem, updateLibraryItem, deleteLibraryItem } from './services/backend/libraryItems';
 import { retainFirstOnboardingEntry } from './services/backend/onboardingEntry';
+import { isDemoEntry } from './domain/journal';
 import { ensureStarterEntries } from './services/backend/demoCatalogue';
 import { logAdminError } from './services/backend/adminErrorLog';
 import { unlockPrivate, lockPrivate, logout, type AppSession } from './services/backend/passkeys';
@@ -108,10 +109,11 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
   const [quickCapture, setQuickCapture] = useState<Exclude<LuQuickAction, 'private-content'> | null>(null);
   const signingOut = useRef(false);
   const [entities, setEntities] = useState<Entity[]>([]);
-  const ordinaryEntries = filterOrdinaryEntries(entries);
+  const demoEntriesEnabled = preferences.demoEntriesEnabled !== false;
+  const ordinaryEntries = filterOrdinaryEntries(demoEntriesEnabled ? entries : entries.filter(entry => !isDemoEntry(entry)));
 
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null);
-  const [currentView, setCurrentViewState] = useState<AppView>('home');
+  const [currentView, setCurrentViewState] = useState<AppView>(preferences.startView ?? 'home');
   const isOrdinaryNavigationView = currentView === 'home' || currentView === 'leaves' || currentView === 'stories' || currentView === 'library' || currentView === 'canvas' || currentView === 'dashboard';
   const currentViewRef = useRef(currentView);
   currentViewRef.current = currentView;
@@ -285,7 +287,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     void readAccountTheme(session.uid).then(result => {
       if (!active) return;
       setAccountTheme(result.theme);
-      if (result.source === 'unavailable') setAppearanceStatus('Account appearance could not be refreshed. This device is following its saved choice or system setting.');
+      if (result.source === 'unavailable') setAppearanceStatus('Account appearance could not be refreshed. This device is using its local appearance preference.');
     });
     return () => { active = false; };
   }, [session.uid, preferences.themeSet]);
@@ -391,14 +393,14 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
   },[session.uid,libraryItemsAttempt]);
   useEffect(()=>{
     let current=true;
-    if(development){setStarterState({status:'ready'});return;}
+    if(development || !demoEntriesEnabled){setStarterState({status:'ready'});return;}
     setStarterState({status:'loading'});
     ensureStarterEntries(session.uid).then(()=>{if(current)setStarterState({status:'ready'});}).catch(e=>{
       void logAdminError(session.uid, 'starter-entries', e);
       if(current){console.error('Starter entries failed to load:', e);setStarterState({status:'ready'});setNotice('Some demo entries could not be loaded. You can still use your journal.');}
     });
     return()=>{current=false;};
-  },[session.uid,starterAttempt]);
+  },[session.uid,starterAttempt,development,demoEntriesEnabled]);
   useEffect(()=>{
     let current=true;
     if(development){setOnboardingImportState({status:'ready'});return;}
@@ -901,7 +903,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
             type="button"
             className={`right-tab ${monthClass} ${isActive ? 'right-tab--active' : ''}`}
             onClick={() => handleSelectWeekTab(tab.id)}
-            title={`${tab.shortLabel} (${tab.month}) — ${tab.dateLabel}`}
+            title={`${tab.shortLabel} (${tab.month}), ${tab.dateLabel}`}
             aria-current={isActive ? 'page' : undefined}
           >
             {tab.shortLabel}
@@ -1193,6 +1195,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
           onHome={() => handleHeaderRequest({ type: 'navigate', view: 'home' })}
           onOpenSettings={() => handleHeaderRequest({ type: 'settings' })}
           isDark={effectiveTheme === 'dark'}
+          onToggleAppearance={() => setPreferences(current => ({...current, theme: effectiveTheme === 'dark' ? 'light' : 'dark', themeSet: true}))}
         />}
 
         {isVaultView ? (

@@ -96,7 +96,14 @@ test('rejects re-exports and export-list forms that could add functions indirect
 
 test('staged mode reads the index snapshot even when the working file is different', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'firebase-guard-staged-'));
+  // A Git hook can supply its own index and worktree paths. Do not let the
+  // temporary repository inherit those paths.
+  const gitLocalVariables = execFileSync('git', ['rev-parse', '--local-env-vars'], {encoding: 'utf8'}).trim().split(/\s+/);
+  const inheritedGitEnvironment = gitLocalVariables
+    .filter(name => process.env[name] !== undefined)
+    .map(name => [name, process.env[name]]);
   try {
+    for (const [name] of inheritedGitEnvironment) delete process.env[name];
     execFileSync('git', ['init', '-q'], { cwd: root });
     await writeFile(path.join(root, 'firebase.json'), '{"staged":true}');
     execFileSync('git', ['add', 'firebase.json'], { cwd: root });
@@ -106,6 +113,7 @@ test('staged mode reads the index snapshot even when the working file is differe
     assert.equal(staged, '{"staged":true}');
     assert.equal(working, '{"staged":false}');
   } finally {
+    for (const [name, value] of inheritedGitEnvironment) process.env[name] = value;
     await rm(root, { recursive: true, force: true });
   }
 });

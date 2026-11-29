@@ -118,7 +118,7 @@ const DEFAULT_SECTION_NOTES: SectionNotesState = {
   monthlyGoals:
     '1. Complete all 20 daily focus sprints\n2. Read 2 books before bed (no phone)\n3. Keep Sunday evenings screen-free',
   monthlyNotes: {
-    keyDates: 'Nov 12 — Design review\nNov 22 — Studio prototype day\nNov 28 — Friendsgiving dinner',
+    keyDates: 'Nov 12: Design review\nNov 22: Studio prototype day\nNov 28: Friendsgiving dinner',
     habitFocus: 'Morning sunlight + 20m sketching',
   },
   monthlyDays: {
@@ -134,7 +134,7 @@ const DEFAULT_SECTION_NOTES: SectionNotesState = {
     biggestWins:
       '• Protected 2-hour deep work blocks almost every morning\n• Brought warmth and tactile joy back into daily planning\n• Closed open loops before starting shiny new ideas',
     lessonsLearned:
-      '• Energy follows clarity — one "gamechanger" beats ten half-tasks\n• Buffer slots between meetings prevent late-afternoon burnout',
+      '• Energy follows clarity. One "gamechanger" beats ten half-tasks\n• Buffer slots between meetings prevent late-afternoon burnout',
     workedDidnt:
       'Worked: Paper habit table, analog music widget, 10pm wind-down.\nDidn’t work: Overbooking 1pm–4pm without a 15m walk break.',
     nextMonthFocus:

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { LuLuLogo } from './Logo';
 import { OwnerAccountActivity } from './OwnerAccountActivity';
 import { ProfileAvatar } from './ProfileAvatar';
@@ -17,6 +18,7 @@ type Props = {
   showMobileMenu: boolean;
   onNavigate: (view: HeaderNavigationView) => void;
   isDark?: boolean;
+  onToggleAppearance?: () => void;
 };
 
 const VIEW_LABELS: Record<string, string> = {
@@ -46,6 +48,7 @@ export const OrdinaryNavigationHeader: React.FC<Props> = ({
   currentView,
   activeWeekLabel,
   isDark = false,
+  onToggleAppearance,
 }) => {
   const [isFloating, setIsFloating] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -108,6 +111,14 @@ export const OrdinaryNavigationHeader: React.FC<Props> = ({
         </div>
 
         <div className="studio-topbar-right">
+          {onToggleAppearance && <button
+            type="button"
+            className="topbar-circle-btn"
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={onToggleAppearance}
+          >
+            {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>}
           <OwnerAccountActivity
             uid={notificationUid ?? 'local-preview'}
             enabled={Boolean(notificationUid)}

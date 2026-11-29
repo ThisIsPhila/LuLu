@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  Check,
   ChevronDown,
   ChevronUp,
   Copy,
@@ -12,6 +11,9 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import { detectFormattedPii, mergeDetectedEntities } from '../services/privacy/formattedIdentifiers';
+import { scrubForLu } from '../services/privacy/luTextActions';
+import { LU_CHAT_MAX_INPUT_CHARACTERS } from '../services/luChatContracts';
 import type { Entry } from '../domain/journal';
 import { buildDemoRevealData, demoEntityLabel } from '../domain/privacy/demoReveal';
 import type { PatternBand } from '../services/privacy/patternIntelligenceContracts';
@@ -177,7 +179,9 @@ export const SupportHubView: React.FC<Props> = ({
   const [selectedShareId, setSelectedShareId] = useState<string>(() => flaggedEntries[0]?.entry.id ?? '');
   const [showOriginalPreview, setShowOriginalPreview] = useState(false);
   const [scrubExpanded, setScrubExpanded] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [share, setShare] = useState<{ entryId: string; body: string; text: string } | null>(null);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [shareStatus, setShareStatus] = useState('');
   const [chatInput, setChatInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -221,17 +225,44 @@ export const SupportHubView: React.FC<Props> = ({
     if (!promptText) setChatInput('');
   };
 
-  const handleCopyScrubbed = async () => {
-    if (!selectedEntry) return;
-    const summary = `[Scrubbed Summary · ${new Date(selectedEntry.date).toLocaleDateString('en-ZA')}]\n${selectedEntry.title}\n\n${selectedEntry.body}\n\n(Names, places, and identifying references have been replaced for safety.)`;
+  const currentShare = share?.entryId === selectedEntry?.id && share?.body === selectedEntry?.body ? share : null;
+
+  async function prepareShare(entry: Entry) {
+    setShare(null);
+    setShareBusy(true);
+    setShareStatus('');
     try {
-      await navigator.clipboard.writeText(summary);
-      setCopiedId(selectedEntry.id);
-      window.setTimeout(() => setCopiedId(null), 2200);
+      const { privacyModelManager } = await import('../services/privacy/modelPackage');
+      if (!await privacyModelManager.isInstalled()) {
+        setShareStatus('Install the local privacy model in Settings to prepare a shareable excerpt.');
+        return;
+      }
+      const { prepareGlinerBrowserModel, getSharedGlinerBrowserDetector } = await import('../services/privacy/glinerBrowserDetector');
+      await prepareGlinerBrowserModel();
+      const prefix = 'I would like guidance on this reviewed excerpt:\n\n';
+      const excerpt = entry.body.trim().slice(0, LU_CHAT_MAX_INPUT_CHARACTERS - prefix.length);
+      const entities = await getSharedGlinerBrowserDetector().detect(excerpt);
+      const text = prefix + scrubForLu(excerpt, mergeDetectedEntities(entities, detectFormattedPii(excerpt)));
+      if (!excerpt || text.length > LU_CHAT_MAX_INPUT_CHARACTERS) {
+        setShareStatus('This excerpt is too long to share after review.');
+        return;
+      }
+      setShare({entryId: entry.id, body: entry.body, text});
     } catch {
-      // Clipboard denied
+      setShareStatus('The local privacy check could not prepare this excerpt. Try again.');
+    } finally {
+      setShareBusy(false);
     }
-  };
+  }
+
+  async function copyReviewedExcerpt(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setShareStatus('Reviewed excerpt copied.');
+    } catch {
+      setShareStatus('Clipboard access was unavailable.');
+    }
+  }
 
   return (
     <main className="home-decoupled-spread support-hub-spread" aria-label="Support and safe sharing workspace">
@@ -243,7 +274,7 @@ export const SupportHubView: React.FC<Props> = ({
             <span className="highlighter-strip">Decision Pattern Insights</span>
           </h1>
           <p className="support-hub-lead">
-            Advisory text signals highlight possible patterns across your entries—not a diagnosis or finding—so you can decide whether and how to reach out.
+            Advisory text signals highlight possible patterns across your entries (advisory cues only), so you can decide whether and how to reach out.
           </p>
         </header>
 
@@ -291,7 +322,7 @@ export const SupportHubView: React.FC<Props> = ({
             </div>
           ) : (
             <p className="support-muted-note">
-              No entries currently match advisory pattern cues. That does not mean nothing happened—you can still use the anonymous guide or directory at any time.
+              No entries currently match advisory pattern cues. That does not mean nothing happened. You can still use the anonymous guide or directory at any time.
             </p>
           )}
         </section>
@@ -302,7 +333,7 @@ export const SupportHubView: React.FC<Props> = ({
             <div className="support-panel-head">
               <span className="support-panel-title">
                 <ShieldCheck size={14} aria-hidden="true" />
-                <span>SCRUBBED COPY READY TO SHARE</span>
+                <span>REVIEW AN EXCERPT</span>
               </span>
               <div className="support-scrub-controls">
                 {protectedMode && selectedReveal?.originalBody && (
@@ -318,10 +349,11 @@ export const SupportHubView: React.FC<Props> = ({
                 <button
                   type="button"
                   className="support-mini-btn is-primary"
-                  onClick={() => void handleCopyScrubbed()}
+                  disabled={shareBusy}
+                  onClick={() => void prepareShare(selectedEntry)}
                 >
-                  {copiedId === selectedEntry.id ? <Check size={12} /> : <Copy size={12} />}
-                  <span>{copiedId === selectedEntry.id ? 'Copied' : 'Copy scrubbed'}</span>
+                  <ShieldCheck size={12} aria-hidden="true" />
+                  <span>{shareBusy ? 'Checking on this device…' : 'Prepare a scrubbed excerpt'}</span>
                 </button>
               </div>
             </div>
@@ -329,7 +361,7 @@ export const SupportHubView: React.FC<Props> = ({
             <div className={`support-scrub-preview-box ${scrubExpanded ? 'is-expanded' : 'is-collapsed'}`}>
               <div className="support-scrub-preview-meta">
                 <strong>{selectedEntry.title}</strong>
-                <span>{showOriginalPreview ? 'Original (unlocked)' : 'Scrubbed · safe to share'}</span>
+                <span>{showOriginalPreview ? 'Original (unlocked)' : 'Saved entry'}</span>
               </div>
               <p>
                 {showOriginalPreview && selectedReveal?.originalBody
@@ -347,6 +379,17 @@ export const SupportHubView: React.FC<Props> = ({
               )}
             </div>
 
+            {shareStatus && <p role="status">{shareStatus}</p>}
+            {currentShare && <div className="support-scrub-preview-box is-expanded">
+              <strong>Review before sharing</strong>
+              <p>The local check can miss identifying details. Share this excerpt only if you are comfortable with every line.</p>
+              <p style={{whiteSpace: 'pre-wrap'}}>{currentShare.text}</p>
+              <div className="support-scrub-controls">
+                <button type="button" className="support-mini-btn" onClick={() => {setShare(null); setShareStatus('');}}>Cancel</button>
+                <button type="button" className="support-mini-btn" onClick={() => void copyReviewedExcerpt(currentShare.text)}><Copy size={12} aria-hidden="true" />Copy reviewed excerpt</button>
+                {onAskLu && <button type="button" className="support-mini-btn is-primary" onClick={() => {setShare(null); onAskLu(currentShare.text);}}>Send reviewed excerpt to Lu</button>}
+              </div>
+            </div>}
             <div className="support-scrub-footer">
               <button
                 type="button"
@@ -354,7 +397,7 @@ export const SupportHubView: React.FC<Props> = ({
                 onClick={() => setScrubExpanded(v => !v)}
               >
                 {scrubExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
-                <span>{scrubExpanded ? 'Collapse preview' : 'Expand full copy'}</span>
+                <span>{scrubExpanded ? 'Collapse preview' : 'Expand saved entry'}</span>
               </button>
               {onSelectEntry && (
                 <button type="button" className="support-text-link" onClick={() => onSelectEntry(selectedEntry)}>
@@ -376,16 +419,10 @@ export const SupportHubView: React.FC<Props> = ({
               <button
                 type="button"
                 className="support-mini-btn"
-                onClick={() =>
-                  onAskLu(
-                    selectedEntry
-                      ? `I want to understand my safety options based on this scrubbed summary:\n\n${selectedEntry.body}`
-                      : 'I would like calm, private guidance on documenting concerns safely and understanding South African support options.',
-                  )
-                }
+                onClick={() => onAskLu('I would like guidance on documenting concerns and finding South African support options.')}
               >
                 <Sparkles size={12} />
-                <span>Ask Lu privately</span>
+                <span>Ask Lu a general question</span>
               </button>
             )}
           </div>

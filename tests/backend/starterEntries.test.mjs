@@ -102,13 +102,13 @@ test('new account receives every v2 starter as an ordinary editable entry and th
   assert.deepEqual(catalogueAfter.data(),catalogueBefore.data());
 });
 
-test('v1-migrated account loses the v1 starters, keeps its own entries and gains the v2 starters',async()=>{
+test('v1 migration preserves edited starters and adds the v2 starters',async()=>{
   const firestore=db();
   const v1Ids=['starter-johannesburg-v1-quiet-start','starter-johannesburg-v1-small-win'];
   await env.withSecurityRulesDisabled(async ctx=>{
     const admin=ctx.firestore();
     for(const id of v1Ids) await setDoc(doc(admin,'users/alice/entries',id),{
-      ownerId:'alice',title:'Old starter',body:'Old fictional text.',kind:'Journal',protected:false,perspective:'first',
+      ownerId:'alice',title:'My edited starter',body:'Keep my edits.',kind:'Journal',protected:false,perspective:'first',
       createdAt:Timestamp.fromMillis(1),updatedAt:Timestamp.fromMillis(1),
     });
     await setDoc(doc(admin,'users/alice/entries','my-own-entry'),{
@@ -121,7 +121,7 @@ test('v1-migrated account loses the v1 starters, keeps its own entries and gains
   });
 
   assert.equal(await ensureStarterEntries('alice',firestore),ids.length);
-  for(const id of v1Ids) assert.equal((await getDoc(doc(firestore,'users/alice/entries',id))).exists(),false);
+  for(const id of v1Ids) assert.equal((await getDoc(doc(firestore,'users/alice/entries',id))).data().body,'Keep my edits.');
   for(const id of ids) assert.equal((await getDoc(doc(firestore,'users/alice/entries',targetId(id)))).exists(),true);
   assert.equal((await getDoc(doc(firestore,'users/alice/entries','my-own-entry'))).data().body,'My own words.');
   const marker=await getDoc(doc(firestore,'users/alice/starterCatalogues',catalogueId));

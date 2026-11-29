@@ -27,8 +27,8 @@ export const NOTEBOOK_THEMES: readonly {
     id: 'forest',
     label: 'Deep Forest',
     shortLabel: 'FOREST',
-    description: 'Deep forest desk with botanical green cover and archival paper.',
-    swatches: ['#18241D', '#25382C', '#8FA584'],
+    description: 'Light botanical desk with a deep green cover and archival paper.',
+    swatches: ['#DCE7D9', '#25382C', '#8FA584'],
   },
 ];
 
@@ -67,6 +67,8 @@ export type AppPreferences = {
   /** False means this device has never made a theme choice. */
   themeSet: boolean;
   reduceMotion: boolean;
+  startView?: 'home' | 'canvas';
+  demoEntriesEnabled?: boolean;
 };
 
 const STORAGE_KEY = 'lulu.app-preferences.v1';
@@ -84,7 +86,7 @@ export function resolveAppTheme(
 ): AppTheme {
   if (preferences.themeSet) return preferences.theme === 'system' ? systemTheme : preferences.theme;
   if (accountTheme) return accountTheme === 'system' ? systemTheme : accountTheme;
-  return systemTheme;
+  return 'light';
 }
 
 function isThemePreference(value: unknown): value is ThemePreference {
@@ -98,12 +100,14 @@ export function readAppPreferences(): AppPreferences {
     const stored = value as Record<string, unknown>;
     const hasNewPreference = typeof stored.themeSet === 'boolean' && isThemePreference(stored.theme);
     // Older builds persisted `light` automatically as their default. Treat that
-    // legacy value as unset so a fresh upgrade follows the operating system.
+    // legacy value as unset so a fresh upgrade uses the default appearance.
     const legacyTheme: ThemePreference = stored.theme === 'dark' ? 'dark' : 'system';
     sessionPreferences = {
       theme: hasNewPreference ? stored.theme as ThemePreference : legacyTheme,
       themeSet: hasNewPreference ? stored.themeSet as boolean : legacyTheme === 'dark',
       reduceMotion: stored.reduceMotion === true,
+      startView: stored.startView === 'canvas' ? 'canvas' : 'home',
+      demoEntriesEnabled: stored.demoEntriesEnabled !== false,
     };
     return sessionPreferences;
   } catch {

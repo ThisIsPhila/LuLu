@@ -1,6 +1,6 @@
 import React from 'react';
 import { BookOpen, Layers } from 'lucide-react';
-import type { Entry } from '../domain/journal';
+import { isDemoEntry, type Entry } from '../domain/journal';
 
 export function OrdinaryEntryCard({ entry, onSelect }: { entry: Entry; onSelect: (entry: Entry) => void }) {
   function selectWithKeyboard(event: React.KeyboardEvent<HTMLElement>) {
@@ -20,7 +20,7 @@ export function OrdinaryEntryCard({ entry, onSelect }: { entry: Entry; onSelect:
       onKeyDown={selectWithKeyboard}
     >
       <div className="leaf-top-row">
-        <span className="leaf-meta-time">{entry.groupDate}{entry.timeStr ? ` · ${entry.timeStr}` : ''} • {entry.kind}</span>
+        <span className="leaf-meta-time">{entry.groupDate}{entry.timeStr ? ` · ${entry.timeStr}` : ''} • {entry.kind}{isDemoEntry(entry) ? ' · Demo' : ''}</span>
         {entry.curatedDeck && <span className="leaf-sheets-tag"><Layers size={11} aria-hidden="true" /><span>{entry.curatedDeck}</span></span>}
       </div>
       <div className="leaf-body-row">

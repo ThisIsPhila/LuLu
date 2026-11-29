@@ -81,10 +81,11 @@ function sampleEntries(): Entry[] {
   });
 }
 function refreshDemoSamples(entries: Entry[]): Entry[] {
-  const samples = sampleEntries();
-  const sampleIds = new Set(samples.map(sample => sample.id));
-  const kept = entries.filter(item => !sampleIds.has(item.id) && !item.id.startsWith('demo-'));
-  const next = [...kept, ...samples];
+  const initialCatalogueWasSeeded = localStorage.getItem(CATALOGUE_MIGRATION) === 'complete';
+  const existingIds = new Set(entries.map(item => item.id));
+  const next = initialCatalogueWasSeeded
+    ? entries
+    : entries.concat(sampleEntries().filter(sample => !existingIds.has(sample.id)));
   localStorage.setItem(KEY, JSON.stringify(next));
   localStorage.setItem(CATALOGUE_MIGRATION, 'complete');
   localStorage.setItem(CATALOGUE_CONTENT_MIGRATION, 'complete');

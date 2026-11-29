@@ -2006,12 +2006,16 @@ body {
 
 .reading-meta-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 6px 12px;
   font-size: 12px;
 }
+.reading-collection-breadcrumb { color: var(--cover-bg); font: 700 10px/1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; }
 
 .reading-date-timestamp {
+  margin-inline-start: auto;
   font-family: var(--font-mono);
   color: var(--ink-faint);
 }
