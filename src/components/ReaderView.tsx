@@ -155,7 +155,10 @@ export const ReaderView: React.FC<Props> = ({
   const [turnDirection, setTurnDirection] = useState<'next' | 'previous'>('next');
   const [turning, setTurning] = useState(false);
   const turnTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(turnTimer.current), [entry.id]);
+  useEffect(() => {
+    setTurning(false);
+    return () => window.clearTimeout(turnTimer.current);
+  }, [entry.id]);
   const isWideSpread = useIsWideSpread();
   const pendingRevealAfterUnlock = useRef<'highlights' | 'original' | null>(null);
 
