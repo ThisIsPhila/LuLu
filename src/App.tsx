@@ -105,7 +105,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
   const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
   const [composingKind, setComposingKind] = useState<Entry['kind']>('Journal');
   const [looLuDraft, setLooLuDraft] = useState<{ text: string; title: string; nonce: string } | null>(null);
-  const [luChatRequest, setLuChatRequest] = useState<{ id: number; message: string } | null>(null);
+  const [luChatRequest, setLuChatRequest] = useState<{ id: number; message: string } | { id: number; live: true } | null>(null);
   const [quickCapture, setQuickCapture] = useState<Exclude<LuQuickAction, 'private-content'> | null>(null);
   const signingOut = useRef(false);
   const [entities, setEntities] = useState<Entity[]>([]);
@@ -1083,6 +1083,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
             isOrdinarySessionActive={()=>!signingOut.current && Date.now()<session.expiresAt}
             onOpenEntityInspector={(text) => navigatePrivate('inspector', text ?? '')}
             onAskLu={message => setLuChatRequest(previous => ({id:(previous?.id ?? 0)+1,message}))}
+            onOpenLiveLu={() => setLuChatRequest(previous => ({ id: (previous?.id ?? 0) + 1, live: true }))}
             onOpenSupport={() => setCurrentView('support')}
             privateVault={localVault.current ?? undefined}
             privateMediaVault={localMediaVault.current ?? undefined}

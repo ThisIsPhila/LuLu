@@ -1,3 +1,4 @@
+import { createPrivateDictation } from '../platform/nativeDictation';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -56,6 +57,7 @@ type Props = {
   onDeleteOrdinary: (entryId: string) => Promise<void>;
   isOrdinarySessionActive: () => boolean;
   onOpenEntityInspector: (currentText?: string) => void;
+  onOpenLiveLu?: () => void;
   onAskLu?: (message: string) => void;
   onOpenSupport?: () => void;
   privateVault?: LocalVault;
@@ -131,6 +133,7 @@ export const TransformProtectView: React.FC<Props> = ({
   isOrdinarySessionActive,
   onOpenEntityInspector,
   onAskLu,
+  onOpenLiveLu,
   onOpenSupport,
   privateVault,
   privateMediaVault,
@@ -157,6 +160,8 @@ export const TransformProtectView: React.FC<Props> = ({
   const [editingSegmentId,setEditingSegmentId]=useState<string|null>(null);
   const [initialAttachmentIds,setInitialAttachmentIds]=useState<string[]>([]);
   const [mediaMessage,setMediaMessage]=useState('');
+  const [dictating, setDictating] = useState(false);
+  const dictation = useRef<ReturnType<typeof createPrivateDictation> | null>(null);
   const [audioState,setAudioState]=useState<AudioCaptureState>('idle');
   const [captureBusy,setCaptureBusy]=useState(false);
   const [textareaHeight,setTextareaHeight]=useState<number>();
@@ -173,7 +178,7 @@ export const TransformProtectView: React.FC<Props> = ({
   const exportUrls=useRef(new Set<string>());
   const exportTimers=useRef(new Set<ReturnType<typeof setTimeout>>());
   const editingSegmentPosition=useRef<number|null>(null);
-  const segmentRequests=useRef(new Set<string>());
+  const segmentRequests=useRef(new Map<string, Promise<boolean>>());
   const headerNavigationRequest=useRef<(request:HeaderNavigationRequest)=>void>(()=>{});
 
   useEffect(()=>{
@@ -187,29 +192,34 @@ export const TransformProtectView: React.FC<Props> = ({
     };
   },[]);
 
-  async function processWritingSegment(segment: WritingSegment, consentGranted = cloudScrubConsent) {
-    if (segmentRequests.current.has(segment.id)) return;
+  function processWritingSegment(segment: WritingSegment, consentGranted = cloudScrubConsent): Promise<boolean> {
+    const existing = segmentRequests.current.get(segment.id);
+    if (existing) return existing;
     const exactFixture = segment.fixtureOnly === true && segment.originalText === ORDINARY_COMPOSER_FIXTURE;
-    if (!exactFixture && !consentGranted) return;
-    if (!isOrdinarySessionActive()) {
-      setWritingSegments(current => current.map(item => item.id === segment.id ? { ...item, status: 'error', message: 'Your LuLu session expired. Sign in again before cloud processing.' } : item));
-      return;
-    }
-    if (segment.originalText.length > LU_CHAT_MAX_INPUT_CHARACTERS) {
-      setWritingSegments(current => current.map(item => item.id === segment.id ? { ...item, status: 'error', message: `This paragraph is over ${LU_CHAT_MAX_INPUT_CHARACTERS.toLocaleString()} characters. Split it into shorter paragraphs to run the cloud review.` } : item));
-      return;
-    }
-    segmentRequests.current.add(segment.id);
-    setWritingSegments(current => current.map(item => item.id === segment.id ? { ...item, status: 'processing', message: undefined } : item));
-    try {
-      const result = await scrubLuMessage(segment.originalText);
-      if (!isOrdinarySessionActive()) throw new Error('Your LuLu session expired. Sign in again before cloud processing.');
-      if (mounted.current) setWritingSegments(current => current.map(item => item.id === segment.id && item.originalText === segment.originalText && item.status === 'processing' ? { ...item, status: 'ready', scrubbedText: result.scrubbed, entities: result.entities, message: undefined, assessmentConsent: false, assessmentStatus: 'idle', assessment: undefined, assessmentMessage: undefined } : item));
-    } catch (cause) {
-      if (mounted.current) setWritingSegments(current => current.map(item => item.id === segment.id && item.originalText === segment.originalText && item.status === 'processing' ? { ...item, status: 'error', message: cause instanceof Error ? cause.message : 'Cloud review failed. Your original writing is still here.' } : item));
-    } finally {
-      segmentRequests.current.delete(segment.id);
-    }
+    if (!exactFixture && !consentGranted) return Promise.resolve(false);
+    const update = (patch: Partial<WritingSegment>) => {
+      if (mounted.current) setWritingSegments(current => current.map(item =>
+        item.id === segment.id && item.originalText === segment.originalText ? { ...item, ...patch } : item));
+    };
+    const review = async () => {
+      try {
+        if (!isOrdinarySessionActive()) throw new Error('Your LuLu session expired. Sign in again before cloud processing.');
+        if (segment.originalText.length > LU_CHAT_MAX_INPUT_CHARACTERS) {
+          throw new Error(`Split this paragraph into sections under ${LU_CHAT_MAX_INPUT_CHARACTERS.toLocaleString()} characters to review it.`);
+        }
+        update({status: 'processing', message: undefined});
+        const result = await scrubLuMessage(segment.originalText);
+        if (!isOrdinarySessionActive()) throw new Error('Your LuLu session expired. Sign in again before cloud processing.');
+        update({status: 'ready', scrubbedText: result.scrubbed, entities: result.entities, message: undefined, assessmentConsent: false, assessmentStatus: 'idle', assessment: undefined, assessmentMessage: undefined});
+        return true;
+      } catch (cause) {
+        update({status: 'error', message: cause instanceof Error ? cause.message : 'Cloud review failed. Your original writing is still here.'});
+        return false;
+      }
+    };
+    const request = review().finally(() => segmentRequests.current.delete(segment.id));
+    segmentRequests.current.set(segment.id, request);
+    return request;
   }
 
   function setPatternConsent(segmentId: string, allowed: boolean) {
@@ -346,6 +356,34 @@ export const TransformProtectView: React.FC<Props> = ({
     setTextareaHeight(height);
   },[naturalText,viewport.height]);
 
+  useEffect(() => () => { void dictation.current?.cancel().catch(() => {}); }, []);
+
+  async function toggleDictation() {
+    if (dictating) {
+      setDictating(false);
+      await dictation.current?.stop().catch(() => setMediaMessage('Dictation could not stop normally.'));
+      return;
+    }
+    const before = naturalText;
+    const speech = createPrivateDictation(
+      result => { if (mounted.current) setNaturalText([before, result].filter(Boolean).join(' ')); },
+      message => { if (mounted.current) { setMediaMessage(message); setDictating(false); } },
+    );
+    setMediaMessage('');
+    setDictating(true);
+    try {
+      await dictation.current?.cancel();
+      if (!mounted.current) return;
+      dictation.current = speech;
+      await speech.start();
+    } catch (error) {
+      if (mounted.current) {
+        setDictating(false);
+        setMediaMessage(error instanceof Error ? error.message : 'Dictation unavailable.');
+      }
+    }
+  }
+
   const transformedText = originalBodyForSave();
 
   const wordsCount = transformedText.trim().split(/\s+/).filter(Boolean).length;
@@ -387,14 +425,18 @@ export const TransformProtectView: React.FC<Props> = ({
   },[onRegisterHeaderNavigation]);
 
   const handleSave = async () => {
-    if (busy || deleteBusy) return;
+    if (busy || deleteBusy || dictating) return;
     setBusy(true);setError('');
     try {
       if (cloudScrubConsent) {
-        const eligible = writingSegments.filter(segment => segment.status === 'waiting');
-        if (naturalText.trim()) eligible.push(makeWritingSegment(naturalText, 'waiting'));
-        await Promise.all(eligible.map(segment => processWritingSegment(segment, true)));
+        const eligible = writingSegments.filter(segment => segment.status !== 'ready');
+        for (const paragraph of naturalText.split(/\n[ \t]*\n/).filter(part => part.trim())) {
+          eligible.push(makeWritingSegment(paragraph, 'waiting'));
+        }
+        const results = await Promise.all(eligible.map(segment => processWritingSegment(segment, true)));
+        if (results.some(result => !result)) throw new Error('Cloud review could not finish. Keep editing, or turn off cloud review to save your original.');
       }
+      if (!mounted.current || !isOrdinarySessionActive()) return;
       await onSaveProtected({entryId,title:title || (kind === 'Story' ? 'Story' : 'Journal entry'),body:transformedText,originalBody:naturalText,kind,curatedDeck:kind==='Story'?curatedDeck.trim().replace(/\s+/g,' '):'',favorite,tags:normalizeOrdinaryTags(tagsDraft.split(','))});
       saveCompleted.current=true;
       if(removedMediaIds.current.size)await deleteOrdinaryMedia(ownerId,entryId,[...removedMediaIds.current]);
@@ -591,6 +633,7 @@ export const TransformProtectView: React.FC<Props> = ({
             {error && <p className="composer-error-note" role="alert">{error}</p>}
             <textarea
               ref={textarea}
+              readOnly={dictating || busy}
               className="composer-body-textarea"
               aria-label="Write your entry"
               value={naturalText}
@@ -614,6 +657,10 @@ export const TransformProtectView: React.FC<Props> = ({
 
             <div className="card-bottom-shelf">
               <div className="shelf-tools">
+                <button type="button" className="ordinary-writing-ask-lu" disabled={busy || audioState === 'recording'} onClick={() => void toggleDictation()}>
+                  {dictating ? 'Stop dictation' : 'Dictate'}
+                </button>
+                {onOpenLiveLu && <button type="button" className="ordinary-writing-ask-lu" disabled={dictating || audioState === 'recording'} onClick={onOpenLiveLu}>Talk to Lu live</button>}
                 <button type="button" className="shelf-tool-btn" aria-label="Add image" title="Add image" disabled={captureBusy||audioState==='recording'} onClick={()=>void captureImage()}>
                   <Image size={15} />
                 </button>
@@ -622,7 +669,7 @@ export const TransformProtectView: React.FC<Props> = ({
                   {audioState==='recording'?<Square size={15}/>:<Mic size={15} />}
                 </button>
               </div>
-              <button className="save-protected-btn composer-save" onClick={handleSave} disabled={busy || deleteBusy || !transformedText.trim()}>
+              <button className="save-protected-btn composer-save" onClick={handleSave} disabled={busy || deleteBusy || dictating || !transformedText.trim()}>
                 <ShieldCheck size={15} />
                 <span>{busy?'Saving…':editingEntry?'Save changes':`Save ${kind.toLowerCase()}`}</span>
               </button>
@@ -668,7 +715,7 @@ export const TransformProtectView: React.FC<Props> = ({
                   {onOpenSupport && <button type="button" onClick={onOpenSupport}>Find support options</button>}
                 </div>
               </section>}
-            </div> : segment.status === 'error' ? <div className="ordinary-writing-error"><p>{segment.message}</p><button type="button" disabled={!cloudScrubConsent} onClick={() => void processWritingSegment(segment)}>Try cloud review again</button></div> : null}
+            </div> : segment.status === 'error' ? <div className="ordinary-writing-error"><p>{segment.message}</p><button type="button" disabled={!cloudScrubConsent && !segment.fixtureOnly} onClick={() => void processWritingSegment(segment)}>Try cloud review again</button></div> : null}
           </article>)}
         </section>
       </main>
@@ -679,6 +726,7 @@ export const TransformProtectView: React.FC<Props> = ({
         <p id="discard-copy">Your writing has not been saved.</p>
         <div className="composer-discard-actions">
           <button type="button" className="composer-discard-keep" onClick={()=>setConfirmDiscard(false)}>Keep editing</button>
+          {pendingHeaderNavigation?.type === 'back' && transformedText.trim() && <button type="button" className="composer-discard-keep" disabled={dictating} onClick={() => {setConfirmDiscard(false);void handleSave();}}>Save and close</button>}
           <button type="button" className="composer-discard-leave" onClick={()=>{setConfirmDiscard(false);const request=pendingHeaderNavigation;setPendingHeaderNavigation(null);if(request)completeHeaderNavigation(request);else onBack();}}>Discard and leave</button>
         </div>
       </dialog>

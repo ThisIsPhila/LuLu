@@ -125,7 +125,7 @@ type Props = {
   judgeLuMessagesUsedToday: number|null;
   judgeVoiceRefillAt: number|null;
   onJudgeUsageRefresh: () => void;
-  chatRequest: { id: number; message: string } | null;
+  chatRequest: { id: number; message: string } | { id: number; live: true } | null;
 };
 
 type GuidePage = 'menu'|'chat'|'live'|'history'|'saved';
@@ -191,7 +191,11 @@ export function LooLuGuide({ accountId, currentView, canLeaveCurrentView, canSta
   function queueChatMessage(message:string){openTextChat(message);}
   useEffect(()=>{
     if(!chatRequest||chatRequest.id===seenChatRequest.current)return;
-    seenChatRequest.current=chatRequest.id;queueChatMessage(chatRequest.message);
+    seenChatRequest.current=chatRequest.id;
+    if ('live' in chatRequest) {
+      if (liveActive || liveStarting) { setPage('live'); setOpen(true); }
+      else startLiveFromOrb();
+    } else queueChatMessage(chatRequest.message);
   },[chatRequest?.id]);
 
   function closeGuide(){setOpen(false);setPage('menu');setChatInitial('');setChatActivity(null);}
