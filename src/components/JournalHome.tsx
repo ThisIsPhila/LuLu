@@ -25,9 +25,9 @@ type Props = {
   activeTab: string;
   activeWeek: WeekTabMeta;
   weekFilterActive: boolean;
-  weeklyFocusLine: string;
+  todayFocus: string;
   onToggleWeekFilter: (active: boolean) => void;
-  onUpdateWeeklyFocus: (focus: string) => void;
+  onOpenDaily: () => void;
   onToggleTask?: (item: LibraryItem) => Promise<void>;
   onTabChange: (tab: string) => void;
   onNewEntry: () => void;
@@ -43,9 +43,9 @@ export const JournalHome: React.FC<Props> = ({
   activeTab,
   activeWeek,
   weekFilterActive,
-  weeklyFocusLine,
+  todayFocus,
   onToggleWeekFilter,
-  onUpdateWeeklyFocus,
+  onOpenDaily,
   onToggleTask,
   onTabChange,
   onNewEntry,
@@ -177,16 +177,11 @@ export const JournalHome: React.FC<Props> = ({
           {/* Today's Focus & Interactive Quick Tasks/Notes */}
           <section className="home-focus-card" aria-label="Today's focus and quick tasks">
             <div className="home-focus-head">
-              <label htmlFor="home-weekly-focus-input">TODAY&apos;S FOCUS · {activeWeek.shortLabel}</label>
+              <span>TODAY&apos;S FOCUS</span>
             </div>
-            <input
-              id="home-weekly-focus-input"
-              type="text"
-              className="home-focus-input"
-              value={weeklyFocusLine}
-              placeholder="Write one gentle anchor for today..."
-              onChange={e => onUpdateWeeklyFocus(e.target.value)}
-            />
+            <p>{todayFocus || 'Add a focus in Daily.'}</p>
+            <button type="button" className="home-quick-action" onClick={onOpenDaily}>Open today in Daily</button>
+
 
             {quickTasks.length > 0 && (
               <div className="home-quick-tasks-list">

@@ -14,22 +14,37 @@ export type DemoRecord = {
   createdAt?: { toDate?: () => Date };
 };
 
+// The middle week of the checked-in fictional timeline begins on this Sunday.
+const DEMO_TIMELINE_ANCHOR = Date.UTC(2026, 9, 18);
+const DAY_MS = 86_400_000;
+
+export function relativeDemoDate(date: Date, today = new Date()): Date {
+  const target = new Date(today);
+  const sourceDay = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  target.setDate(today.getDate() - today.getDay() + (sourceDay - DEMO_TIMELINE_ANCHOR) / DAY_MS);
+  target.setHours(date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds(), date.getUTCMilliseconds());
+  return target;
+}
+
 function validAliases(value: unknown): string[] {
   if (!Array.isArray(value) || value.length > 50 || value.some(item => typeof item !== 'string' || !item.trim() || item.length > 200)) return [];
   return value.map(item => (item as string).trim());
 }
 
-export function mapDemoRecord(id: string, record: DemoRecord): Entry {
+export function mapDemoRecord(id: string, record: DemoRecord, presentationDate = new Date()): Entry {
   if (typeof record.title !== 'string' || typeof record.body !== 'string' ||
       !['Journal', 'Story'].includes(String(record.kind)) || record.protected !== false) {
     throw new Error('A sample entry is unavailable because its catalogue record is invalid.');
   }
-  const date = record.createdAt?.toDate?.();
-  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+  const sourceDate = record.createdAt?.toDate?.();
+  if (!(sourceDate instanceof Date) || Number.isNaN(sourceDate.getTime())) {
     throw new Error('A sample entry is unavailable because its date is invalid.');
   }
-  const today = new Date().toDateString();
-  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  const date = relativeDemoDate(sourceDate, presentationDate);
+  const today = presentationDate.toDateString();
+  const yesterdayDate = new Date(presentationDate);
+  yesterdayDate.setDate(presentationDate.getDate() - 1);
+  const yesterday = yesterdayDate.toDateString();
   const groupDate = date.toDateString() === today ? 'Today' : date.toDateString() === yesterday ? 'Yesterday' : 'Earlier';
   const tags = Array.isArray(record.tags) && record.tags.every(tag => typeof tag === 'string') ? record.tags : [];
   const curatedDeck = normalizeStoryCollection(record.curatedDeck);

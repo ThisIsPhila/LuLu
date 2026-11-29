@@ -11,7 +11,7 @@ import {
 import type { Entry } from '../../domain/journal';
 import type { LibraryItem } from '../../domain/libraryItems';
 import { filterOrdinaryEntries, findCuratedDecks } from '../../domain/ordinaryBrowse';
-import { NOTEBOOK_WEEKS, type WeekTabMeta } from '../../data/notebookWeeks';
+import { weekMetaForDate, type WeekTabMeta } from '../../data/notebookWeeks';
 import type { WeeklyNotebookSpread } from '../../types/notebookCanvas';
 import { StickerArtwork } from './StickerArtwork';
 import './NotebookViews.css';
@@ -85,11 +85,17 @@ export const NotebookDashboardView: React.FC<Props> = ({
     };
   }, [weeklySpread.habits]);
 
-  const recentWeeks = useMemo(() => {
-    const idx = NOTEBOOK_WEEKS.findIndex(w => w.id === activeWeek.id);
-    const start = Math.max(0, Math.min(NOTEBOOK_WEEKS.length - 4, (idx >= 0 ? idx : 46) - 1));
-    return NOTEBOOK_WEEKS.slice(start, start + 4);
-  }, [activeWeek.id]);
+  const today = new Date();
+  const recentWeeks = [-1, 0, 1].map(offset => {
+    const date = new Date(today);
+    date.setDate(date.getDate() + offset * 7);
+    const week = weekMetaForDate(date);
+    const entryCount = ordinaryEntries.filter(entry => {
+      const timestamp = new Date(entry.date);
+      return Number.isFinite(timestamp.getTime()) && weekMetaForDate(timestamp).id === week.id;
+    }).length;
+    return { ...week, entryCount, label: offset < 0 ? 'Last week' : offset > 0 ? 'Next week' : 'This week' };
+  });
 
   const barColors = ['var(--cover-bg)', 'var(--tab-bottom-1)', 'var(--coral)', 'var(--tab-bottom-2)', 'var(--tab-bottom-3)', 'var(--warm-cream)', 'var(--cover-bg)'];
 
@@ -213,7 +219,7 @@ export const NotebookDashboardView: React.FC<Props> = ({
         </section>
       </section>
 
-      {/* Right Page: Breakdown, Weekly Focus Summary & Week Jump Strip */}
+      {/* Right Page: Breakdown, Weekly Focus Summary & Three-week overview */}
       <section className="notebook-page notebook-page-right nb-scroll-page" aria-label="Task breakdown and week switcher">
         <section className="nb-card">
           <div className="nb-card-head">
@@ -291,15 +297,15 @@ export const NotebookDashboardView: React.FC<Props> = ({
 
         <section className="nb-card">
           <div className="nb-card-head">
-            <span className="nb-field-label">Week Jump Strip</span>
+            <span className="nb-field-label">Three-week overview</span>
             <span className="nb-muted-meta">Or scroll right-edge rail</span>
           </div>
           <div className="nb-week-jump-list">
             {recentWeeks.map(w => (
               <div key={w.id} className={`nb-week-jump-row ${w.id === activeWeek.id ? 'is-current' : ''}`}>
                 <div>
-                  <strong>{w.shortLabel}</strong>
-                  <span>{w.dateLabel}</span>
+                  <strong>{w.label}</strong>
+                  <span>{w.dateLabel} · {w.entryCount ? `${w.entryCount} ${w.entryCount === 1 ? 'entry' : 'entries'}` : 'No entries yet'}</span>
                 </div>
                 <button
                   type="button"

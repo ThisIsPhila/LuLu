@@ -1475,7 +1475,8 @@ body:has(.lulu-app-root)::-webkit-scrollbar,
 
 .ref-daily-right-page {
   padding: 14px 18px 12px 32px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
 }

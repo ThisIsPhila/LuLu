@@ -3,6 +3,7 @@ import type { AppSession } from './backend/passkeys';
 import { normalizeStoryCollection } from '../domain/storyCollections';
 import { normalizeOrdinaryTags } from '../domain/ordinaryMetadata';
 import type { LibraryItem, LibraryItemDraft, LibraryItemKind } from '../domain/libraryItems';
+import { relativeDemoDate } from './backend/demoCatalogueRecords';
 import catalogueSource from '../../scripts/demo-catalogue-seed.json?raw';
 
 const UID = 'lulu-local-development';
@@ -27,6 +28,22 @@ type CatalogueEntry = {
   createdAt: string;
 };
 const catalogue = JSON.parse(catalogueSource) as { manifest: { entryIds: string[] }; entries: CatalogueEntry[] };
+export function projectStarterDate(entry: Entry, today: Date): Entry {
+  if (entry.protected) return entry;
+  const sourceId = entry.id.replace(/^starter-johannesburg-v1-/, 'demo-');
+  const source = catalogue.entries.find(sample => sample.id === sourceId);
+  if (!source || source.title !== entry.title || source.body !== entry.body || source.kind !== entry.kind) return entry;
+  const date = relativeDemoDate(new Date(source.createdAt), today);
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  return {
+    ...entry,
+    date: date.toISOString(),
+    timeStr: date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+    groupDate: date.toDateString() === today.toDateString() ? 'Today' : date.toDateString() === yesterday.toDateString() ? 'Yesterday' : 'Earlier',
+  };
+}
+
 export function localDevelopmentAvailable(): boolean {
   // Keep the no-account preview limited to an explicit local HTTP origin. Native
   // app origins and public HTTPS deployments do not expose this entry point.

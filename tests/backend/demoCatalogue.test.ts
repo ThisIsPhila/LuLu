@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mapDemoRecord } from '../../src/services/backend/demoCatalogueRecords.ts';
+import { mapDemoRecord, relativeDemoDate } from '../../src/services/backend/demoCatalogueRecords.ts';
+
+test('demo dates follow the local Sunday week while preserving timeline spacing and time', () => {
+  const today = new Date(2026, 10, 30, 8);
+  const prior = relativeDemoDate(new Date('2026-10-24T12:30:00.000Z'), today);
+  const anchor = relativeDemoDate(new Date('2026-10-25T09:25:00.000Z'), today);
+  assert.equal(prior.getTime(), new Date(2026, 11, 5, 12, 30).getTime());
+  assert.equal(anchor.getTime(), new Date(2026, 11, 6, 9, 25).getTime());
+});
 
 test('catalogue mapping returns display-only synthetic fields and ignores source fields', () => {
   const entry = mapDemoRecord('demo-one', {
@@ -13,7 +21,7 @@ test('catalogue mapping returns display-only synthetic fields and ignores source
     createdAt: { toDate: () => new Date('2026-10-24T12:30:00.000Z') },
     originalBody: 'This field must never be returned.',
     ownerId: 'someone',
-  });
+  }, new Date('2026-11-29T08:00:00.000Z'));
   assert.equal(entry.id, 'demo-one');
   assert.equal(entry.body, 'A short invented scene.');
   assert.equal(entry.protected, false);

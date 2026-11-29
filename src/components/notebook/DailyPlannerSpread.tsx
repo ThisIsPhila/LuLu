@@ -1,42 +1,45 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { LeftPage } from './ref/LeftPage';
 import { RightPage } from './ref/RightPage';
-import { createBlankSpread, createDefaultSpreads, DATE_TABS, DEFAULT_TAB_ID } from './ref/spreads';
+import { createBlankSpread, createDefaultSpreads } from './ref/spreads';
+import { NOTEBOOK_WEEKS, weekMetaForDate } from '../../data/notebookWeeks';
 import type { LeftSectionTab, PaperStyle, SpreadData } from './ref/notebook';
 import type { NotebookPaperStyle } from '../OrdinaryNavigationHeader';
 
 const DEMO_STORAGE_KEY = 'lulu-notebook-ref-spreads-v2';
 const PERSONAL_STORAGE_KEY = 'lulu-notebook-personal-spreads-v1';
 
-function loadRefSpreads(currentWeekId: string, demoEnabled: boolean, storageKey: string): Record<string, SpreadData> {
-  const defaults = demoEnabled ? createDefaultSpreads() : {};
-  const sampleNov4 = defaults[DEFAULT_TAB_ID];
-  const existingCurrent = currentWeekId ? defaults[currentWeekId] : undefined;
-  if (
-    sampleNov4 &&
-    currentWeekId &&
-    (!existingCurrent || (!existingCurrent.todaysFocus && existingCurrent.rightItems.length === 0))
-  ) {
-    const meta = DATE_TABS.find(t => t.id === currentWeekId);
-    defaults[currentWeekId] = {
-      ...sampleNov4,
-      tabId: currentWeekId,
-      dateLabel: meta?.dateLabel ?? sampleNov4.dateLabel,
-      dayOfWeek: meta?.dayOfWeek ?? sampleNov4.dayOfWeek,
-    };
-  }
+function loadRefSpreads(storageKey: string): Record<string, SpreadData> {
   try {
     const raw = localStorage.getItem(storageKey);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Record<string, SpreadData>;
-      if (parsed && typeof parsed === 'object') {
-        return { ...defaults, ...parsed };
-      }
-    }
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
   } catch {
-    // Fall back to defaults
+    // Fall back to a fresh planner.
   }
-  return defaults;
+  return {};
+}
+
+function demoSpreadsForToday(today: Date): Record<string, SpreadData> {
+  const fixtures = createDefaultSpreads();
+  return Object.fromEntries([-1, 0, 1].map(offset => {
+    const date = new Date(today);
+    date.setDate(date.getDate() + offset * 7);
+    const week = weekMetaForDate(date);
+    const fixture = fixtures[offset === 1 ? 'dec-5' : 'nov-4']!;
+    return [week.id, { ...fixture, tabId: week.id, dateLabel: week.dateLabel, dayOfWeek: today.getDay() }];
+  }));
+}
+
+function plannerStorageKey(demoEnabled: boolean, accountId: string): string {
+  return demoEnabled ? DEMO_STORAGE_KEY : `${PERSONAL_STORAGE_KEY}:${accountId}`;
+}
+
+export function readTodayPlannerFocus(demoEnabled: boolean, accountId: string, today = new Date()): string {
+  const id = weekMetaForDate(today).id;
+  return loadRefSpreads(plannerStorageKey(demoEnabled, accountId))[id]?.todaysFocus
+    ?? (demoEnabled ? demoSpreadsForToday(today)[id]?.todaysFocus : '')
+    ?? '';
 }
 
 type Props = {
@@ -62,8 +65,9 @@ export const DailyPlannerSpread: React.FC<Props> = ({
   tabletSide = 'planner',
   mobileTab = 'focus',
 }) => {
-  const storageKey = demoEnabled ? DEMO_STORAGE_KEY : `${PERSONAL_STORAGE_KEY}:${accountId}`;
-  const [spreads, setSpreads] = useState<Record<string, SpreadData>>(() => loadRefSpreads(activeWeekId, demoEnabled, storageKey));
+  const storageKey = plannerStorageKey(demoEnabled, accountId);
+  const [spreads, setSpreads] = useState<Record<string, SpreadData>>(() => loadRefSpreads(storageKey));
+  const [demoSpreads] = useState(() => demoEnabled ? demoSpreadsForToday(new Date()) : {});
   const [leftSection, setLeftSection] = useState<LeftSectionTab>('DAILY');
 
   useEffect(() => {
@@ -75,21 +79,24 @@ export const DailyPlannerSpread: React.FC<Props> = ({
   }, [spreads, storageKey]);
 
   const activeTabMeta = useMemo(
-    () => DATE_TABS.find(t => t.id === activeWeekId) ?? DATE_TABS.find(t => t.id === DEFAULT_TAB_ID) ?? DATE_TABS[0]!,
+    () => {
+      const week = NOTEBOOK_WEEKS.find(t => t.id === activeWeekId) ?? weekMetaForDate(new Date());
+      return { ...week, dayOfWeek: week.startDate.getDay() };
+    },
     [activeWeekId],
   );
 
   const currentSpread: SpreadData = useMemo(() => {
-    const base = spreads[activeTabMeta.id] ?? createBlankSpread(activeTabMeta);
+    const base = spreads[activeTabMeta.id] ?? demoSpreads[activeTabMeta.id] ?? createBlankSpread(activeTabMeta);
     return {
       ...base,
       paperStyle: paperStyle as PaperStyle,
     };
-  }, [spreads, activeTabMeta, paperStyle]);
+  }, [spreads, demoSpreads, activeTabMeta, paperStyle]);
 
   const updateCurrentSpread = (updater: (prev: SpreadData) => SpreadData) => {
     setSpreads(prev => {
-      const existing = prev[activeTabMeta.id] ?? createBlankSpread(activeTabMeta);
+      const existing = prev[activeTabMeta.id] ?? demoSpreads[activeTabMeta.id] ?? createBlankSpread(activeTabMeta);
       return {
         ...prev,
         [activeTabMeta.id]: updater({ ...existing, paperStyle: paperStyle as PaperStyle }),
@@ -110,6 +117,7 @@ export const DailyPlannerSpread: React.FC<Props> = ({
           <LeftPage
             spread={currentSpread}
             activeSection={leftSection}
+            lockLayout
             mobileColumn={isMobile ? (mobileTab === 'calendar' ? 'calendar' : 'focus') : 'all'}
             onChangeSpread={updateCurrentSpread}
             onSelectSection={setLeftSection}
@@ -120,7 +128,7 @@ export const DailyPlannerSpread: React.FC<Props> = ({
         <div className={`notebook-page notebook-page-right ref-daily-right-page paper-${paperStyle.toLowerCase()}`}>
           <RightPage
             spread={currentSpread}
-            enableZoomPan={!isDesktop}
+            enableZoomPan={false}
             isStickerDrawerOpen={stickerDrawerOpen}
             onCloseStickerDrawer={onCloseStickerDrawer}
             onChangeSpread={updateCurrentSpread}

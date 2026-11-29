@@ -32,7 +32,7 @@ import { LocalVault } from './services/vault/localVault';
 import type { LocalVaultSession } from './services/vault/localVault';
 import { LocalMediaVault } from './services/vault/localMediaVault';
 import { onAndroidBack, onAppActiveChange, exitNativeApp } from './platform/appLifecycle';
-import { isLocalDevelopment } from './services/localDevelopment';
+import { isLocalDevelopment, projectStarterDate } from './services/localDevelopment';
 import { deleteOrdinaryMedia } from './services/ordinaryMedia';
 import {
   getSystemTheme,
@@ -50,7 +50,7 @@ import {
 import { NOTEBOOK_WEEKS, resolveCurrentWeekId } from './data/notebookWeeks';
 import { createDefaultWeeklySpread, loadWeeklySpreads, saveWeeklySpreads } from './services/notebookSpreads';
 import type { WeeklyNotebookSpread } from './types/notebookCanvas';
-import { DailyPlannerSpread } from './components/notebook/DailyPlannerSpread';
+import { DailyPlannerSpread, readTodayPlannerFocus } from './components/notebook/DailyPlannerSpread';
 import { NotebookDashboardView } from './components/notebook/NotebookDashboardView';
 import { readAccountTheme, readCachedAccountTheme, writeAccountTheme } from './services/backend/appThemePreference';
 import { readDisplayName, writeDisplayName } from './services/displayName';
@@ -110,7 +110,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
   const signingOut = useRef(false);
   const [entities, setEntities] = useState<Entity[]>([]);
   const demoEntriesEnabled = preferences.demoEntriesEnabled !== false;
-  const ordinaryEntries = filterOrdinaryEntries(demoEntriesEnabled ? entries : entries.filter(entry => !isDemoEntry(entry)));
+  const ordinaryEntries = filterOrdinaryEntries(demoEntriesEnabled ? entries.map(entry => projectStarterDate(entry, new Date())) : entries.filter(entry => !isDemoEntry(entry)));
 
   const [selectedEntry, setSelectedEntry] = useState<Entry | null>(null);
   const [currentView, setCurrentViewState] = useState<AppView>(preferences.startView ?? 'home');
@@ -954,9 +954,9 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
             activeTab={activeCategoryTab}
             activeWeek={activeWeekMeta}
             weekFilterActive={weekFilterActive}
-            weeklyFocusLine={activeWeeklySpread.focusLine}
+            todayFocus={readTodayPlannerFocus(demoEntriesEnabled, session.uid)}
             onToggleWeekFilter={setWeekFilterActive}
-            onUpdateWeeklyFocus={focusLine => updateActiveWeeklySpread(prev => ({ ...prev, focusLine }))}
+            onOpenDaily={() => { handleSelectWeekTab(resolveCurrentWeekId()); setCurrentView('canvas'); }}
             onToggleTask={async item => {
               await handleUpdateLibraryItem(item.id, { title: item.title, body: item.body }, !item.completed);
             }}

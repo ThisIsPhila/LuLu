@@ -16,6 +16,7 @@ export interface LeftPageProps {
   onChangeSpread: (updater: (prev: SpreadData) => SpreadData) => void;
   onSelectSection: (section: LeftSectionTab) => void;
   mobileColumn?: 'all' | 'focus' | 'calendar';
+  lockLayout?: boolean;
 }
 
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
@@ -1622,6 +1623,7 @@ export function LeftPage({
   onChangeSpread,
   onSelectSection,
   mobileColumn = 'all',
+  lockLayout = false,
 }: LeftPageProps) {
   const [newlyAddedBlockId, setNewlyAddedBlockId] = useState<string | null>(null);
   const [newlyAddedTaskId, setNewlyAddedTaskId] = useState<string | null>(null);
@@ -2433,7 +2435,7 @@ export function LeftPage({
 
   const showFocusCol = mobileColumn === 'all' || mobileColumn === 'focus';
   const showCalendarCol = mobileColumn === 'all' || mobileColumn === 'calendar';
-  const showStickers = mobileColumn === 'all' || mobileColumn === 'calendar';
+  const showStickers = !lockLayout && (mobileColumn === 'all' || mobileColumn === 'calendar');
 
   return (
     <div
