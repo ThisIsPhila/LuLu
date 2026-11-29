@@ -20,14 +20,38 @@ function loadRefSpreads(storageKey: string): Record<string, SpreadData> {
   return {};
 }
 
+const DEMO_FOCUS_BY_DAY = [
+  'Plan the week and leave one evening free',
+  'Walk outside before the first meeting',
+  'Write a note after lunch',
+  'Finish the outline and take a screen break',
+  'Check in with a friend',
+  'Wrap up the week and pick a film',
+  'Read outside and prepare for Sunday',
+];
+
+function plannerDayKey(weekId: string, weekday: number): string {
+  return `${weekId}:${weekday}`;
+}
+
 function demoSpreadsForToday(today: Date): Record<string, SpreadData> {
   const fixtures = createDefaultSpreads();
-  return Object.fromEntries([-1, 0, 1].map(offset => {
+  return Object.fromEntries([-1, 0, 1].flatMap(offset => {
     const date = new Date(today);
     date.setDate(date.getDate() + offset * 7);
     const week = weekMetaForDate(date);
     const fixture = fixtures[offset === 1 ? 'dec-5' : 'nov-4']!;
-    return [week.id, { ...fixture, tabId: week.id, dateLabel: week.dateLabel, dayOfWeek: today.getDay() }];
+    return DEMO_FOCUS_BY_DAY.map((todaysFocus, dayOfWeek) => {
+      const target = new Date(week.startDate);
+      target.setDate(target.getDate() + dayOfWeek);
+      return [plannerDayKey(week.id, dayOfWeek), {
+        ...fixture,
+        tabId: week.id,
+        dateLabel: target.toLocaleDateString('en-ZA', { weekday: 'long', month: 'long', day: 'numeric' }),
+        dayOfWeek,
+        todaysFocus,
+      }];
+    });
   }));
 }
 
@@ -37,8 +61,11 @@ function plannerStorageKey(demoEnabled: boolean, accountId: string): string {
 
 export function readTodayPlannerFocus(demoEnabled: boolean, accountId: string, today = new Date()): string {
   const id = weekMetaForDate(today).id;
-  return loadRefSpreads(plannerStorageKey(demoEnabled, accountId))[id]?.todaysFocus
-    ?? (demoEnabled ? demoSpreadsForToday(today)[id]?.todaysFocus : '')
+  const key = plannerDayKey(id, today.getDay());
+  const saved = loadRefSpreads(plannerStorageKey(demoEnabled, accountId));
+  return saved[key]?.todaysFocus
+    ?? (saved[id]?.dayOfWeek === today.getDay() ? saved[id].todaysFocus : undefined)
+    ?? (demoEnabled ? demoSpreadsForToday(today)[key]?.todaysFocus : '')
     ?? '';
 }
 
@@ -78,30 +105,26 @@ export const DailyPlannerSpread: React.FC<Props> = ({
     }
   }, [spreads, storageKey]);
 
-  const activeTabMeta = useMemo(
-    () => {
-      const week = NOTEBOOK_WEEKS.find(t => t.id === activeWeekId) ?? weekMetaForDate(new Date());
-      return { ...week, dayOfWeek: week.startDate.getDay() };
-    },
+  const [chosenDays, setChosenDays] = useState<Record<string, number>>({});
+  const activeWeek = useMemo(
+    () => NOTEBOOK_WEEKS.find(week => week.id === activeWeekId) ?? weekMetaForDate(new Date()),
     [activeWeekId],
   );
-
-  const currentSpread: SpreadData = useMemo(() => {
-    const base = spreads[activeTabMeta.id] ?? demoSpreads[activeTabMeta.id] ?? createBlankSpread(activeTabMeta);
-    return {
-      ...base,
-      paperStyle: paperStyle as PaperStyle,
-    };
-  }, [spreads, demoSpreads, activeTabMeta, paperStyle]);
+  const now = new Date();
+  const dayOfWeek = chosenDays[activeWeek.id] ?? (weekMetaForDate(now).id === activeWeek.id ? now.getDay() : 0);
+  const dayKey = plannerDayKey(activeWeek.id, dayOfWeek);
+  const selectedDate = new Date(activeWeek.startDate);
+  selectedDate.setDate(selectedDate.getDate() + dayOfWeek);
+  const dateLabel = selectedDate.toLocaleDateString('en-ZA', { weekday: 'long', month: 'long', day: 'numeric' });
+  const legacy = spreads[activeWeek.id];
+  const currentSpread = {
+    ...(spreads[dayKey] ?? (legacy?.dayOfWeek === dayOfWeek ? legacy : undefined)
+      ?? demoSpreads[dayKey] ?? createBlankSpread({ ...activeWeek, dateLabel, dayOfWeek })),
+    paperStyle: paperStyle as PaperStyle,
+  };
 
   const updateCurrentSpread = (updater: (prev: SpreadData) => SpreadData) => {
-    setSpreads(prev => {
-      const existing = prev[activeTabMeta.id] ?? demoSpreads[activeTabMeta.id] ?? createBlankSpread(activeTabMeta);
-      return {
-        ...prev,
-        [activeTabMeta.id]: updater({ ...existing, paperStyle: paperStyle as PaperStyle }),
-      };
-    });
+    setSpreads(prev => ({ ...prev, [dayKey]: updater(prev[dayKey] ?? currentSpread) }));
   };
 
   const isDesktop = viewportTier === 'desktop';
@@ -118,6 +141,7 @@ export const DailyPlannerSpread: React.FC<Props> = ({
             spread={currentSpread}
             activeSection={leftSection}
             lockLayout
+            onSelectDay={day => setChosenDays(previous => ({ ...previous, [activeWeek.id]: day }))}
             mobileColumn={isMobile ? (mobileTab === 'calendar' ? 'calendar' : 'focus') : 'all'}
             onChangeSpread={updateCurrentSpread}
             onSelectSection={setLeftSection}
@@ -127,6 +151,7 @@ export const DailyPlannerSpread: React.FC<Props> = ({
       {showRight && (
         <div className={`notebook-page notebook-page-right ref-daily-right-page paper-${paperStyle.toLowerCase()}`}>
           <RightPage
+            key={dayKey}
             spread={currentSpread}
             enableZoomPan={false}
             isStickerDrawerOpen={stickerDrawerOpen}

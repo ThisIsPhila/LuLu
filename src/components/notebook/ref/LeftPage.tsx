@@ -17,6 +17,7 @@ export interface LeftPageProps {
   onSelectSection: (section: LeftSectionTab) => void;
   mobileColumn?: 'all' | 'focus' | 'calendar';
   lockLayout?: boolean;
+  onSelectDay?: (day: number) => void;
 }
 
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
@@ -1624,6 +1625,7 @@ export function LeftPage({
   onSelectSection,
   mobileColumn = 'all',
   lockLayout = false,
+  onSelectDay,
 }: LeftPageProps) {
   const [newlyAddedBlockId, setNewlyAddedBlockId] = useState<string | null>(null);
   const [newlyAddedTaskId, setNewlyAddedTaskId] = useState<string | null>(null);
@@ -2824,7 +2826,7 @@ export function LeftPage({
                   role="radio"
                   aria-checked={active}
                   className={`lp-day-btn ${active ? 'lp-day-btn--active' : ''}`}
-                  onClick={() => onChangeSpread((prev) => ({ ...prev, dayOfWeek: idx }))}
+                  onClick={() => onSelectDay ? onSelectDay(idx) : onChangeSpread((prev) => ({ ...prev, dayOfWeek: idx }))}
                 >
                   {letter}
                 </button>
