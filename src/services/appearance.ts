@@ -25,5 +25,5 @@ export function setLoadingBackground(id:string) {
  return selected;
 }
 const bridge=registerPlugin<{getIcon():Promise<{name:string;supported:boolean}>;setIcon(input:{name:string}):Promise<{name:string}>}>('LuAppearance');
-export async function readAppIcon(){if(Capacitor.getPlatform()!=='ios')return null;return bridge.getIcon();}
-export async function setAppIcon(name:string){if(Capacitor.getPlatform()!=='ios')throw new Error('App icon selection is available on iPhone.');return bridge.setIcon({name});}
+export async function readAppIcon(){const platform=Capacitor.getPlatform();if(platform!=='ios'&&platform!=='android')return null;try{return await bridge.getIcon();}catch{return null;}}
+export async function setAppIcon(name:string){const platform=Capacitor.getPlatform();if(platform!=='ios'&&platform!=='android')throw new Error('App icon selection is unavailable on this platform.');return bridge.setIcon({name});}
