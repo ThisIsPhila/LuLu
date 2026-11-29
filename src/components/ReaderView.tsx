@@ -1,3 +1,4 @@
+import './ReaderView.css';
 import { isDemoEntry } from '../domain/journal';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -151,6 +152,10 @@ export const ReaderView: React.FC<Props> = ({
     document.documentElement.dataset.luluTheme === 'dark' ? 'dark' : 'paper',
   );
   const [spreadIndex, setSpreadIndex] = useState(0);
+  const [turnDirection, setTurnDirection] = useState<'next' | 'previous'>('next');
+  const [turning, setTurning] = useState(false);
+  const turnTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(turnTimer.current), [entry.id]);
   const isWideSpread = useIsWideSpread();
   const pendingRevealAfterUnlock = useRef<'highlights' | 'original' | null>(null);
 
@@ -160,6 +165,20 @@ export const ReaderView: React.FC<Props> = ({
     storySequence.length > 1 &&
     storySequenceIndex >= 0 &&
     Boolean(onSelectStorySequenceEntry);
+  const turnToStoryEntry = (direction: 'previous' | 'next') => {
+    const target = storySequenceIndex + (direction === 'next' ? 1 : -1);
+    if (!hasStorySequence || target < 0 || target >= storySequence.length || turning) return;
+    if (!isWideSpread || document.documentElement.dataset.luluReduceMotion === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onSelectStorySequenceEntry?.(storySequence[target]!);
+      return;
+    }
+    setTurnDirection(direction);
+    setTurning(true);
+    turnTimer.current = window.setTimeout(() => {
+      onSelectStorySequenceEntry?.(storySequence[target]!);
+      setTurning(false);
+    }, 260);
+  };
   const scrubAliases = useMemo(
     () => [...new Set(draftAliases.filter(Boolean))].sort((a, b) => b.length - a.length),
     [draftAliases],
@@ -637,9 +656,9 @@ export const ReaderView: React.FC<Props> = ({
           <button
             type="button"
             className="reading-sequence-step"
-            disabled={storySequenceIndex === 0}
+            disabled={turning || storySequenceIndex === 0}
             aria-label="Read previous entry in this story"
-            onClick={() => onSelectStorySequenceEntry?.(storySequence[storySequenceIndex - 1]!)}
+            onClick={() => turnToStoryEntry('previous')}
           >
             <ArrowLeft size={15} aria-hidden="true" />
             <span>Previous</span>
@@ -650,9 +669,9 @@ export const ReaderView: React.FC<Props> = ({
           <button
             type="button"
             className="reading-sequence-step"
-            disabled={storySequenceIndex === storySequence.length - 1}
+            disabled={turning || storySequenceIndex === storySequence.length - 1}
             aria-label="Read next entry in this story"
-            onClick={() => onSelectStorySequenceEntry?.(storySequence[storySequenceIndex + 1]!)}
+            onClick={() => turnToStoryEntry('next')}
           >
             <span>Next</span>
             <ArrowRight size={15} aria-hidden="true" />
@@ -867,7 +886,7 @@ export const ReaderView: React.FC<Props> = ({
         </main>
       ) : (
         /* Wide screen (> 1024px) Overview-Left / Naturally Scrollable Content-Right */
-        <main className="home-decoupled-spread reader-two-page-spread" aria-label="Entry overview and reading spread">
+        <main className={`home-decoupled-spread reader-two-page-spread${turning ? ` reader-page-turn reader-page-turn-${turnDirection}` : ''}`} aria-label="Entry overview and reading spread">
           {/* Left Page: Overview, Privacy Reveal Controls & Identified Entities */}
           <section className="notebook-page notebook-page-left home-page-scroll reader-overview-page" aria-label="Entry details and privacy controls">
             {renderEntryHeader()}

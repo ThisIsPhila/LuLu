@@ -1,0 +1,20 @@
+.reader-page-turn > .notebook-page {
+  animation: reader-turn-spread 260ms ease-in both;
+  transform-origin: right center;
+}
+
+.reader-page-turn-previous > .notebook-page {
+  transform-origin: left center;
+  --reader-turn-angle: 14deg;
+}
+
+@keyframes reader-turn-spread {
+  to {
+    opacity: 0.45;
+    transform: perspective(1000px) rotateY(var(--reader-turn-angle, -14deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-page-turn > .notebook-page { animation: none; }
+}
