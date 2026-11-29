@@ -240,7 +240,7 @@ export const SupportHubView: React.FC<Props> = ({
     try {
       const { privacyModelManager } = await import('../services/privacy/modelPackage');
       if (!await privacyModelManager.isInstalled()) {
-        setShareStatus('Install the local privacy model in Settings to prepare a shareable excerpt.');
+        if (requestId === shareRequestRef.current) setShareStatus('Install the local privacy model in Settings to prepare a shareable excerpt.');
         return;
       }
       const { prepareGlinerBrowserModel, getSharedGlinerBrowserDetector } = await import('../services/privacy/glinerBrowserDetector');
@@ -309,6 +309,8 @@ export const SupportHubView: React.FC<Props> = ({
                     aria-pressed={isSelected}
                     onClick={() => {
                       setSelectedShareId(entry.id);
+                      setShareBusy(false);
+                      setShareStatus('');
                       shareRequestRef.current += 1;
                       setShare(null);
                       draftRevisionRef.current += 1;
@@ -395,16 +397,15 @@ export const SupportHubView: React.FC<Props> = ({
               <strong>Review before sharing</strong>
               <p>The local check can miss identifying details. Edit or remove anything identifying, then review the exact text before sharing.</p>
               <label htmlFor="support-reviewed-excerpt">Outgoing excerpt</label>
-              <textarea id="support-reviewed-excerpt" value={currentShare.text} onChange={event => {
+              <textarea id="support-reviewed-excerpt" maxLength={LU_CHAT_MAX_INPUT_CHARACTERS} value={currentShare.text} onChange={event => {
                 const text = event.target.value;
                 draftRevisionRef.current += 1;
                 setShare(previous => previous && previous.entryId === selectedEntry.id && previous.body === selectedEntry.body ? {...previous, text} : previous);
               }} />
-              <p style={{whiteSpace: 'pre-wrap'}}>{currentShare.text}</p>
               <div className="support-scrub-controls">
                 <button type="button" className="support-mini-btn" onClick={() => {shareRequestRef.current += 1; setShare(null); setShareStatus('');}}>Cancel</button>
-                <button type="button" className="support-mini-btn" onClick={() => void copyReviewedExcerpt(currentShare.text)}><Copy size={12} aria-hidden="true" />Copy reviewed excerpt</button>
-                {onAskLu && <button type="button" className="support-mini-btn is-primary" onClick={() => {const exactText = currentShare.text; shareRequestRef.current += 1; setShare(null); onAskLu(exactText);}}>Send reviewed excerpt to Lu</button>}
+                <button type="button" className="support-mini-btn" disabled={!currentShare.text.trim()} onClick={() => void copyReviewedExcerpt(currentShare.text)}><Copy size={12} aria-hidden="true" />Copy reviewed excerpt</button>
+                {onAskLu && <button type="button" className="support-mini-btn is-primary" disabled={!currentShare.text.trim()} onClick={() => {const exactText = currentShare.text; shareRequestRef.current += 1; setShare(null); onAskLu(exactText);}}>Send reviewed excerpt to Lu</button>}
               </div>
             </div>}
             <div className="support-scrub-footer">
