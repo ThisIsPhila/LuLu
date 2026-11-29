@@ -973,7 +973,10 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
 
         {currentView === 'canvas' && (
           <DailyPlannerSpread
+            key={`${session.uid}:${demoEntriesEnabled}`}
             activeWeekId={activeWeekId}
+            demoEnabled={demoEntriesEnabled}
+            accountId={session.uid}
             paperStyle={paperStyle}
             stickerDrawerOpen={stickerDrawerOpen}
             onCloseStickerDrawer={() => setStickerDrawerOpen(false)}

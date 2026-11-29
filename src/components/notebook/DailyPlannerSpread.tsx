@@ -5,10 +5,11 @@ import { createBlankSpread, createDefaultSpreads, DATE_TABS, DEFAULT_TAB_ID } fr
 import type { LeftSectionTab, PaperStyle, SpreadData } from './ref/notebook';
 import type { NotebookPaperStyle } from '../OrdinaryNavigationHeader';
 
-const STORAGE_KEY = 'lulu-notebook-ref-spreads-v2';
+const DEMO_STORAGE_KEY = 'lulu-notebook-ref-spreads-v2';
+const PERSONAL_STORAGE_KEY = 'lulu-notebook-personal-spreads-v1';
 
-function loadRefSpreads(currentWeekId: string): Record<string, SpreadData> {
-  const defaults = createDefaultSpreads();
+function loadRefSpreads(currentWeekId: string, demoEnabled: boolean, storageKey: string): Record<string, SpreadData> {
+  const defaults = demoEnabled ? createDefaultSpreads() : {};
   const sampleNov4 = defaults[DEFAULT_TAB_ID];
   const existingCurrent = currentWeekId ? defaults[currentWeekId] : undefined;
   if (
@@ -25,7 +26,7 @@ function loadRefSpreads(currentWeekId: string): Record<string, SpreadData> {
     };
   }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     if (raw) {
       const parsed = JSON.parse(raw) as Record<string, SpreadData>;
       if (parsed && typeof parsed === 'object') {
@@ -40,6 +41,8 @@ function loadRefSpreads(currentWeekId: string): Record<string, SpreadData> {
 
 type Props = {
   activeWeekId: string;
+  demoEnabled: boolean;
+  accountId: string;
   paperStyle: NotebookPaperStyle;
   stickerDrawerOpen: boolean;
   onCloseStickerDrawer: () => void;
@@ -50,6 +53,8 @@ type Props = {
 
 export const DailyPlannerSpread: React.FC<Props> = ({
   activeWeekId,
+  demoEnabled,
+  accountId,
   paperStyle,
   stickerDrawerOpen,
   onCloseStickerDrawer,
@@ -57,16 +62,17 @@ export const DailyPlannerSpread: React.FC<Props> = ({
   tabletSide = 'planner',
   mobileTab = 'focus',
 }) => {
-  const [spreads, setSpreads] = useState<Record<string, SpreadData>>(() => loadRefSpreads(activeWeekId));
+  const storageKey = demoEnabled ? DEMO_STORAGE_KEY : `${PERSONAL_STORAGE_KEY}:${accountId}`;
+  const [spreads, setSpreads] = useState<Record<string, SpreadData>>(() => loadRefSpreads(activeWeekId, demoEnabled, storageKey));
   const [leftSection, setLeftSection] = useState<LeftSectionTab>('DAILY');
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(spreads));
+      localStorage.setItem(storageKey, JSON.stringify(spreads));
     } catch {
       // Ignore quota errors
     }
-  }, [spreads]);
+  }, [spreads, storageKey]);
 
   const activeTabMeta = useMemo(
     () => DATE_TABS.find(t => t.id === activeWeekId) ?? DATE_TABS.find(t => t.id === DEFAULT_TAB_ID) ?? DATE_TABS[0]!,
