@@ -1,0 +1,38 @@
+827522dee7e15c4701836fc4461cdc96d4b97842
+2026-11-29T09:35:08Z
+Darwin arm64
+v26.9.0
+> lulu@0.1.0 test
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+> lulu@0.1.0 test:firebase-guard
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+> lulu@0.1.0 guard:firebase
+Firebase guard passed. This local check does not set a spending cap or prevent a hook bypass.
+> lulu@0.1.0 build
+✓ built in 5.80s
+✓ built in 1.51s
+ℹ tests 59
+ℹ pass 59
+ℹ fail 0
+> lulu@0.1.0 build:app
+✓ built in 4.99s
+Verified 103 bundled LuLu app files; demo, review, and test fixture paths are absent.
+✔ a Sunday week stays together across New Year (0.579208ms)
+✔ a week keeps its Sunday and Saturday when clocks change (0.140375ms)
+✔ demo dates follow the local Sunday week while preserving timeline spacing and time (1.675625ms)
+✔ catalogue mapping returns display-only synthetic fields and ignores source fields (83.568875ms)
+✔ catalogue mapping retains an ordinary Story collection label (0.268375ms)
+✔ catalogue mapping carries demo aliases and explainer, and drops malformed ones (0.254167ms)
+✔ catalogue mapping refuses protected or malformed records (0.197125ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 554.645958

@@ -337,3 +337,7 @@ Owner reported the sign-in screen leaving “Continue with passkey” mid-panel 
 Owner recorded a full walkthrough of the LuLu Notes landing page and app and asked for it to be documented before further building. Captured as an unapproved backlog spec at `../../specs/backlog/phase-002-lulu-notes-experience/requirements.md`; it groups landing presentation, global theming, passkey addition, demo freshness, Home/Daily, Journals/Stories, Support, appearance shortcuts, app icons and release packaging. No implementation authority is claimed by that document.
 
 In the same request the owner asked for this revision to be packaged for Android and iOS, pushed to GitHub, and installed on the paired iPhone. Build, device-install and publication evidence belongs in `.sdd/evidence/phase-002-lulu-notes-experience/` once the runs complete.
+
+## LuLu Notes third local implementation round — 29 November 2026
+
+The local integration branch advanced from `a22de97` to code revision `827522d`. Relative weeks and catalogue dates, dated Daily spreads, Home focus, Insights, Story transitions, Library, composer speech and synthetic review, palette coverage, and Support review are implemented locally with the limitations recorded in the [third-round report](../../reports/phase-002-lulu-notes-experience/2026-11-29-third-local-round.md). The assessed code passed the repository hook, focused calendar and catalogue tests, and app-only package verification. Authenticated, device, deployment and owner acceptance remain open.
