@@ -133,7 +133,10 @@ export const LibraryView: React.FC<LibraryProps> = ({ entries, items, itemsLoadi
       {/* Right Page: Results List or Notes/Tasks */}
       <section className="notebook-page notebook-page-right library-right-page" aria-label="Library results">
         {section === 'entries' && <div className="library-results-heading" aria-live="polite">
-          <span>{visibleEntries.length} {visibleEntries.length === 1 ? 'entry' : 'entries'}</span>
+          <div className="library-results-summary">
+            <span className="library-results-eyebrow">YOUR LIBRARY</span>
+            <strong>{visibleEntries.length} {visibleEntries.length === 1 ? 'entry' : 'entries'}</strong>
+          </div>
           {hasFilters && <button type="button" className="library-reset-filters" onClick={clearFilters}>Clear filters</button>}
         </div>}
 

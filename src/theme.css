@@ -97,12 +97,66 @@
 :root {
   --soft-blue: #CFDCE4;
   --soft-blue-surface: #EBF1F5;
+  /* Shared semantic surface tokens used by landing, account and settings UI. */
+  --theme-desk: #DCE5EC;
+  --theme-cover: #284450;
+  --theme-cover-deep: #1B3644;
+  --theme-paper: #FDFDFB;
+  --theme-paper-raised: #FFFFFF;
+  --theme-border: #D6DEE4;
+  --theme-text: #24323A;
+  --theme-muted: #55646E;
+  --theme-accent: #2D6072;
+  --theme-accent-soft: #EBF1F5;
 }
 
 :root[data-notebook-theme="slate"] {
   --soft-blue: #CFDCE4;
   --soft-blue-surface: #EBF1F5;
+  --theme-desk: #DCE5EC;
+  --theme-cover: #284450;
+  --theme-cover-deep: #1B3644;
+  --theme-paper: #FDFDFB;
+  --theme-paper-raised: #FFFFFF;
+  --theme-border: #D6DEE4;
+  --theme-text: #24323A;
+  --theme-muted: #55646E;
+  --theme-accent: #2D6072;
+  --theme-accent-soft: #EBF1F5;
 }
+
+:root[data-notebook-theme="beige"] {
+  --theme-desk: #E7E0D2; --theme-cover: #5C5245; --theme-cover-deep: #40382E;
+  --theme-paper: #FAF7F0; --theme-paper-raised: #FCF9F4; --theme-border: #DDD4C1;
+  --theme-text: #2C2A25; --theme-muted: #6C6558; --theme-accent: #5A674E;
+  --theme-accent-soft: #EFF2EA;
+}
+:root[data-notebook-theme="forest"] {
+  --theme-desk: #E4E9E1; --theme-cover: #405541; --theme-cover-deep: #25382C;
+  --theme-paper: #F5F2EA; --theme-paper-raised: #FAF8F2; --theme-border: #D5D1C5;
+  --theme-text: #223027; --theme-muted: #5A6A5F; --theme-accent: #4B6448;
+  --theme-accent-soft: #EBF0E8;
+}
+
+:root[data-notebook-theme="slate"][data-lulu-theme="dark"] {
+  --theme-desk:#0D171E; --theme-cover:#1B3340; --theme-cover-deep:#0F2029;
+  --theme-paper:#142129; --theme-paper-raised:#192933; --theme-border:#2A404E;
+  --theme-text:#EDF3F7; --theme-muted:#A9BBC7; --theme-accent:#86B3BD; --theme-accent-soft:#192832;
+}
+:root[data-notebook-theme="beige"][data-lulu-theme="dark"] {
+  --theme-desk:#171410; --theme-cover:#3D352B; --theme-cover-deep:#241F19;
+  --theme-paper:#1F1B16; --theme-paper-raised:#28231D; --theme-border:#3B342A;
+  --theme-text:#F3EDE2; --theme-muted:#B8AE9E; --theme-accent:#BFD0B0; --theme-accent-soft:#28231D;
+}
+:root[data-notebook-theme="forest"][data-lulu-theme="dark"] {
+  --theme-desk:#0E1611; --theme-cover:#25382C; --theme-cover-deep:#121C16;
+  --theme-paper:#152019; --theme-paper-raised:#1C2A21; --theme-border:#2A3F32;
+  --theme-text:#EDF2EA; --theme-muted:#A9BCAE; --theme-accent:#B2C7A8; --theme-accent-soft:#1C2A21;
+}
+
+/* Feature CSS can consume this palette without duplicating theme conditionals. */
+.lp-page { --desk:var(--theme-desk); --cover:var(--theme-cover); --cover-deep:var(--theme-cover-deep); --paper:var(--theme-paper); --page:var(--theme-paper); --stone:var(--theme-muted); --sage-ink:var(--theme-cover); --blue-wash:var(--theme-accent-soft); }
+.onboarding-auth { --oa-desk:var(--theme-desk); --oa-cover:var(--theme-cover); --oa-cover-deep:var(--theme-cover-deep); --oa-paper:var(--theme-paper); --oa-ink:var(--theme-text); --oa-muted:var(--theme-muted); --oa-sage:var(--theme-accent); }
 
 :root[data-notebook-theme="forest"] .studio-topbar-nav,
 :root[data-notebook-theme="forest"] .studio-topbar-nav .studio-pill,
