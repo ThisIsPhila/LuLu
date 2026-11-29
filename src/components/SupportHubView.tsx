@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ChevronDown,
@@ -181,6 +181,8 @@ export const SupportHubView: React.FC<Props> = ({
   const [scrubExpanded, setScrubExpanded] = useState(false);
   const [share, setShare] = useState<{ entryId: string; body: string; text: string } | null>(null);
   const [shareBusy, setShareBusy] = useState(false);
+  const shareRequestRef = useRef(0);
+  const draftRevisionRef = useRef(0);
   const [shareStatus, setShareStatus] = useState('');
   const [chatInput, setChatInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -197,6 +199,8 @@ export const SupportHubView: React.FC<Props> = ({
   );
 
   const selectedEntry = selectedItem?.entry ?? null;
+  const selectedEntryRef = useRef(selectedEntry);
+  selectedEntryRef.current = selectedEntry;
   const selectedReveal = useMemo(
     () => (selectedEntry ? buildDemoRevealData(selectedEntry.body, selectedEntry.entitiesRecognized ?? []) : null),
     [selectedEntry],
@@ -228,6 +232,8 @@ export const SupportHubView: React.FC<Props> = ({
   const currentShare = share?.entryId === selectedEntry?.id && share?.body === selectedEntry?.body ? share : null;
 
   async function prepareShare(entry: Entry) {
+    const requestId = ++shareRequestRef.current;
+    const revisionAtStart = draftRevisionRef.current;
     setShare(null);
     setShareBusy(true);
     setShareStatus('');
@@ -243,19 +249,21 @@ export const SupportHubView: React.FC<Props> = ({
       const excerpt = entry.body.trim().slice(0, LU_CHAT_MAX_INPUT_CHARACTERS - prefix.length);
       const entities = await getSharedGlinerBrowserDetector().detect(excerpt);
       const text = prefix + scrubForLu(excerpt, mergeDetectedEntities(entities, detectFormattedPii(excerpt)));
+      if (requestId !== shareRequestRef.current || selectedEntryRef.current?.id !== entry.id || selectedEntryRef.current.body !== entry.body || revisionAtStart !== draftRevisionRef.current) return;
       if (!excerpt || text.length > LU_CHAT_MAX_INPUT_CHARACTERS) {
         setShareStatus('This excerpt is too long to share after review.');
         return;
       }
       setShare({entryId: entry.id, body: entry.body, text});
     } catch {
-      setShareStatus('The local privacy check could not prepare this excerpt. Try again.');
+      if (requestId === shareRequestRef.current) setShareStatus('The local privacy check could not prepare this excerpt. Try again.');
     } finally {
-      setShareBusy(false);
+      if (requestId === shareRequestRef.current) setShareBusy(false);
     }
   }
 
   async function copyReviewedExcerpt(text: string) {
+    if (!currentShare || text !== currentShare.text) return;
     try {
       await navigator.clipboard.writeText(text);
       setShareStatus('Reviewed excerpt copied.');
@@ -301,6 +309,9 @@ export const SupportHubView: React.FC<Props> = ({
                     aria-pressed={isSelected}
                     onClick={() => {
                       setSelectedShareId(entry.id);
+                      shareRequestRef.current += 1;
+                      setShare(null);
+                      draftRevisionRef.current += 1;
                       setShowOriginalPreview(false);
                       setScrubExpanded(false);
                     }}
@@ -382,12 +393,18 @@ export const SupportHubView: React.FC<Props> = ({
             {shareStatus && <p role="status">{shareStatus}</p>}
             {currentShare && <div className="support-scrub-preview-box is-expanded">
               <strong>Review before sharing</strong>
-              <p>The local check can miss identifying details. Share this excerpt only if you are comfortable with every line.</p>
+              <p>The local check can miss identifying details. Edit or remove anything identifying, then review the exact text before sharing.</p>
+              <label htmlFor="support-reviewed-excerpt">Outgoing excerpt</label>
+              <textarea id="support-reviewed-excerpt" value={currentShare.text} onChange={event => {
+                const text = event.target.value;
+                draftRevisionRef.current += 1;
+                setShare(previous => previous && previous.entryId === selectedEntry.id && previous.body === selectedEntry.body ? {...previous, text} : previous);
+              }} />
               <p style={{whiteSpace: 'pre-wrap'}}>{currentShare.text}</p>
               <div className="support-scrub-controls">
-                <button type="button" className="support-mini-btn" onClick={() => {setShare(null); setShareStatus('');}}>Cancel</button>
+                <button type="button" className="support-mini-btn" onClick={() => {shareRequestRef.current += 1; setShare(null); setShareStatus('');}}>Cancel</button>
                 <button type="button" className="support-mini-btn" onClick={() => void copyReviewedExcerpt(currentShare.text)}><Copy size={12} aria-hidden="true" />Copy reviewed excerpt</button>
-                {onAskLu && <button type="button" className="support-mini-btn is-primary" onClick={() => {setShare(null); onAskLu(currentShare.text);}}>Send reviewed excerpt to Lu</button>}
+                {onAskLu && <button type="button" className="support-mini-btn is-primary" onClick={() => {const exactText = currentShare.text; shareRequestRef.current += 1; setShare(null); onAskLu(exactText);}}>Send reviewed excerpt to Lu</button>}
               </div>
             </div>}
             <div className="support-scrub-footer">
