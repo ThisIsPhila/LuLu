@@ -39,6 +39,13 @@
   --app-faint: #988F7F;
   --app-sage: #7B896D;
   --app-sage-surface: #EFF2EA;
+  --soft-blue: #E8E1D3;
+  --soft-blue-surface: #F1EBDD;
+  --tab-bottom-0: #51473B;
+  --tab-bottom-1: #665A4B;
+  --tab-bottom-2: #857866;
+  --tab-bottom-3: #B1A58F;
+  --tab-bottom-4: #DFD6C5;
 }
 
 /* Deep Forest — Editorial Olive & Cream Studio */
@@ -77,6 +84,24 @@
   --app-faint: #849388;
   --app-sage: #4B6448;
   --app-sage-surface: #EBF0E8;
+  --soft-blue: #E0E6DD;
+  --soft-blue-surface: #E9EEE6;
+  --tab-bottom-0: #25382C;
+  --tab-bottom-1: #405541;
+  --tab-bottom-2: #687C62;
+  --tab-bottom-3: #9EAE96;
+  --tab-bottom-4: #D8D3C4;
+}
+
+/* One semantic accent set shared by the landing page, account shell and dialogs. */
+:root {
+  --soft-blue: #CFDCE4;
+  --soft-blue-surface: #EBF1F5;
+}
+
+:root[data-notebook-theme="slate"] {
+  --soft-blue: #CFDCE4;
+  --soft-blue-surface: #EBF1F5;
 }
 
 :root[data-notebook-theme="forest"] .studio-topbar-nav,
@@ -122,6 +147,8 @@
   --sage-surface: #1B313B;
   --tab-active: #2D6072;
   --highlight-yellow: rgba(248, 231, 158, 0.24);
+  --soft-blue: #203744;
+  --soft-blue-surface: #192832;
   --shadow-tactile-card: 0 8px 24px rgba(0, 0, 0, .28), inset 0 1px rgba(255, 255, 255, .04);
   --shadow-tactile-well: inset 0 1.5px 3px rgba(0, 0, 0, .3);
   --shadow-dock: 0 14px 32px rgba(0, 0, 0, .44), inset 0 1px rgba(255, 255, 255, .05);
@@ -152,6 +179,8 @@
   --sage-surface: #252C20;
   --tab-active: #6B785E;
   --highlight-yellow: rgba(239, 229, 186, 0.24);
+  --soft-blue: #332D25;
+  --soft-blue-surface: #28231D;
 }
 
 :root[data-notebook-theme="forest"][data-lulu-theme="dark"] {
@@ -179,6 +208,8 @@
   --sage-surface: #1B2920;
   --tab-active: #4B6448;
   --highlight-yellow: rgba(232, 223, 181, 0.22);
+  --soft-blue: #24362B;
+  --soft-blue-surface: #1C2A21;
 }
 
 :root[data-lulu-theme="dark"] body {
