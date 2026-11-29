@@ -1,4 +1,3 @@
-import { readNotebookTheme } from '../services/appPreferences';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -24,7 +23,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { NOTEBOOK_THEMES, type NotebookTheme } from '../services/appPreferences';
+import { NOTEBOOK_THEMES, readNotebookTheme, type NotebookTheme } from '../services/appPreferences';
 import TechnicalLanding from './TechnicalLanding';
 import './LandingPage.css';
 

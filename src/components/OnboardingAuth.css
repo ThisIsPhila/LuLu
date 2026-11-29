@@ -404,46 +404,46 @@
 .oa-dark-mode .oa-login-mode-toggle:hover { color: #FFFFFF; background: #2D6072; }
 
 .oa-dark-mode .oa-shell {
-  background: linear-gradient(160deg, #1E3A47 0%, #162B36 55%, #0F2028 100%);
+  background: linear-gradient(160deg, var(--oa-cover) 0%, var(--oa-cover-deep) 100%);
   box-shadow: 0 34px 85px rgba(0, 0, 0, .55), inset 0 1px rgba(255, 255, 255, .1);
 }
 .oa-dark-mode .oa-panel {
-  color: #EDF3F7;
-  background-color: #142129;
-  background-image: radial-gradient(rgba(147, 196, 209, 0.18) 1.15px, transparent 1.15px);
+  color: var(--oa-ink);
+  background-color: var(--oa-paper);
+  background-image: radial-gradient(color-mix(in srgb, var(--oa-sage) 18%, transparent) 1.15px, transparent 1.15px);
 }
-.oa-dark-mode .oa-panel h1 { color: #EDF3F7; }
-.oa-dark-mode .oa-kicker { color: #93C4D1; }
-.oa-dark-mode .oa-intro { color: #A9BBC7; }
-.oa-dark-mode .oa-footnote { color: #A9BBC7; }
-.oa-dark-mode .oa-footnote svg { color: #93C4D1; }
+.oa-dark-mode .oa-panel h1 { color: var(--oa-ink); }
+.oa-dark-mode .oa-kicker { color: var(--oa-sage); }
+.oa-dark-mode .oa-intro { color: var(--oa-muted); }
+.oa-dark-mode .oa-footnote { color: var(--oa-muted); }
+.oa-dark-mode .oa-footnote svg { color: var(--oa-sage); }
 .oa-dark-mode .oa-primary {
   color: #FFFFFF;
-  border-color: #4D8DA3;
-  background: linear-gradient(155deg, #346F84, #255161);
+  border-color: var(--oa-sage);
+  background: linear-gradient(155deg, var(--theme-action), var(--oa-cover-deep));
   box-shadow: 0 7px 18px rgba(0, 0, 0, .35), inset 0 1px rgba(255, 255, 255, .18);
 }
 .oa-dark-mode .oa-primary:hover:not(:disabled) {
-  background: linear-gradient(155deg, #3C7F97, #2D6072);
+  background: linear-gradient(155deg, var(--theme-action), var(--oa-cover));
   border-color: #7BB5C9;
 }
-.oa-dark-mode .oa-secondary, .oa-dark-mode .oa-help { color: #A9BBC7; }
-.oa-dark-mode .oa-secondary:hover:not(:disabled), .oa-dark-mode .oa-help:hover:not(:disabled) { color: #EDF3F7; }
+.oa-dark-mode .oa-secondary, .oa-dark-mode .oa-help { color: var(--oa-muted); }
+.oa-dark-mode .oa-secondary:hover:not(:disabled), .oa-dark-mode .oa-help:hover:not(:disabled) { color: var(--oa-ink); }
 .oa-dark-mode .oa-passkey-icon { color: #F8E79E; }
-.oa-dark-mode .oa-status { color: #DCEAF2; background: #1E303B; border-color: #324C5C; }
-.oa-dark-mode .oa-status > svg { color: #93C4D1; }
-.oa-dark-mode .oa-status strong { color: #EDF3F7; }
+.oa-dark-mode .oa-status { color: var(--oa-ink); background: var(--theme-accent-soft); border-color: var(--theme-border); }
+.oa-dark-mode .oa-status > svg { color: var(--oa-sage); }
+.oa-dark-mode .oa-status strong { color: var(--oa-ink); }
 .oa-dark-mode .oa-status-error { color: #F2B5A5; background: #352122; border-color: #6B3A3B; }
 .oa-dark-mode .oa-status-error > svg { color: #E28B7E; }
-.oa-dark-mode .oa-provider-divider { color: #A9BBC7; }
-.oa-dark-mode .oa-provider-divider::before, .oa-dark-mode .oa-provider-divider::after { background: #2C4352; }
-.oa-dark-mode .oa-provider-button { color: #EDF3F7; background: #192832; border-color: #324C5C; }
-.oa-dark-mode .oa-provider-button:hover:not(:disabled) { background: #223846; border-color: #4D8DA3; }
-.oa-dark-mode .oa-email-form label { color: #A9BBC7; }
+.oa-dark-mode .oa-provider-divider { color: var(--oa-muted); }
+.oa-dark-mode .oa-provider-divider::before, .oa-dark-mode .oa-provider-divider::after { background: var(--theme-border); }
+.oa-dark-mode .oa-provider-button { color: var(--oa-ink); background: var(--theme-accent-soft); border-color: var(--theme-border); }
+.oa-dark-mode .oa-provider-button:hover:not(:disabled) { background: var(--theme-accent-soft); border-color: var(--oa-sage); }
+.oa-dark-mode .oa-email-form label { color: var(--oa-muted); }
 .oa-dark-mode .oa-email-form label > small { color: #8FA4B2; }
-.oa-dark-mode .oa-email-form input { color: #EDF3F7; background: #101B22; border-color: #324C5C; }
-.oa-dark-mode .oa-email-form input:focus { border-color: #4D8DA3; box-shadow: 0 0 0 3px rgba(77, 141, 163, 0.25); }
-.oa-dark-mode .oa-password-reset { color: #93C4D1; }
+.oa-dark-mode .oa-email-form input { color: var(--oa-ink); background: var(--theme-desk); border-color: var(--theme-border); }
+.oa-dark-mode .oa-email-form input:focus { border-color: var(--oa-sage); box-shadow: 0 0 0 3px rgba(77, 141, 163, 0.25); }
+.oa-dark-mode .oa-password-reset { color: var(--oa-sage); }
 .oa-dark-mode .oa-password-reset:hover:not(:disabled) { color: #FFFFFF; }
 
 @media (max-width: 760px) {
