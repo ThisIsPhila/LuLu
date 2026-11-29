@@ -170,6 +170,8 @@ function estimateItemHeightPct(item: Pick<CanvasItem, 'kind' | 'watchlist' | 'gr
     }
     case 'journal-block':
       return Math.min(34, 8 + (item.lines?.length ?? 2) * 4.2);
+    case 'table':
+      return 24;
     default:
       return 18;
   }
@@ -873,6 +875,23 @@ interface WidgetPreset {
 }
 
 const WIDGET_PRESETS: WidgetPreset[] = [
+  {
+    kind: 'checklist-block',
+    label: 'Checklist',
+    description: 'Editable daily task list',
+    accent: '#F7E79E',
+    create: () => ({
+      kind: 'checklist-block', width: 44, rotation: 0, title: 'today', highlightColor: 'yellow',
+      groups: [{ id: makeUid('grp'), items: [{ id: makeUid('chk'), text: '', done: false }] }],
+    }),
+  },
+  {
+    kind: 'table',
+    label: 'Table',
+    description: 'Editable 3 × 3 table',
+    accent: '#D2DBD4',
+    create: () => ({ kind: 'table', width: 48, rotation: 0, title: 'Table', table: [['', '', ''], ['', '', ''], ['', '', '']] }),
+  },
   {
     kind: 'music',
     label: 'Music Player',
@@ -2499,6 +2518,15 @@ export const RightPage: React.FC<RightPageProps> = ({
             </div>
           </div>
         );
+      }
+
+      case 'table': {
+        const rows = item.table ?? [['', '', ''], ['', '', ''], ['', '', '']];
+        return <div style={{ color: '#24323A', padding: 4 }}>
+          <input aria-label="Table title" value={item.title ?? ''} onChange={(e) => patchItem(item.id, { title: e.target.value })} placeholder="Table title" style={{ width: '100%', boxSizing: 'border-box', border: 0, background: 'transparent', textAlign: 'center', fontWeight: 700, marginBottom: 4 }} />
+          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}><tbody>{rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => <td key={ci} style={{ border: '1px solid rgba(36,50,58,.25)', padding: 2 }}><input aria-label={`Row ${ri + 1}, column ${ci + 1}`} value={cell} onChange={(e) => patchItem(item.id, { table: rows.map((r, rj) => rj === ri ? r.map((c, cj) => cj === ci ? e.target.value : c) : r) })} style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', border: 0, background: 'transparent', fontSize: 10 }} /></td>)}</tr>)}</tbody></table>
+          <button type="button" onClick={() => patchItem(item.id, { table: [...rows, ['', '', '']] })} style={{ marginTop: 4, border: 0, background: 'transparent', cursor: 'pointer' }}><Plus size={10}/> row</button>
+        </div>;
       }
 
       default:

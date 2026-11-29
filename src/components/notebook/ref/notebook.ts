@@ -86,6 +86,7 @@ export type CanvasItemKind =
   | 'journal-block'
   | 'watchlist'
   | 'checklist-block'
+  | 'table'
   | 'braindump';
 
 export interface CanvasItem {
@@ -121,6 +122,7 @@ export interface CanvasItem {
   watchlist?: WatchlistEntry[];
   // Checklist / Braindump
   groups?: ChecklistGroup[];
+  table?: string[][];
 }
 
 export interface SpreadData {
