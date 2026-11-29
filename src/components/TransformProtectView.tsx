@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
-  MoreHorizontal,
   Image,
   Mic,
   Square,
@@ -497,7 +496,7 @@ export const TransformProtectView: React.FC<Props> = ({
               </span>
             </div>
             <details className="account-menu" ref={optionsMenu} inert={deleteBusy} onToggle={event=>{if(!event.currentTarget.open){setMenuAction('menu');setDeleteAcknowledged(false);}}}>
-              <summary className="icon-btn-ghost" aria-label="Entry options" title="Entry options"><MoreHorizontal size={18} /></summary>
+              <summary>Entry options</summary>
               <div className="account-menu-panel">
                 {menuAction==='menu' ? <>
                   <span className="account-menu-label">Entry options</span>
@@ -605,9 +604,6 @@ export const TransformProtectView: React.FC<Props> = ({
                 <input ref={mediaInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" hidden onChange={event=>{const file=event.currentTarget.files?.[0];event.currentTarget.value='';if(file)void addAttachment(file,{kind:'image',name:file.name});}} />
                 <button type="button" className="shelf-tool-btn" title={audioState==='recording'?'Stop recording':'Record voice note'} aria-label={audioState==='recording'?'Stop recording':'Record voice note'} disabled={captureBusy||audioState==='requesting'||audioState==='stopping'} onClick={()=>{setMediaMessage('');if(audioState==='recording')recorder.current?.stop();else void recorder.current?.start();}}>
                   {audioState==='recording'?<Square size={15}/>:<Mic size={15} />}
-                </button>
-                <button className="shelf-tool-btn" type="button" title="Options" aria-label="Entry options" disabled={deleteBusy} onClick={()=>{if(optionsMenu.current)optionsMenu.current.open=!optionsMenu.current.open;}}>
-                  <MoreHorizontal size={15} />
                 </button>
               </div>
               <button className="save-protected-btn composer-save" onClick={handleSave} disabled={busy || deleteBusy || !transformedText.trim()}>
