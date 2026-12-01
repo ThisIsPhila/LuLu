@@ -31,7 +31,7 @@ const challenges = db.collection('_challenges');
 const credentials = db.collection('_credentials');
 const nativeExchanges = db.collection('_nativeExchanges');
 type Session = {uid: string; expiresAt: number; privateUntil: number; authMethod?: 'passkey'|'email'|'google'};
-type NativeExchange = {requestId:string; stateHash:string; proofHash:string; operation:NativeOperation; uid:string|null; sid:string|null; status:'pending'|'challenge'|'complete'|'redeemed'|'cancelled'; expiresAt:number; challengeId?:string; challengeOrigin?:string; challengeOptions?:unknown; customToken?:string; privateUntil?:number; purgeAfter:Timestamp};
+type NativeExchange = {requestId:string; stateHash:string; proofHash:string; operation:NativeOperation; uid:string|null; sid:string|null; enroll?:boolean; status:'pending'|'challenge'|'complete'|'redeemed'|'cancelled'; expiresAt:number; challengeId?:string; challengeOrigin?:string; challengeOptions?:unknown; customToken?:string; privateUntil?:number; purgeAfter:Timestamp};
 const nativeTtl = 5 * 60_000;
 
 async function sessionFor(header: string | undefined, requirePrivate = false, requirePasskey = false) {
@@ -260,15 +260,18 @@ export const api = onRequest({region: 'africa-south1', memory: '256MiB', maxInst
     if (route === '/native/exchange/create') {
       if (!nativeOrigins.has(origin) || !isNativeOperation(body.operation) || !isNativeOpaqueValue(body.state) || !isNativeOpaqueValue(body.proof) ||
           typeof body.requestId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.requestId)) throw new ApiError(400, 'Invalid authentication request.');
+      const enroll = body.operation === 'register' && body.enroll === true;
+      if (body.enroll !== undefined && !enroll) throw new ApiError(400, 'Invalid authentication request.');
       let current: Awaited<ReturnType<typeof sessionFor>> | null = null;
       const authorization = request.get('authorization');
       if (body.operation === 'stepup') current = await sessionFor(authorization);
+      else if (enroll) current = await sessionFor(authorization, false);
       else if (body.operation === 'register' && authorization) current = await sessionFor(authorization, true);
       const exchangeId = randomUUID();
       const expiresAt = Date.now() + nativeTtl;
       await nativeExchanges.doc(exchangeId).create({
         requestId: body.requestId, stateHash: hash(body.state), proofHash: hash(body.proof), operation: body.operation,
-        uid: current?.uid ?? null, sid: current?.sid ?? null, status: 'pending', expiresAt,
+        uid: current?.uid ?? null, sid: current?.sid ?? null, ...(enroll ? {enroll: true} : {}), status: 'pending', expiresAt,
         purgeAfter: Timestamp.fromMillis(expiresAt),
       } satisfies NativeExchange);
       response.json({exchangeId, expiresAt}); return;
@@ -282,6 +285,7 @@ export const api = onRequest({region: 'africa-south1', memory: '256MiB', maxInst
         response.json({options: exchange.challengeOptions, challengeId: exchange.challengeId, operation: exchange.operation}); return;
       }
       if (exchange.operation === 'stepup' && (!exchange.uid || !exchange.sid)) throw new ApiError(401, 'Please sign in again.');
+      if (exchange.enroll && (!exchange.uid || !exchange.sid)) throw new ApiError(401, 'Please sign in again.');
       const kind = exchange.operation;
       const uid = kind === 'register' ? exchange.uid ?? randomUUID() : exchange.uid;
       const options = kind === 'register'
@@ -289,7 +293,7 @@ export const api = onRequest({region: 'africa-south1', memory: '256MiB', maxInst
         : await generateAuthenticationOptions({rpID,userVerification:'required'});
       const challengeId = randomUUID();
       const expiresAt = Math.min(exchange.expiresAt, Date.now() + CHALLENGE_TTL);
-      await challenges.doc(challengeId).create({challenge:options.challenge,kind,uid,sid:exchange.sid,origin,rpID,expiresAt,used:false,exchangeId:body.exchangeId});
+      await challenges.doc(challengeId).create({challenge:options.challenge,kind,uid,sid:exchange.sid,origin,rpID,expiresAt,used:false,exchangeId:body.exchangeId,...(exchange.enroll ? {enroll: true} : {})});
       // A user may explicitly choose the other trusted LuLu hostname where their
       // passkey was created. Issue a new origin-bound challenge for that browser;
       // completion still rejects every previously superseded challenge ID.
@@ -308,6 +312,7 @@ export const api = onRequest({region: 'africa-south1', memory: '256MiB', maxInst
       let privateUntil: number | undefined;
       if (kind === 'register') {
         if (!challenge.uid) throw new ApiError(401, 'Invalid registration.');
+        if (exchange.enroll && (!challenge.sid || challenge.uid !== exchange.uid)) throw new ApiError(401, 'Invalid registration.');
         let result;
         try { result = await verifyRegistrationResponse({response:body.response as RegistrationResponseJSON,expectedChallenge:challenge.challenge,expectedOrigin:origin,expectedRPID:challenge.rpID,requireUserVerification:true}); }
         catch { throw new ApiError(401,'Passkey could not be verified. Please try again.'); }

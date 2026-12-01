@@ -27,18 +27,49 @@ export async function authenticate(create: boolean): Promise<AppSession> {
   await signInWithCustomToken(auth, customToken);
   return request<AppSession>('/session');
 }
+export type EnrollPasskeyDeps = {
+  isNativePlatform: () => boolean;
+  browserSupportsWebAuthn: () => boolean;
+  waitForAuthReady: () => Promise<unknown>;
+  getCurrentUser: () => { uid: string; getIdToken: () => Promise<string> } | null;
+  beginNativeAuthentication: typeof beginNativeAuthentication;
+  request: typeof request;
+  startRegistration: typeof startRegistration;
+};
+
+const defaultEnrollPasskeyDeps: EnrollPasskeyDeps = {
+  isNativePlatform,
+  browserSupportsWebAuthn,
+  waitForAuthReady: () => authReady,
+  getCurrentUser: () => auth.currentUser,
+  beginNativeAuthentication,
+  request,
+  startRegistration,
+};
+
+/** Add a WebAuthn credential to the currently signed-in Firebase account. */
+export async function enrollPasskeyWithDeps(uid: string, deps: EnrollPasskeyDeps): Promise<void> {
+  await deps.waitForAuthReady();
+  const user = deps.getCurrentUser();
+  if (user?.uid !== uid) throw new Error('Sign in to this account before adding a passkey.');
+  const token = await user.getIdToken();
+  if (deps.isNativePlatform()) {
+    const result = await deps.beginNativeAuthentication('register', { enroll: true, tokenOverride: token });
+    if (!result?.session) throw new DOMException('Passkey registration was cancelled.', 'NotAllowedError');
+    if (result.session.uid !== uid) throw new Error('The passkey could not be confirmed for this account.');
+    return;
+  }
+  if (!deps.browserSupportsWebAuthn()) throw new Error('Passkeys are not available in this browser. Try a browser that supports device passkeys.');
+  const {options, challengeId} = await deps.request<{options: Parameters<typeof startRegistration>[0]['optionsJSON']; challengeId: string}>('/auth/register/options', {enroll: true}, token);
+  const response = await deps.startRegistration({optionsJSON: options});
+  if (deps.getCurrentUser()?.uid !== uid) throw new Error('The active account changed. Sign in again before retrying.');
+  const result = await deps.request<{uid: string}>('/auth/register/verify', {challengeId, response}, token);
+  if (result.uid !== uid) throw new Error('The passkey could not be confirmed for this account.');
+}
+
 /** Add a WebAuthn credential to the currently signed-in Firebase account. */
 export async function enrollPasskeyForCurrentAccount(uid: string): Promise<void> {
-  if (isNativePlatform()) throw new Error('Open LuLu in your phone browser to add a passkey to this account.');
-  const user = auth.currentUser;
-  if (user?.uid !== uid) throw new Error('Sign in to this account before adding a passkey.');
-  if (!browserSupportsWebAuthn()) throw new Error('Passkeys are not available in this browser. Try a browser that supports device passkeys.');
-  const token = await user.getIdToken();
-  const {options, challengeId} = await request<{options: Parameters<typeof startRegistration>[0]['optionsJSON']; challengeId: string}>('/auth/register/options', {enroll: true}, token);
-  const response = await startRegistration({optionsJSON: options});
-  if (auth.currentUser !== user) throw new Error('The active account changed. Sign in again before retrying.');
-  const result = await request<{uid: string}>('/auth/register/verify', {challengeId, response}, token);
-  if (result.uid !== uid) throw new Error('The passkey could not be confirmed for this account.');
+  return enrollPasskeyWithDeps(uid, defaultEnrollPasskeyDeps);
 }
 async function finishProviderSignIn(): Promise<AppSession> {
   const {customToken} = await request<{customToken:string}>('/auth/provider/session');

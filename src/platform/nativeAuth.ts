@@ -24,6 +24,7 @@ type PendingNativeAuth = {
   callbackUrl?: string;
 };
 export type NativeAuthResume = { operation: NativeOperation; session?: AppSession; privateUntil?: number };
+export type NativeAuthOptions = { enroll?: boolean; tokenOverride?: string };
 
 function randomToken(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -97,13 +98,18 @@ async function redeemPending(pending: PendingNativeAuth, callback: URL): Promise
   return { operation: pending.operation, session };
 }
 
-export async function beginNativeAuthentication(operation: NativeOperation): Promise<NativeAuthResume | null> {
+export async function beginNativeAuthentication(operation: NativeOperation, options?: NativeAuthOptions): Promise<NativeAuthResume | null> {
   if (!isNativePlatform()) throw new Error('Native passkey handoff is only available in the iOS and Android apps.');
   await authReady;
+  const enroll = operation === 'register' && options?.enroll === true;
   const requestId = crypto.randomUUID();
   const state = randomToken();
   const proof = randomToken();
-  const created = await request<{ exchangeId: string; expiresAt: number }>('/native/exchange/create', { requestId, state, proof, operation });
+  const created = await request<{ exchangeId: string; expiresAt: number }>(
+    '/native/exchange/create',
+    { requestId, state, proof, operation, ...(enroll ? { enroll: true } : {}) },
+    options?.tokenOverride,
+  );
   if (typeof created.exchangeId !== 'string' || !Number.isSafeInteger(created.expiresAt) || created.expiresAt <= Date.now()) {
     throw new Error('The authentication handoff could not be started.');
   }
