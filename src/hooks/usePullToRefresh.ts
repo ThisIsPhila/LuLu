@@ -113,14 +113,32 @@ export function usePullToRefresh(options: PullToRefreshOptions): PullToRefreshRe
       const diffY = point.y - startY.current;
       const diffX = point.x - startX.current;
       if (diffY <= 0 || Math.abs(diffX) > diffY + 4) {
-        if (!pulling.current) tracking.current = false;
+        if (!pulling.current) {
+          tracking.current = false;
+        } else {
+          pulling.current = false;
+          pullDistanceRef.current = 0;
+          thresholdReached.current = false;
+          setPullDistance(0);
+          setState("idle");
+        }
         return;
       }
 
-      // A small dead-zone avoids stealing ordinary vertical scrolls.
-      if (diffY < 6) return;
-      pulling.current = true;
+      // Require > 8px of damped pull before activating so micro-touches and idle
+      // states never flash the pull-to-refresh indicator.
       const damped = Math.min(diffY * damping, threshold * 1.8);
+      if (damped <= 8) {
+        if (pulling.current) {
+          pulling.current = false;
+          pullDistanceRef.current = 0;
+          thresholdReached.current = false;
+          setPullDistance(0);
+          setState("idle");
+        }
+        return;
+      }
+      pulling.current = true;
       pullDistanceRef.current = damped;
       setPullDistance(damped);
       const ready = damped >= threshold;
@@ -215,6 +233,7 @@ export function usePullToRefresh(options: PullToRefreshOptions): PullToRefreshRe
     element.addEventListener("touchmove", onTouchMove, { capture: true, passive: false });
     element.addEventListener("touchend", onTouchEnd, { capture: true });
     element.addEventListener("touchcancel", onTouchEnd, { capture: true });
+    window.addEventListener("blur", resetGesture);
 
     return () => {
       element.removeEventListener("pointerdown", onPointerDown, { capture: true });
@@ -225,6 +244,7 @@ export function usePullToRefresh(options: PullToRefreshOptions): PullToRefreshRe
       element.removeEventListener("touchmove", onTouchMove, { capture: true });
       element.removeEventListener("touchend", onTouchEnd, { capture: true });
       element.removeEventListener("touchcancel", onTouchEnd, { capture: true });
+      window.removeEventListener("blur", resetGesture);
     };
   }, [begin, enabled, finish, move, resetGesture]);
 

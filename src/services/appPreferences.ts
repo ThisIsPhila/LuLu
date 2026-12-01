@@ -123,3 +123,24 @@ export function writeAppPreferences(preferences: AppPreferences): void {
     // Preferences remain usable for this app session if local storage is unavailable.
   }
 }
+
+const DESK_BG_BY_THEME: Record<AppTheme, Record<NotebookTheme, string>> = {
+  light: { slate: '#DCE5EC', beige: '#E7E0D2', forest: '#E4E9E1' },
+  dark: { slate: '#0D171E', beige: '#171410', forest: '#0E1611' },
+};
+
+export function syncThemeChrome(effectiveTheme: AppTheme, notebookTheme: NotebookTheme): void {
+  if (typeof document === 'undefined') return;
+  const color = DESK_BG_BY_THEME[effectiveTheme]?.[notebookTheme] ?? DESK_BG_BY_THEME.light.slate;
+  document.documentElement.dataset.luluTheme = effectiveTheme;
+  document.documentElement.dataset.notebookTheme = notebookTheme;
+  document.documentElement.style.backgroundColor = color;
+  if (document.body) document.body.style.backgroundColor = color;
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    document.head.appendChild(meta);
+  }
+  meta.content = color;
+}

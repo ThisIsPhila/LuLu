@@ -8,6 +8,19 @@
 html, body, #root {
   min-height: 100%;
   background: var(--desk-bg);
+  background-color: var(--desk-bg);
+}
+
+html::before {
+  content: "";
+  position: fixed;
+  top: -160px;
+  left: 0;
+  right: 0;
+  height: calc(160px + env(safe-area-inset-top, 0px));
+  background: var(--desk-bg);
+  pointer-events: none;
+  z-index: -1;
 }
 
 html:has(.lulu-app-root), body:has(.lulu-app-root), .lulu-app-root, .lulu-app-root * {
@@ -1768,6 +1781,42 @@ body:has(.lulu-app-root)::-webkit-scrollbar,
     padding: max(6px, env(safe-area-inset-top, 0px)) 8px 8px;
   }
 
+  .lulu-viewport-shell.notebook-desk-shell:not(.is-private-shell) {
+    padding-top: calc(52px + env(safe-area-inset-top, 0px));
+  }
+
+  .ordinary-navigation-header.studio-topbar-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    z-index: 70;
+    padding: max(6px, env(safe-area-inset-top, 0px)) max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
+    pointer-events: none;
+  }
+
+  .ordinary-navigation-header.studio-topbar-nav::before {
+    content: "";
+    display: block;
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: calc(100% + 6px);
+    background: linear-gradient(to bottom, var(--desk-bg) 0%, var(--desk-bg) env(safe-area-inset-top, 0px), transparent 100%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .ordinary-navigation-header.studio-topbar-nav .studio-topbar-left,
+  .ordinary-navigation-header.studio-topbar-nav .studio-topbar-right {
+    pointer-events: auto;
+  }
+
+  .pull-refresh-indicator,
+  .native-pull-indicator {
+    top: calc(56px + env(safe-area-inset-top, 0px));
+  }
+
   .left-tabs-rail,
   .right-tabs-rail,
   .bottom-tabs-bar,
@@ -1804,12 +1853,54 @@ body:has(.lulu-app-root)::-webkit-scrollbar,
   }
 }
 
-/* On iPhone, let WKWebView's document scroll view own ordinary-page pulls. */
-html[data-lulu-platform="ios"] .lulu-viewport-shell.ordinary-navigation-shell { height: auto; min-height: 100dvh; overflow: visible; }
+/* On iPhone, let WKWebView's document scroll view own ordinary-page pulls while keeping chrome fixed. */
+html[data-lulu-platform="ios"],
+html[data-lulu-platform="ios"] body,
+html[data-lulu-platform="ios"] #root {
+  background: var(--desk-bg);
+  background-color: var(--desk-bg);
+}
+html[data-lulu-platform="ios"] .ordinary-navigation-header.studio-topbar-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 70;
+  padding: max(6px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+html[data-lulu-platform="ios"] .ordinary-navigation-header.studio-topbar-nav::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(100% + 6px);
+  background: linear-gradient(to bottom, var(--desk-bg) 0%, var(--desk-bg) env(safe-area-inset-top, 0px), transparent 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+html[data-lulu-platform="ios"] .ordinary-navigation-header.studio-topbar-nav .studio-topbar-left,
+html[data-lulu-platform="ios"] .ordinary-navigation-header.studio-topbar-nav .studio-topbar-right {
+  pointer-events: auto;
+}
+html[data-lulu-platform="ios"] .lulu-viewport-shell.ordinary-navigation-shell {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+  padding-top: calc(52px + env(safe-area-inset-top, 0px));
+}
 html[data-lulu-platform="ios"] .ordinary-navigation-shell .stitch-journal-home,
 html[data-lulu-platform="ios"] .ordinary-navigation-shell .stitch-main-stream,
-html[data-lulu-platform="ios"] .ordinary-navigation-shell .story-leaves-screen { min-height: 0; overflow: visible; overscroll-behavior-y: auto; }
-.native-pull-indicator { top: calc(66px + env(safe-area-inset-top, 0px)); }
+html[data-lulu-platform="ios"] .ordinary-navigation-shell .story-leaves-screen {
+  min-height: 0;
+  overflow: visible;
+  overscroll-behavior-y: auto;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+.pull-refresh-indicator:empty,
+.pull-refresh-indicator[hidden] { display: none; }
+.native-pull-indicator { top: calc(56px + env(safe-area-inset-top, 0px)); }
 
 /* ==========================================================================
    Refined Master-Detail Home, Write Sheet, Journal/Stories Preview,

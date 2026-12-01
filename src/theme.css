@@ -267,9 +267,17 @@
   --soft-blue-surface: #1C2A21;
 }
 
+html,
+body {
+  background: var(--desk-bg);
+  background-color: var(--desk-bg);
+}
+
+:root[data-lulu-theme="dark"],
 :root[data-lulu-theme="dark"] body {
   color: var(--ink);
   background: var(--desk-bg);
+  background-color: var(--desk-bg);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) {
@@ -638,15 +646,8 @@
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ref-daily-spread {
-  background: #FDFDFB;
-  color: #24323A;
-}
-
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ref-daily-spread input,
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .ref-daily-spread textarea {
-  background-color: transparent !important;
-  color: #24323A !important;
-  border-color: rgba(36, 50, 58, 0.25) !important;
+  background: var(--theme-paper);
+  color: var(--theme-text);
 }
 
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.account-linking, .protected-gate-dialog, .private-quick-card, .lu-dock-expanded, .lulu-guide-panel) :is(h1, h2, h3, strong, summary) {
@@ -1071,12 +1072,14 @@
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.ordinary-writing-consent input, .ordinary-writing-pattern-action input) { accent-color: var(--app-sage); }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.ordinary-writing-consent input, .ordinary-writing-segment button, .ordinary-writing-pattern-action input, .ordinary-writing-pattern-actions button):focus-visible { outline-color: var(--app-sage); }
 
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock { color: var(--app-text); background: rgba(25, 41, 51, .97); border-color: var(--app-border); box-shadow: 0 14px 32px rgba(0, 0, 0, .44), inset 0 1px rgba(255, 255, 255, .05); }
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock > button { color: var(--app-muted); }
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock > button:is(:hover, .active) { color: #FFFFFF; background: #254252; }
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock-separator { background: var(--app-border); }
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.lu-dock-inline-icon, .lu-dock-inline button) { color: var(--app-text); background: var(--app-card-raised); }
-:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock-inline input { color: var(--app-text); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock { color: var(--theme-text); background: color-mix(in srgb, var(--theme-paper-raised) 96%, transparent); border-color: var(--theme-border); box-shadow: 0 14px 32px rgba(0, 0, 0, .44), inset 0 1px rgba(255, 255, 255, .05); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock > button,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock-middle > button { color: var(--theme-muted); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock > button:is(:hover, .active),
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock-middle > button:is(:hover, .active) { color: #FFFFFF; background: var(--theme-cover); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock-separator { background: var(--theme-border); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) :is(.lu-dock-inline-icon, .lu-dock-inline button) { color: var(--theme-text); background: var(--theme-paper-raised); }
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .lu-dock-inline input { color: var(--theme-text); }
 
 :root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-conversation-history-button, .lu-history-row, .lu-history-message, .lu-history-privacy > div, .lu-chat-processing, .lu-chat-tool-event, .lu-live-tool-event, .lu-live-visualizer) { color: var(--app-text); background: var(--app-card); }
 :root[data-lulu-theme="dark"] .lu-conversation-page :is(.lu-history-row-icon, .lu-live-tool-event button, .lu-chat-tool-event button) { color: var(--app-text); background: var(--app-card-raised); }
@@ -1095,9 +1098,45 @@
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .transform-header .lulu-wordmark[src*="lulu-wordmark-black"] { filter: brightness(0) invert(.94); }
 :root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .header-avatar-circle { color: var(--app-text); background: var(--app-card-raised); border: 1px solid var(--app-border); }
 
+/* Animated horizontal column transitions on mobile/tablet single-column views */
+@keyframes lulu-slide-from-right-a {
+  from { opacity: 0.35; transform: translate3d(28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes lulu-slide-from-right-b {
+  from { opacity: 0.35; transform: translate3d(28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes lulu-slide-from-left-a {
+  from { opacity: 0.35; transform: translate3d(-28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes lulu-slide-from-left-b {
+  from { opacity: 0.35; transform: translate3d(-28px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (max-width: 1024px) {
+  .notebook-spread[data-slide-dir="forward"][data-slide-seq="0"] :is(.notebook-page-left, .notebook-page-right, .lp-daily-surface) {
+    animation: lulu-slide-from-right-a 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .notebook-spread[data-slide-dir="forward"][data-slide-seq="1"] :is(.notebook-page-left, .notebook-page-right, .lp-daily-surface) {
+    animation: lulu-slide-from-right-b 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .notebook-spread[data-slide-dir="backward"][data-slide-seq="0"] :is(.notebook-page-left, .notebook-page-right, .lp-daily-surface) {
+    animation: lulu-slide-from-left-a 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .notebook-spread[data-slide-dir="backward"][data-slide-seq="1"] :is(.notebook-page-left, .notebook-page-right, .lp-daily-surface) {
+    animation: lulu-slide-from-left-b 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root[data-lulu-theme="dark"] .lulu-app-root,
   :root[data-lulu-theme="dark"] .lulu-viewport-shell {
     transition: none;
+  }
+  .notebook-spread[data-slide-dir] :is(.notebook-page-left, .notebook-page-right, .lp-daily-surface) {
+    animation: none !important;
   }
 }

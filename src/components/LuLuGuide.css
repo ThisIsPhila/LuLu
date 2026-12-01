@@ -108,6 +108,10 @@
   .lulu-guide-root.has-lu-dock { left: 50%; right: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); }
   .lulu-guide-root:not(.has-lu-dock) { right: 16px; bottom: max(14px, env(safe-area-inset-bottom, 0px)); }
 }
+@media (max-width: 680px) {
+  .lulu-guide-root.has-lu-dock { position: fixed; left: 50%; right: auto; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 80; }
+}
+html[data-lulu-platform="ios"] .lulu-guide-root.has-lu-dock { position: fixed; bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 80; }
 .lulu-guide-root.has-lu-dock .lulu-guide-panel { right: 0; bottom: calc(100% + 10px); width: min(390px, calc(100vw - 48px)); max-height: min(68dvh, 520px); }
 @media(max-width:420px) { .lulu-guide-root.has-lu-dock .lulu-guide-panel { right:0; } }
 
