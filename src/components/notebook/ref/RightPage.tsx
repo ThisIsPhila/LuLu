@@ -26,6 +26,7 @@ import type {
   StickerVariant,
   WatchlistEntry,
 } from './notebook';
+import type { DailyDockAction } from '../../LuDock';
 
 export interface RightPageProps {
   spread: SpreadData;
@@ -33,6 +34,7 @@ export interface RightPageProps {
   onCloseStickerDrawer: () => void;
   onChangeSpread: (updater: (prev: SpreadData) => SpreadData) => void;
   enableZoomPan?: boolean;
+  dailyActionRequest?: { id: number; action: DailyDockAction } | null;
 }
 
 interface CuratedTrack {
@@ -123,8 +125,8 @@ function formatSeconds(sec: number): string {
 function getPaperTextureStyle(paperStyle: PaperStyle): React.CSSProperties {
   if (paperStyle === 'DOT') {
     return {
-      backgroundColor: '#FDFDFB',
-      backgroundImage: 'radial-gradient(#C2CCD4 1.15px, transparent 1.15px)',
+      backgroundColor: 'var(--theme-paper, #FDFDFB)',
+      backgroundImage: 'radial-gradient(var(--theme-border, #C2CCD4) 1.15px, transparent 1.15px)',
       backgroundSize: '18px 18px',
       // Align seamlessly inside .notebook-page-right padding (left 24px, top 16px)
       backgroundPosition: '2px 10px',
@@ -132,15 +134,15 @@ function getPaperTextureStyle(paperStyle: PaperStyle): React.CSSProperties {
   }
   if (paperStyle === 'GRID') {
     return {
-      backgroundColor: '#FDFDFB',
+      backgroundColor: 'var(--theme-paper, #FDFDFB)',
       backgroundImage:
-        'linear-gradient(to right, #E4EAEF 1px, transparent 1px), linear-gradient(to bottom, #E4EAEF 1px, transparent 1px)',
+        'linear-gradient(to right, var(--rule, #E4EAEF) 1px, transparent 1px), linear-gradient(to bottom, var(--rule, #E4EAEF) 1px, transparent 1px)',
       backgroundSize: '18px 18px',
       backgroundPosition: '12px 2px',
     };
   }
   return {
-    backgroundColor: '#FDFDFB',
+    backgroundColor: 'var(--theme-paper, #FDFDFB)',
   };
 }
 
@@ -311,7 +313,7 @@ const CoralFlowerIcon: React.FC<{ filled: boolean; size?: number }> = ({ filled,
       <circle cx="13.2" cy="14.2" r="3" fill={filled ? '#E28B7E' : 'none'} stroke="#E28B7E" strokeWidth="1.45" />
       <circle cx="6.8" cy="14.2" r="3" fill={filled ? '#E28B7E' : 'none'} stroke="#E28B7E" strokeWidth="1.45" />
       <circle cx="4.9" cy="8.3" r="3" fill={filled ? '#E28B7E' : 'none'} stroke="#E28B7E" strokeWidth="1.45" />
-      <circle cx="10" cy="10" r="2.2" fill={filled ? '#F7E79E' : '#FDFDFB'} />
+      <circle cx="10" cy="10" r="2.2" fill={filled ? '#F7E79E' : 'var(--theme-paper, #FDFDFB)'} />
     </g>
   </svg>
 );
@@ -351,7 +353,7 @@ const CircleSlashCheck: React.FC<{
           y1="10.8"
           x2="10.8"
           y2="3.2"
-          stroke="#24323A"
+          stroke="var(--theme-text, #24323A)"
           strokeWidth="1.6"
           strokeLinecap="round"
         />
@@ -1015,12 +1017,14 @@ export const RightPage: React.FC<RightPageProps> = ({
   onCloseStickerDrawer,
   onChangeSpread,
   enableZoomPan = false,
+  dailyActionRequest = null,
 }) => {
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const textareaRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
   const pendingFocusKeyRef = useRef<string | null>(null);
+  const handledActionIdRef = useRef<number>(0);
   const onChangeSpreadRef = useRef(onChangeSpread);
   onChangeSpreadRef.current = onChangeSpread;
 
@@ -1778,6 +1782,46 @@ export const RightPage: React.FC<RightPageProps> = ({
     setSelectedId(newId);
   };
 
+  useEffect(() => {
+    if (!dailyActionRequest || dailyActionRequest.id === handledActionIdRef.current) return;
+    handledActionIdRef.current = dailyActionRequest.id;
+    if (dailyActionRequest.action === 'add-canvas-note') {
+      const preset = WIDGET_PRESETS.find((p) => p.kind === 'journal-block');
+      if (preset) {
+        handleAddWidget(preset);
+      } else {
+        const newId = makeUid('journal-block');
+        onChangeSpread((prev) => {
+          const pos = findNonOverlappingPosition(prev.rightItems, 44, 18);
+          const maxZ = prev.rightItems.reduce((m, it) => Math.max(m, it.zIndex ?? 1), 1);
+          return {
+            ...prev,
+            rightItems: [
+              ...prev.rightItems,
+              {
+                id: newId,
+                kind: 'journal-block',
+                x: pos.x,
+                y: pos.y,
+                width: 44,
+                rotation: 0,
+                zIndex: maxZ + 1,
+                title: 'note',
+                highlightColor: 'yellow',
+                lines: [''],
+              },
+            ],
+          };
+        });
+        pendingFocusKeyRef.current = `${newId}:line:0`;
+        setSelectedId(newId);
+      }
+    } else if (dailyActionRequest.action === 'add-canvas-card') {
+      const preset = WIDGET_PRESETS.find((p) => p.kind === 'checklist-block');
+      if (preset) handleAddWidget(preset);
+    }
+  }, [dailyActionRequest]);
+
   const renderCanvasItemContent = (item: CanvasItem) => {
     switch (item.kind) {
       case 'sticker': {
@@ -2074,7 +2118,7 @@ export const RightPage: React.FC<RightPageProps> = ({
         const hasTitle = Boolean(item.title && item.title.trim().length > 0);
         const useHighlight = item.highlightColor === 'yellow';
         return (
-          <div style={{ padding: '1px 3px', color: '#24323A' }}>
+          <div style={{ padding: '1px 3px', color: 'var(--theme-text, #24323A)' }}>
             {item.title !== undefined && (
               <div style={{ marginBottom: 4 }}>
                 <span
@@ -2096,7 +2140,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                       padding: 0,
                       fontSize: 12,
                       fontWeight: 700,
-                      color: '#24323A',
+                      color: useHighlight ? 'inherit' : 'var(--ink, #24323A)',
                       outline: 'none',
                     }}
                   />
@@ -2121,7 +2165,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                         height: 3.5,
                         minWidth: 3.5,
                         borderRadius: '50%',
-                        background: '#24323A',
+                        background: 'var(--theme-text, #24323A)',
                         marginTop: 6,
                       }}
                     />
@@ -2157,7 +2201,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                       minWidth: 0,
                       fontSize: 11,
                       lineHeight: 1.34,
-                      color: '#24323A',
+                      color: 'var(--theme-text, #24323A)',
                     }}
                   />
                 </div>
@@ -2172,14 +2216,14 @@ export const RightPage: React.FC<RightPageProps> = ({
         const updateWatchlist = (next: WatchlistEntry[]) => patchItem(item.id, { watchlist: next });
 
         return (
-          <div style={{ padding: '1px 3px', color: '#24323A' }}>
+          <div style={{ padding: '1px 3px', color: 'var(--theme-text, #24323A)' }}>
             <div style={{ textAlign: 'center', marginBottom: 5 }}>
               <span
                 className="highlighter-strip hand-font"
                 style={{
                   fontSize: 12.5,
                   fontWeight: 700,
-                  color: '#24323A',
+                  color: 'inherit',
                 }}
               >
                 {item.title ?? 'watchlist'}
@@ -2252,7 +2296,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                       minWidth: 0,
                       fontSize: 11,
                       lineHeight: 1.25,
-                      color: '#24323A',
+                      color: 'var(--theme-text, #24323A)',
                       opacity: entry.done ? 0.78 : 1,
                     }}
                   />
@@ -2261,7 +2305,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                     className="hand-font"
                     style={{
                       fontSize: 9.5,
-                      color: '#6C7A84',
+                      color: 'var(--theme-muted, #6C7A84)',
                       minWidth: 16,
                       textAlign: 'right',
                       marginTop: 1,
@@ -2340,7 +2384,7 @@ export const RightPage: React.FC<RightPageProps> = ({
         const updateGroups = (next: ChecklistGroup[]) => patchItem(item.id, { groups: next });
 
         return (
-          <div style={{ padding: '1px 3px', color: '#24323A' }}>
+          <div style={{ padding: '1px 3px', color: 'var(--theme-text, #24323A)' }}>
             {item.title && (
               <div style={{ textAlign: 'center', marginBottom: 5 }}>
                 <span
@@ -2348,7 +2392,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                   style={{
                     fontSize: 12.5,
                     fontWeight: 700,
-                    color: '#24323A',
+                    color: item.highlightColor === 'none' ? 'var(--ink, #24323A)' : 'var(--ink, #24323A)',
                   }}
                 >
                   {item.title}
@@ -2366,7 +2410,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                         style={{
                           fontSize: 12,
                           fontWeight: 700,
-                          color: '#24323A',
+                          color: item.highlightColor === 'none' ? 'var(--ink, #24323A)' : 'var(--ink, #24323A)',
                         }}
                       >
                         {grp.heading}
@@ -2411,7 +2455,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                             marginTop: 1,
                             fontSize: 11.5,
                             lineHeight: 1.1,
-                            color: sub.done ? '#8E9CA6' : '#24323A',
+                            color: sub.done ? 'var(--theme-muted, #8E9CA6)' : 'var(--theme-text, #24323A)',
                             cursor: 'pointer',
                             minWidth: 12,
                             textAlign: 'center',
@@ -2507,7 +2551,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                           minWidth: 0,
                           fontSize: 10.75,
                           lineHeight: 1.28,
-                          color: sub.done && sub.arrow ? '#7A8892' : '#24323A',
+                          color: sub.done && sub.arrow ? 'var(--theme-muted, #7A8892)' : 'var(--theme-text, #24323A)',
                           textDecoration: sub.done && sub.arrow ? 'line-through' : 'none',
                         }}
                       />
@@ -2522,10 +2566,10 @@ export const RightPage: React.FC<RightPageProps> = ({
 
       case 'table': {
         const rows = item.table ?? [['', '', ''], ['', '', ''], ['', '', '']];
-        return <div style={{ color: '#24323A', padding: 4 }}>
-          <input aria-label="Table title" value={item.title ?? ''} onChange={(e) => patchItem(item.id, { title: e.target.value })} placeholder="Table title" style={{ width: '100%', boxSizing: 'border-box', border: 0, background: 'transparent', textAlign: 'center', fontWeight: 700, marginBottom: 4 }} />
-          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}><tbody>{rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => <td key={ci} style={{ border: '1px solid rgba(36,50,58,.25)', padding: 2 }}><input aria-label={`Row ${ri + 1}, column ${ci + 1}`} value={cell} onChange={(e) => patchItem(item.id, { table: rows.map((r, rj) => rj === ri ? r.map((c, cj) => cj === ci ? e.target.value : c) : r) })} style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', border: 0, background: 'transparent', fontSize: 10 }} /></td>)}</tr>)}</tbody></table>
-          <button type="button" onClick={() => patchItem(item.id, { table: [...rows, ['', '', '']] })} style={{ marginTop: 4, border: 0, background: 'transparent', cursor: 'pointer' }}><Plus size={10}/> row</button>
+        return <div style={{ color: 'var(--theme-text, #24323A)', padding: 4 }}>
+          <input aria-label="Table title" value={item.title ?? ''} onChange={(e) => patchItem(item.id, { title: e.target.value })} placeholder="Table title" style={{ width: '100%', boxSizing: 'border-box', border: 0, background: 'transparent', textAlign: 'center', fontWeight: 700, marginBottom: 4, color: 'var(--theme-text, #24323A)' }} />
+          <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}><tbody>{rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => <td key={ci} style={{ border: '1px solid var(--theme-border, rgba(36,50,58,.25))', padding: 2 }}><input aria-label={`Row ${ri + 1}, column ${ci + 1}`} value={cell} onChange={(e) => patchItem(item.id, { table: rows.map((r, rj) => rj === ri ? r.map((c, cj) => cj === ci ? e.target.value : c) : r) })} style={{ width: '100%', minWidth: 0, boxSizing: 'border-box', border: 0, background: 'transparent', fontSize: 10, color: 'var(--theme-text, #24323A)' }} /></td>)}</tr>)}</tbody></table>
+          <button type="button" onClick={() => patchItem(item.id, { table: [...rows, ['', '', '']] })} style={{ marginTop: 4, border: 0, background: 'transparent', cursor: 'pointer', color: 'var(--theme-text, #24323A)' }}><Plus size={10}/> row</button>
         </div>;
       }
 
@@ -2778,9 +2822,9 @@ export const RightPage: React.FC<RightPageProps> = ({
                       width: 20,
                       height: 20,
                       borderRadius: '50%',
-                      background: '#FDFDFB',
-                      border: '1.5px solid #284450',
-                      color: '#284450',
+                      background: 'var(--theme-paper-raised, #FDFDFB)',
+                      border: '1.5px solid var(--theme-accent, #284450)',
+                      color: 'var(--theme-text, #284450)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -2824,13 +2868,13 @@ export const RightPage: React.FC<RightPageProps> = ({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 2,
-                      background: 'rgba(255, 255, 255, 0.96)',
+                      background: 'var(--theme-paper-raised, rgba(255, 255, 255, 0.96))',
                       backdropFilter: 'blur(8px)',
-                      border: '1px solid rgba(36, 50, 58, 0.14)',
+                      border: '1px solid var(--theme-border, rgba(36, 50, 58, 0.14))',
                       borderRadius: 999,
                       padding: '2px 5px',
                       boxShadow: '0 4px 12px rgba(24, 44, 54, 0.14)',
-                      color: '#24323A',
+                      color: 'var(--theme-text, #24323A)',
                     }}
                   >
                     <span
@@ -3052,9 +3096,9 @@ export const RightPage: React.FC<RightPageProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 2,
-                background: '#FDFDFB',
-                color: '#284450',
-                border: '1px solid rgba(40, 68, 80, 0.16)',
+                background: 'var(--theme-paper-raised, #FDFDFB)',
+                color: 'var(--theme-text, #284450)',
+                border: '1px solid var(--theme-border, rgba(40, 68, 80, 0.16))',
                 borderRadius: 999,
                 padding: '3px 5px',
                 boxShadow:
@@ -3191,10 +3235,11 @@ export const RightPage: React.FC<RightPageProps> = ({
             right: 8,
             bottom: 8,
             zIndex: 1000,
-            background: 'rgba(253, 253, 251, 0.95)',
+            background: 'var(--theme-paper-raised, rgba(253, 253, 251, 0.95))',
+            color: 'var(--theme-text, #24323A)',
             backdropFilter: 'blur(14px)',
             WebkitBackdropFilter: 'blur(14px)',
-            border: '1px solid rgba(36, 50, 58, 0.14)',
+            border: '1px solid var(--theme-border, rgba(36, 50, 58, 0.14))',
             borderRadius: 16,
             boxShadow: '0 -10px 28px rgba(24, 44, 54, 0.16), 0 4px 12px rgba(24, 44, 54, 0.08)',
             padding: '10px 12px 12px',
@@ -3240,8 +3285,8 @@ export const RightPage: React.FC<RightPageProps> = ({
                       whiteSpace: 'nowrap',
                       flexShrink: 0,
                       cursor: 'pointer',
-                      background: active ? '#1B3644' : 'rgba(141, 162, 175, 0.18)',
-                      color: active ? '#FFFFFF' : '#344752',
+                      background: active ? 'var(--theme-cover, #1B3644)' : 'var(--theme-accent-soft, rgba(141, 162, 175, 0.18))',
+                      color: active ? '#FFFFFF' : 'var(--theme-text, #344752)',
                       transition: 'background 140ms ease, color 140ms ease',
                     }}
                   >
@@ -3271,9 +3316,9 @@ export const RightPage: React.FC<RightPageProps> = ({
                   width: 22,
                   height: 22,
                   borderRadius: '50%',
-                  border: '1px solid rgba(36, 50, 58, 0.12)',
-                  background: '#FFFFFF',
-                  color: '#24323A',
+                  border: '1px solid var(--theme-border, rgba(36, 50, 58, 0.12))',
+                  background: 'var(--theme-paper, #FFFFFF)',
+                  color: 'var(--theme-text, #24323A)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -3374,21 +3419,21 @@ export const RightPage: React.FC<RightPageProps> = ({
                         gap: 5,
                         padding: '8px 6px',
                         borderRadius: 12,
-                        border: '1px solid rgba(36, 50, 58, 0.08)',
-                        background: 'rgba(244, 247, 249, 0.72)',
+                        border: '1px solid var(--theme-border, rgba(36, 50, 58, 0.08))',
+                        background: 'var(--theme-paper, rgba(244, 247, 249, 0.72))',
                         cursor: 'pointer',
                         transition:
                           'transform 130ms ease, background 130ms ease, border-color 130ms ease',
                       }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.transform = 'translateY(-2px)';
-                        e.currentTarget.style.background = '#FFFFFF';
-                        e.currentTarget.style.borderColor = 'rgba(45, 96, 114, 0.3)';
+                        e.currentTarget.style.background = 'var(--theme-accent-soft, #FFFFFF)';
+                        e.currentTarget.style.borderColor = 'var(--theme-accent, rgba(45, 96, 114, 0.3))';
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.transform = 'translateY(0)';
-                        e.currentTarget.style.background = 'rgba(244, 247, 249, 0.72)';
-                        e.currentTarget.style.borderColor = 'rgba(36, 50, 58, 0.08)';
+                        e.currentTarget.style.background = 'var(--theme-paper, rgba(244, 247, 249, 0.72))';
+                        e.currentTarget.style.borderColor = 'var(--theme-border, rgba(36, 50, 58, 0.08))';
                       }}
                     >
                       <div style={{ width: 62, maxWidth: '100%' }}>
@@ -3398,7 +3443,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                         style={{
                           fontSize: 9,
                           fontWeight: 600,
-                          color: '#485964',
+                          color: 'var(--theme-muted, #485964)',
                           textTransform: 'capitalize',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
@@ -3425,13 +3470,13 @@ export const RightPage: React.FC<RightPageProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: 6,
-                      background: '#FFFFFF',
-                      border: '1px solid rgba(36, 50, 58, 0.14)',
+                      background: 'var(--theme-paper, #FFFFFF)',
+                      border: '1px solid var(--theme-border, rgba(36, 50, 58, 0.14))',
                       borderRadius: 999,
                       padding: '4px 10px',
                     }}
                   >
-                    <Search size={12} color="#6C7A84" />
+                    <Search size={12} color="var(--theme-muted, #6C7A84)" />
                     <input
                       type="text"
                       value={giphyQuery}
@@ -3445,7 +3490,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                         outline: 'none',
                         background: 'transparent',
                         fontSize: 11,
-                        color: '#24323A',
+                        color: 'var(--theme-text, #24323A)',
                       }}
                     />
                     {giphyQuery && (
@@ -3727,8 +3772,8 @@ export const RightPage: React.FC<RightPageProps> = ({
                       gap: 9,
                       padding: '8px 10px',
                       borderRadius: 12,
-                      border: '1px solid rgba(36, 50, 58, 0.09)',
-                      background: 'rgba(248, 250, 251, 0.9)',
+                      border: '1px solid var(--theme-border, rgba(36, 50, 58, 0.09))',
+                      background: 'var(--theme-paper, rgba(248, 250, 251, 0.9))',
                       textAlign: 'left',
                       cursor: 'pointer',
                       transition:
@@ -3736,13 +3781,13 @@ export const RightPage: React.FC<RightPageProps> = ({
                     }}
                     onMouseEnter={(e) => {
                       e.currentTarget.style.transform = 'translateY(-1px)';
-                      e.currentTarget.style.background = '#FFFFFF';
-                      e.currentTarget.style.borderColor = 'rgba(45, 96, 114, 0.32)';
+                      e.currentTarget.style.background = 'var(--theme-accent-soft, #FFFFFF)';
+                      e.currentTarget.style.borderColor = 'var(--theme-accent, rgba(45, 96, 114, 0.32))';
                     }}
                     onMouseLeave={(e) => {
                       e.currentTarget.style.transform = 'translateY(0)';
-                      e.currentTarget.style.background = 'rgba(248, 250, 251, 0.9)';
-                      e.currentTarget.style.borderColor = 'rgba(36, 50, 58, 0.09)';
+                      e.currentTarget.style.background = 'var(--theme-paper, rgba(248, 250, 251, 0.9))';
+                      e.currentTarget.style.borderColor = 'var(--theme-border, rgba(36, 50, 58, 0.09))';
                     }}
                   >
                     <span
@@ -3767,7 +3812,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                         style={{
                           fontSize: 10.5,
                           fontWeight: 700,
-                          color: '#24323A',
+                          color: 'var(--theme-text, #24323A)',
                         }}
                       >
                         {preset.label}
@@ -3775,7 +3820,7 @@ export const RightPage: React.FC<RightPageProps> = ({
                       <div
                         style={{
                           fontSize: 9.5,
-                          color: '#6C7A84',
+                          color: 'var(--theme-muted, #6C7A84)',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',

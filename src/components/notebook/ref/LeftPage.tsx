@@ -9,6 +9,7 @@ import type {
 } from './notebook';
 import { TIME_SLOTS } from './notebook';
 import { StickerArtwork } from './stickers/StickerArtwork';
+import type { DailyDockAction } from '../../LuDock';
 
 export interface LeftPageProps {
   spread: SpreadData;
@@ -18,6 +19,7 @@ export interface LeftPageProps {
   mobileColumn?: 'all' | 'focus' | 'calendar';
   lockLayout?: boolean;
   onSelectDay?: (day: number) => void;
+  dailyActionRequest?: { id: number; action: DailyDockAction } | null;
 }
 
 const WEEKDAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
@@ -177,7 +179,7 @@ const LEFT_PAGE_CSS = `
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  color: #24323A;
+  color: var(--theme-text, #24323A);
   font-family: var(--font-sans);
 }
 
@@ -225,6 +227,7 @@ const LEFT_PAGE_CSS = `
   overflow-y: auto;
   overflow-x: hidden;
   padding-right: 2px;
+  padding-bottom: 68px;
 }
 
 .lp-right-col {
@@ -234,6 +237,7 @@ const LEFT_PAGE_CSS = `
   min-width: 0;
   min-height: 0;
   overflow-x: hidden;
+  padding-bottom: 68px;
   position: relative;
 }
 
@@ -243,7 +247,7 @@ const LEFT_PAGE_CSS = `
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #3A464D;
+  color: var(--theme-text, #3A464D);
   line-height: 1.15;
   white-space: nowrap;
   flex-shrink: 0;
@@ -258,13 +262,13 @@ const LEFT_PAGE_CSS = `
   font-family: var(--font-hand);
   font-size: 12px;
   line-height: 1.3;
-  color: #24323A;
+  color: var(--theme-text, #24323A);
   padding: 0;
   outline: none;
 }
 
 .lp-hand-input::placeholder {
-  color: #AAB5BE;
+  color: var(--ink-faint, #AAB5BE);
 }
 
 .lp-hand-textarea {
@@ -275,33 +279,33 @@ const LEFT_PAGE_CSS = `
   font-family: var(--font-hand);
   font-size: 11.5px;
   line-height: 1.32;
-  color: #24323A;
+  color: var(--theme-text, #24323A);
   padding: 0;
   resize: none;
   outline: none;
 }
 
 .lp-hand-textarea::placeholder {
-  color: #AAB5BE;
+  color: var(--ink-faint, #AAB5BE);
 }
 
 .lp-box {
-  border: 1px solid #C8D2D9;
+  border: 1px solid var(--theme-border, #C8D2D9);
   border-radius: 5px;
   padding: 4px 7px;
-  background: rgba(253, 253, 251, 0.72);
+  background: var(--theme-paper-raised, rgba(253, 253, 251, 0.72));
   transition: border-color 140ms ease;
 }
 
 .lp-box:focus-within {
-  border-color: #5E90A4;
+  border-color: var(--theme-accent, #5E90A4);
 }
 
 .lp-focus-box {
-  border: 1px solid #C4CFD7;
+  border: 1px solid var(--theme-border, #C4CFD7);
   border-radius: 5px;
   padding: 3px 7px 4px;
-  background: #FDFDFB;
+  background: var(--theme-paper-raised, #FDFDFB);
 }
 
 .lp-section-block {
@@ -315,7 +319,7 @@ const LEFT_PAGE_CSS = `
   display: flex;
   align-items: baseline;
   gap: 5px;
-  border-bottom: 1px solid #D6DEE4;
+  border-bottom: 1px solid var(--theme-border, #D6DEE4);
   padding-bottom: 2px;
   min-width: 0;
 }
@@ -331,7 +335,7 @@ const LEFT_PAGE_CSS = `
   align-items: center;
   gap: 6px;
   min-height: 18px;
-  border-bottom: 1px solid #E3E9EE;
+  border-bottom: 1px solid var(--rule, #E3E9EE);
   padding: 1px 0;
   min-width: 0;
 }
@@ -360,7 +364,7 @@ const LEFT_PAGE_CSS = `
   font-family: var(--font-hand);
   font-size: 11.5px;
   line-height: 1.25;
-  color: #24323A;
+  color: var(--theme-text, #24323A);
   transition: opacity 140ms ease;
 }
 
@@ -370,10 +374,10 @@ const LEFT_PAGE_CSS = `
 
 /* Habit tracker table */
 .lp-habit-wrap {
-  border: 1px solid #3A464D;
+  border: 1px solid var(--theme-border, #3A464D);
   border-radius: 4px;
   overflow: hidden;
-  background: #FDFDFB;
+  background: var(--theme-paper-raised, #FDFDFB);
   flex-shrink: 0;
 }
 
@@ -469,7 +473,7 @@ const LEFT_PAGE_CSS = `
   height: 16px;
   padding: 0 5px;
   border: none;
-  background: #3A464D;
+  background: var(--theme-cover, #3A464D);
   color: #FFFFFF;
   font-family: var(--font-sans);
   font-size: 7.5px;
@@ -484,17 +488,17 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-habit-header-btn:hover {
-  background: #4A5962;
+  background: var(--theme-cover-deep, #4A5962);
 }
 
 .lp-habit-header-btn--active {
-  background: #4F7F92;
+  background: var(--tab-active, #4F7F92);
   color: #FFFFFF;
   box-shadow: inset 0 -2px 0 #F8E79E;
 }
 
 .lp-habit-header-btn--active:hover {
-  background: #477486;
+  background: var(--tab-active, #477486);
 }
 
 .lp-habit-header-btn--name {
@@ -520,7 +524,7 @@ const LEFT_PAGE_CSS = `
   display: grid;
   grid-template-columns: repeat(7, minmax(14px, 1fr));
   align-items: center;
-  background: #3A464D;
+  background: var(--theme-cover, #3A464D);
   color: #FFFFFF;
   height: 16px;
   font-size: 7.5px;
@@ -537,8 +541,8 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-habit-name {
-  border-top: 1px solid #E3E9EE;
-  border-right: 1px solid #E3E9EE;
+  border-top: 1px solid var(--rule, #E3E9EE);
+  border-right: 1px solid var(--rule, #E3E9EE);
   height: 15.5px;
   display: flex;
   align-items: center;
@@ -552,12 +556,12 @@ const LEFT_PAGE_CSS = `
   grid-template-columns: repeat(7, minmax(14px, 1fr));
   align-items: center;
   height: 15.5px;
-  border-top: 1px solid #E3E9EE;
+  border-top: 1px solid var(--rule, #E3E9EE);
   box-sizing: border-box;
 }
 
 .lp-habit-cell {
-  border-right: 1px solid #E9EEF2;
+  border-right: 1px solid var(--rule, #E9EEF2);
   height: 100%;
   display: flex;
   align-items: center;
@@ -586,8 +590,8 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-habit-reward {
-  border-top: 1px solid #E3E9EE;
-  border-left: 1px solid #E3E9EE;
+  border-top: 1px solid var(--rule, #E3E9EE);
+  border-left: 1px solid var(--rule, #E3E9EE);
   height: 15.5px;
   display: flex;
   align-items: center;
@@ -604,14 +608,14 @@ const LEFT_PAGE_CSS = `
   font-family: var(--font-hand);
   font-size: 10px;
   line-height: 1;
-  color: #24323A;
+  color: var(--theme-text, #24323A);
   padding: 0;
   outline: none;
   text-overflow: ellipsis;
 }
 
 .lp-habit-input::placeholder {
-  color: #C2CBD1;
+  color: var(--ink-faint, #C2CBD1);
 }
 
 /* Reflection mini boxes */
@@ -624,18 +628,18 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-note-box {
-  border: 1px solid #C8D2D9;
+  border: 1px solid var(--theme-border, #C8D2D9);
   border-radius: 5px;
   padding: 3px 6px;
   display: flex;
   flex-direction: column;
   gap: 1px;
-  background: #FDFDFB;
+  background: var(--theme-paper-raised, #FDFDFB);
   min-height: 0;
 }
 
 .lp-note-box:focus-within {
-  border-color: #5E90A4;
+  border-color: var(--theme-accent, #5E90A4);
 }
 
 /* Bottom split row */
@@ -664,6 +668,7 @@ const LEFT_PAGE_CSS = `
   border-radius: 999px;
   border: none;
   background: transparent;
+  color: var(--theme-text, #24323A);
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -686,6 +691,7 @@ const LEFT_PAGE_CSS = `
 
 .lp-mood-btn--active {
   background: #F7E496;
+  color: #24323A;
   box-shadow: 0 0 0 2.5px rgba(247, 228, 150, 0.56);
 }
 
@@ -695,7 +701,7 @@ const LEFT_PAGE_CSS = `
   align-items: baseline;
   flex-wrap: nowrap;
   gap: 6px;
-  border-bottom: 1px solid #D6DEE4;
+  border-bottom: 1px solid var(--theme-border, #D6DEE4);
   padding-bottom: 2px;
   flex-shrink: 0;
   min-width: 0;
@@ -707,10 +713,10 @@ const LEFT_PAGE_CSS = `
   justify-content: space-between;
   flex-wrap: nowrap;
   flex-shrink: 0;
-  border: 1px solid #C8D2D9;
+  border: 1px solid var(--theme-border, #C8D2D9);
   border-radius: 999px;
   padding: 2px 6px;
-  background: #FDFDFB;
+  background: var(--theme-paper-raised, #FDFDFB);
 }
 
 .lp-day-btn {
@@ -724,7 +730,7 @@ const LEFT_PAGE_CSS = `
   font-family: var(--font-sans);
   font-size: 9px;
   font-weight: 700;
-  color: #5D6B74;
+  color: var(--theme-muted, #5D6B74);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -733,12 +739,12 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-day-btn:hover {
-  color: #24323A;
-  background: rgba(36, 50, 58, 0.08);
+  color: var(--theme-text, #24323A);
+  background: var(--theme-accent-soft, rgba(36, 50, 58, 0.08));
 }
 
 .lp-day-btn--active {
-  background: #24323A !important;
+  background: var(--theme-cover, #24323A) !important;
   color: #FFFFFF !important;
 }
 
@@ -747,8 +753,8 @@ const LEFT_PAGE_CSS = `
   position: relative;
   flex: 1;
   min-height: 0;
-  border-top: 1px solid #D6DEE4;
-  border-bottom: 1px solid #D6DEE4;
+  border-top: 1px solid var(--theme-border, #D6DEE4);
+  border-bottom: 1px solid var(--theme-border, #D6DEE4);
 }
 
 .lp-schedule-grid {
@@ -762,18 +768,18 @@ const LEFT_PAGE_CSS = `
 .lp-slot-row {
   display: flex;
   align-items: center;
-  border-bottom: 1px solid #E9EEF2;
+  border-bottom: 1px solid var(--rule, #E9EEF2);
   cursor: pointer;
   transition: background-color 100ms ease;
   min-height: 0;
 }
 
 .lp-slot-row--hour {
-  border-bottom-color: #D8E0E6;
+  border-bottom-color: var(--theme-border, #D8E0E6);
 }
 
 .lp-slot-row:hover {
-  background: rgba(94, 144, 164, 0.06);
+  background: rgba(94, 144, 164, 0.08);
 }
 
 .lp-slot-time {
@@ -783,7 +789,7 @@ const LEFT_PAGE_CSS = `
   font-family: var(--font-sans);
   font-size: 8px;
   font-weight: 600;
-  color: #5D6B74;
+  color: var(--theme-muted, #5D6B74);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   padding-left: 1px;
@@ -793,7 +799,7 @@ const LEFT_PAGE_CSS = `
 .lp-slot-line {
   flex: 1;
   height: 100%;
-  border-left: 1px solid #EEF2F5;
+  border-left: 1px solid var(--rule, #EEF2F5);
 }
 
 .lp-blocks-layer {
@@ -835,7 +841,7 @@ const LEFT_PAGE_CSS = `
   left: -13px;
   top: 50%;
   transform: translateY(-50%);
-  color: #5D6B74;
+  color: var(--theme-muted, #5D6B74);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
@@ -852,7 +858,7 @@ const LEFT_PAGE_CSS = `
   font-family: var(--font-hand);
   font-size: 11px;
   line-height: 1.2;
-  color: #24323A;
+  color: var(--theme-text, #24323A);
   outline: none;
   padding: 0 50px 0 0;
   resize: none;
@@ -868,9 +874,9 @@ const LEFT_PAGE_CSS = `
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
   letter-spacing: 0.01em;
-  color: #465761;
-  background: rgba(253, 253, 251, 0.82);
-  border: 1px solid rgba(124, 138, 147, 0.25);
+  color: var(--theme-text, #465761);
+  background: var(--theme-paper-raised, rgba(253, 253, 251, 0.82));
+  border: 1px solid var(--theme-border, rgba(124, 138, 147, 0.25));
   border-radius: 3px;
   padding: 0.5px 3.5px;
   pointer-events: none;
@@ -883,57 +889,57 @@ const LEFT_PAGE_CSS = `
   right: 2px;
   width: 224px;
   z-index: 40;
-  background: rgba(253, 253, 251, 0.94);
+  background: var(--theme-paper-raised, rgba(253, 253, 251, 0.94));
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(58, 70, 77, 0.22);
+  border: 1px solid var(--theme-border, rgba(58, 70, 77, 0.22));
   border-radius: 10px;
   box-shadow: 0 10px 26px rgba(24, 44, 54, 0.18), 0 2px 6px rgba(24, 44, 54, 0.08);
   padding: 9px 10px;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  color: #24323A;
+  color: var(--theme-text, #24323A);
   pointer-events: auto;
 }
 
 .lp-popover-input {
   width: 100%;
   min-width: 0;
-  border: 1px solid #C8D2D9;
+  border: 1px solid var(--theme-border, #C8D2D9);
   border-radius: 6px;
-  background: #FFFFFF;
+  background: var(--theme-paper, #FFFFFF);
   font-family: var(--font-hand);
   font-size: 12px;
   line-height: 1.25;
-  color: #24323A;
+  color: var(--theme-text, #24323A);
   padding: 4px 7px;
   outline: none;
   box-sizing: border-box;
 }
 
 .lp-popover-input:focus {
-  border-color: #5E90A4;
+  border-color: var(--theme-accent, #5E90A4);
 }
 
 .lp-popover-select {
   width: 100%;
   min-width: 0;
-  border: 1px solid #C8D2D9;
+  border: 1px solid var(--theme-border, #C8D2D9);
   border-radius: 6px;
-  background: #FFFFFF;
+  background: var(--theme-paper, #FFFFFF);
   font-family: var(--font-sans);
   font-size: 10px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #24323A;
+  color: var(--theme-text, #24323A);
   padding: 3.5px 5px;
   outline: none;
   cursor: pointer;
 }
 
 .lp-popover-select:focus {
-  border-color: #5E90A4;
+  border-color: var(--theme-accent, #5E90A4);
 }
 
 .lp-popover-color-btn {
@@ -954,7 +960,7 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-popover-color-btn--active {
-  border-color: #24323A;
+  border-color: var(--theme-text, #24323A);
   box-shadow: 0 0 0 2px rgba(94, 144, 164, 0.35);
 }
 
@@ -966,7 +972,7 @@ const LEFT_PAGE_CSS = `
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #B2BCC4;
+  color: var(--ink-faint, #B2BCC4);
   white-space: nowrap;
   user-select: none;
   flex-shrink: 0;
@@ -1107,7 +1113,7 @@ const LEFT_PAGE_CSS = `
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #24323A;
+  color: var(--theme-text, #24323A);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -1115,7 +1121,7 @@ const LEFT_PAGE_CSS = `
 .lp-sec-sub {
   font-family: var(--font-hand);
   font-size: 12px;
-  color: #5D6B74;
+  color: var(--theme-muted, #5D6B74);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1125,9 +1131,9 @@ const LEFT_PAGE_CSS = `
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border: 1px solid #C8D2D9;
-  background: #FDFDFB;
-  color: #24323A;
+  border: 1px solid var(--theme-border, #C8D2D9);
+  background: var(--theme-paper-raised, #FDFDFB);
+  color: var(--theme-text, #24323A);
   border-radius: 999px;
   padding: 4px 11px;
   font-family: var(--font-sans);
@@ -1142,8 +1148,8 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-back-pill:hover {
-  background: #1B3644;
-  border-color: #1B3644;
+  background: var(--theme-cover, #1B3644);
+  border-color: var(--theme-cover, #1B3644);
   color: #FFFFFF;
   transform: translateY(-1px);
 }
@@ -1153,8 +1159,8 @@ const LEFT_PAGE_CSS = `
     to bottom,
     transparent,
     transparent 21px,
-    #EAEFF3 21px,
-    #EAEFF3 22px
+    var(--rule, #EAEFF3) 21px,
+    var(--rule, #EAEFF3) 22px
   );
   background-position-y: 4px;
 }
@@ -1169,10 +1175,10 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-sec-card {
-  border: 1px solid #C8D2D9;
+  border: 1px solid var(--theme-border, #C8D2D9);
   border-radius: 8px;
   padding: 8px 10px;
-  background: #FDFDFB;
+  background: var(--theme-paper-raised, #FDFDFB);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1203,10 +1209,10 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-month-mini {
-  border: 1px solid #D4DCE2;
+  border: 1px solid var(--theme-border, #D4DCE2);
   border-radius: 7px;
   padding: 6px 8px;
-  background: #FDFDFB;
+  background: var(--theme-paper-raised, #FDFDFB);
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -1214,7 +1220,7 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-month-mini--active {
-  border-color: #5E90A4;
+  border-color: var(--theme-accent, #5E90A4);
   box-shadow: inset 0 0 0 1px rgba(94, 144, 164, 0.25);
 }
 
@@ -1224,7 +1230,7 @@ const LEFT_PAGE_CSS = `
   gap: 1px;
   font-size: 7.5px;
   text-align: center;
-  color: #5D6B74;
+  color: var(--theme-muted, #5D6B74);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1239,16 +1245,16 @@ const LEFT_PAGE_CSS = `
 .lp-monthly-cal {
   display: flex;
   flex-direction: column;
-  border: 1px solid #C8D2D9;
+  border: 1px solid var(--theme-border, #C8D2D9);
   border-radius: 7px;
   overflow: hidden;
-  background: #FDFDFB;
+  background: var(--theme-paper-raised, #FDFDFB);
 }
 
 .lp-monthly-dow {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  background: #3A464D;
+  background: var(--theme-cover, #3A464D);
   color: #FFFFFF;
   font-size: 8.5px;
   font-weight: 700;
@@ -1269,8 +1275,8 @@ const LEFT_PAGE_CSS = `
 }
 
 .lp-monthly-cell {
-  border-right: 1px solid #E6ECF0;
-  border-bottom: 1px solid #E6ECF0;
+  border-right: 1px solid var(--rule, #E6ECF0);
+  border-bottom: 1px solid var(--rule, #E6ECF0);
   padding: 3px 4px;
   display: flex;
   flex-direction: column;
@@ -1535,43 +1541,43 @@ function MoodFaceIcon({ index }: { index: number }) {
   // 0: very sad, 1: sad, 2: neutral, 3: happy, 4: beaming
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9.2" stroke="#24323A" strokeWidth="1.5" />
+      <circle cx="12" cy="12" r="9.2" stroke="currentColor" strokeWidth="1.5" />
       {index === 0 && (
         <>
-          <path d="M8 9.2L9.8 10.3M16 9.2L14.2 10.3" stroke="#24323A" strokeWidth="1.4" strokeLinecap="round" />
-          <circle cx="9" cy="11.3" r="0.8" fill="#24323A" />
-          <circle cx="15" cy="11.3" r="0.8" fill="#24323A" />
-          <path d="M8.3 16.4C9.5 14.3 14.5 14.3 15.7 16.4" stroke="#24323A" strokeWidth="1.45" strokeLinecap="round" />
+          <path d="M8 9.2L9.8 10.3M16 9.2L14.2 10.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <circle cx="9" cy="11.3" r="0.8" fill="currentColor" />
+          <circle cx="15" cy="11.3" r="0.8" fill="currentColor" />
+          <path d="M8.3 16.4C9.5 14.3 14.5 14.3 15.7 16.4" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
         </>
       )}
       {index === 1 && (
         <>
-          <circle cx="9.2" cy="10.2" r="1" fill="#24323A" />
-          <circle cx="14.8" cy="10.2" r="1" fill="#24323A" />
-          <path d="M8.8 15.8C10.1 14.4 13.9 14.4 15.2 15.8" stroke="#24323A" strokeWidth="1.45" strokeLinecap="round" />
+          <circle cx="9.2" cy="10.2" r="1" fill="currentColor" />
+          <circle cx="14.8" cy="10.2" r="1" fill="currentColor" />
+          <path d="M8.8 15.8C10.1 14.4 13.9 14.4 15.2 15.8" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
         </>
       )}
       {index === 2 && (
         <>
-          <circle cx="9.2" cy="10.2" r="1" fill="#24323A" />
-          <circle cx="14.8" cy="10.2" r="1" fill="#24323A" />
-          <path d="M8.8 15.1H15.2" stroke="#24323A" strokeWidth="1.45" strokeLinecap="round" />
+          <circle cx="9.2" cy="10.2" r="1" fill="currentColor" />
+          <circle cx="14.8" cy="10.2" r="1" fill="currentColor" />
+          <path d="M8.8 15.1H15.2" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
         </>
       )}
       {index === 3 && (
         <>
-          <circle cx="9.2" cy="10" r="1" fill="#24323A" />
-          <circle cx="14.8" cy="10" r="1" fill="#24323A" />
-          <path d="M8.5 14.3C9.8 16.2 14.2 16.2 15.5 14.3" stroke="#24323A" strokeWidth="1.45" strokeLinecap="round" />
+          <circle cx="9.2" cy="10" r="1" fill="currentColor" />
+          <circle cx="14.8" cy="10" r="1" fill="currentColor" />
+          <path d="M8.5 14.3C9.8 16.2 14.2 16.2 15.5 14.3" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
         </>
       )}
       {index === 4 && (
         <>
-          <path d="M8.1 10.4C8.6 9.3 9.9 9.3 10.4 10.4" stroke="#24323A" strokeWidth="1.4" strokeLinecap="round" />
-          <path d="M13.6 10.4C14.1 9.3 15.4 9.3 15.9 10.4" stroke="#24323A" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M8.1 10.4C8.6 9.3 9.9 9.3 10.4 10.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M13.6 10.4C14.1 9.3 15.4 9.3 15.9 10.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
           <path
             d="M8.2 13.8C9.2 17.1 14.8 17.1 15.8 13.8Z"
-            stroke="#24323A"
+            stroke="currentColor"
             strokeWidth="1.4"
             strokeLinejoin="round"
           />
@@ -1626,6 +1632,7 @@ export function LeftPage({
   mobileColumn = 'all',
   lockLayout = false,
   onSelectDay,
+  dailyActionRequest = null,
 }: LeftPageProps) {
   const [newlyAddedBlockId, setNewlyAddedBlockId] = useState<string | null>(null);
   const [newlyAddedTaskId, setNewlyAddedTaskId] = useState<string | null>(null);
@@ -1647,6 +1654,12 @@ export function LeftPage({
   const stickerRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const blockInputRefs = useRef<Record<string, HTMLInputElement | HTMLTextAreaElement | null>>({});
   const taskInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const habitInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+  const selfMaintenanceRef = useRef<HTMLTextAreaElement | null>(null);
+  const bestThingRef = useRef<HTMLTextAreaElement | null>(null);
+  const todayLearnedRef = useRef<HTMLTextAreaElement | null>(null);
+  const scheduleWrapRef = useRef<HTMLDivElement | null>(null);
+  const handledActionIdRef = useRef<number>(0);
 
   useEffect(() => {
     try {
@@ -1684,6 +1697,83 @@ export function LeftPage({
       setNewlyAddedTaskId(null);
     }
   }, [newlyAddedTaskId, spread.gamechangerTasks, spread.personalTasks, spread.workTasks]);
+
+  useEffect(() => {
+    if (!dailyActionRequest || dailyActionRequest.id === handledActionIdRef.current) return;
+    handledActionIdRef.current = dailyActionRequest.id;
+    const { action } = dailyActionRequest;
+
+    if (action === 'add-task') {
+      const emptyTask = spread.gamechangerTasks.find(t => !t.text.trim())
+        ?? spread.personalTasks.find(t => !t.text.trim())
+        ?? spread.workTasks.find(t => !t.text.trim());
+      if (emptyTask && taskInputRefs.current[emptyTask.id]) {
+        const el = taskInputRefs.current[emptyTask.id];
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.focus();
+      } else {
+        const newId = `personalTasks-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        onChangeSpread(prev => ({
+          ...prev,
+          personalTasks: [...prev.personalTasks, { id: newId, text: '', done: false }],
+        }));
+        setNewlyAddedTaskId(newId);
+      }
+      return;
+    }
+
+    if (action === 'add-habit') {
+      const rows = normalizeHabitRows(spread.habits);
+      const emptyIdx = rows.findIndex(r => !r.habit.trim());
+      const targetIdx = emptyIdx >= 0 ? emptyIdx : 0;
+      const el = habitInputRefs.current[targetIdx];
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.focus();
+      return;
+    }
+
+    if (action === 'focus-self-maintenance') {
+      selfMaintenanceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      selfMaintenanceRef.current?.focus();
+      return;
+    }
+
+    if (action === 'focus-best-thing') {
+      bestThingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      bestThingRef.current?.focus();
+      return;
+    }
+
+    if (action === 'focus-today-learned') {
+      todayLearnedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      todayLearnedRef.current?.focus();
+      return;
+    }
+
+    if (action === 'add-schedule-block') {
+      const occupied = new Set<number>();
+      for (const b of spread.timeBlocks) {
+        for (let s = b.startSlot; s < b.startSlot + b.span; s++) occupied.add(s);
+      }
+      const preferredStart = Math.min(TIME_SLOTS.length - 1, Math.max(0, (new Date().getHours() - 5) * 2));
+      let chosenSlot = -1;
+      for (let s = preferredStart; s < TIME_SLOTS.length; s++) {
+        if (!occupied.has(s)) { chosenSlot = s; break; }
+      }
+      if (chosenSlot < 0) {
+        for (let s = 0; s < preferredStart; s++) {
+          if (!occupied.has(s)) { chosenSlot = s; break; }
+        }
+      }
+      handleAddTimeBlock(chosenSlot >= 0 ? chosenSlot : 8);
+      scheduleWrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+
+    if (action === 'schedule-today') {
+      onSelectDay?.(new Date().getDay());
+    }
+  }, [dailyActionRequest]);
 
   useEffect(() => {
     if (!editingBlockId) return;
@@ -2222,9 +2312,9 @@ export function LeftPage({
                         type="button"
                         onClick={() => setSelectedCalendarMonth(mk)}
                         style={{
-                          border: '1px solid #C8D2D9',
-                          background: selectedCalendarMonth === mk ? '#24323A' : '#FDFDFB',
-                          color: selectedCalendarMonth === mk ? '#FFFFFF' : '#3A464D',
+                          border: '1px solid var(--theme-border, #C8D2D9)',
+                          background: selectedCalendarMonth === mk ? 'var(--theme-cover, #24323A)' : 'var(--theme-paper-raised, #FDFDFB)',
+                          color: selectedCalendarMonth === mk ? '#FFFFFF' : 'var(--theme-text, #3A464D)',
                           borderRadius: 999,
                           padding: '2px 8px',
                           fontSize: 9,
@@ -2613,6 +2703,7 @@ export function LeftPage({
                   {habitRows.map((row, rIdx) => (
                     <div key={row.id} className="lp-habit-name">
                       <input
+                        ref={(el) => { habitInputRefs.current[rIdx] = el; }}
                         type="text"
                         className="lp-habit-input"
                         aria-label={`Habit ${rIdx + 1}`}
@@ -2693,6 +2784,7 @@ export function LeftPage({
                   {habitRows.map((row, rIdx) => (
                     <div key={row.id} className="lp-habit-reward">
                       <input
+                        ref={(el) => { habitInputRefs.current[rIdx] = el; }}
                         type="text"
                         className="lp-habit-input"
                         aria-label={`Reward ${rIdx + 1}`}
@@ -2714,6 +2806,7 @@ export function LeftPage({
             <div className="lp-note-box">
               <div className="lp-label">SELF-MAINTENANCE</div>
               <textarea
+                ref={selfMaintenanceRef}
                 className="lp-hand-textarea"
                 aria-label="Self-Maintenance"
                 value={spread.selfMaintenance}
@@ -2727,6 +2820,7 @@ export function LeftPage({
             <div className="lp-note-box">
               <div className="lp-label">BEST THING THAT HAPPENED</div>
               <textarea
+                ref={bestThingRef}
                 className="lp-hand-textarea"
                 aria-label="Best Thing That Happened"
                 value={spread.bestThing}
@@ -2740,6 +2834,7 @@ export function LeftPage({
             <div className="lp-note-box">
               <div className="lp-label">TODAY I LEARNED</div>
               <textarea
+                ref={todayLearnedRef}
                 className="lp-hand-textarea"
                 aria-label="Today I Learned"
                 value={spread.todayILearned}
@@ -2835,7 +2930,7 @@ export function LeftPage({
           </div>
 
           {/* 3. 30-Minute Time-Blocking Schedule (5:00 to 11:00, 37 rows) */}
-          <div className="lp-schedule-wrap">
+          <div className="lp-schedule-wrap" ref={scheduleWrapRef}>
             <div className="lp-schedule-grid">
               {TIME_SLOTS.map((time, idx) => {
                 const isHour = idx % 2 === 0;
@@ -3126,7 +3221,7 @@ export function LeftPage({
                         onClick={() => setEditingBlockId(null)}
                         style={{
                           border: 'none',
-                          background: '#24323A',
+                          background: 'var(--theme-cover, #24323A)',
                           color: '#FFFFFF',
                           borderRadius: 6,
                           padding: '3.5px 10px',

@@ -5,6 +5,7 @@ import { createBlankSpread, createDefaultSpreads } from './ref/spreads';
 import { NOTEBOOK_WEEKS, weekMetaForDate } from '../../data/notebookWeeks';
 import type { LeftSectionTab, PaperStyle, SpreadData } from './ref/notebook';
 import type { NotebookPaperStyle } from '../OrdinaryNavigationHeader';
+import type { DailyDockAction } from '../LuDock';
 
 const DEMO_STORAGE_KEY = 'lulu-notebook-ref-spreads-v2';
 const PERSONAL_STORAGE_KEY = 'lulu-notebook-personal-spreads-v1';
@@ -79,6 +80,7 @@ type Props = {
   viewportTier?: 'desktop' | 'tablet' | 'mobile';
   tabletSide?: 'planner' | 'canvas';
   mobileTab?: 'focus' | 'calendar' | 'canvas';
+  dailyActionRequest?: { id: number; action: DailyDockAction } | null;
 };
 
 export const DailyPlannerSpread: React.FC<Props> = ({
@@ -91,6 +93,7 @@ export const DailyPlannerSpread: React.FC<Props> = ({
   viewportTier = 'desktop',
   tabletSide = 'planner',
   mobileTab = 'focus',
+  dailyActionRequest = null,
 }) => {
   const storageKey = plannerStorageKey(demoEnabled, accountId);
   const [spreads, setSpreads] = useState<Record<string, SpreadData>>(() => loadRefSpreads(storageKey));
@@ -145,6 +148,7 @@ export const DailyPlannerSpread: React.FC<Props> = ({
             mobileColumn={isMobile ? (mobileTab === 'calendar' ? 'calendar' : 'focus') : 'all'}
             onChangeSpread={updateCurrentSpread}
             onSelectSection={setLeftSection}
+            dailyActionRequest={dailyActionRequest}
           />
         </div>
       )}
@@ -157,6 +161,7 @@ export const DailyPlannerSpread: React.FC<Props> = ({
             isStickerDrawerOpen={stickerDrawerOpen}
             onCloseStickerDrawer={onCloseStickerDrawer}
             onChangeSpread={updateCurrentSpread}
+            dailyActionRequest={dailyActionRequest}
           />
         </div>
       )}

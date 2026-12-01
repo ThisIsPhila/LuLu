@@ -1,7 +1,13 @@
 .lu-dock-wrap { position: relative; width: min(100vw - 20px, 350px); }
-.lu-dock { display:flex; align-items:center; justify-content:center; gap:2px; width:100%; padding:6px 8px; border:1.5px solid rgba(40,68,80,.2); border-radius:999px; background:rgba(253,253,251,.96); box-shadow:var(--shadow-dock); }
-.lu-dock > button { flex:0 1 42px; width:42px; min-width:0; aspect-ratio:1; height:auto; padding:0; display:grid; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--cover-bg); cursor:pointer; }
-.lu-dock > button.active, .lu-dock > button:hover { background:var(--soft-blue); color:var(--tab-active); }
+.lu-dock { display:flex; align-items:center; justify-content:center; gap:2px; width:100%; padding:6px 8px; border:1.5px solid var(--theme-border, rgba(40,68,80,.2)); border-radius:999px; background:color-mix(in srgb, var(--theme-paper-raised, #FDFDFB) 96%, transparent); box-shadow:var(--shadow-dock); }
+.lu-dock-middle { display:flex; align-items:center; gap:2px; min-width:0; overflow-x:auto; scrollbar-width:none; }
+.lu-dock-middle::-webkit-scrollbar { display:none; }
+.lu-dock > button,
+.lu-dock-middle > button { flex:0 0 42px; width:42px; min-width:0; aspect-ratio:1; height:auto; padding:0; display:grid; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--theme-text, var(--cover-bg)); cursor:pointer; }
+.lu-dock > button.active,
+.lu-dock > button:hover,
+.lu-dock-middle > button.active,
+.lu-dock-middle > button:hover { background:var(--theme-accent-soft, var(--soft-blue)); color:var(--theme-accent, var(--tab-active)); }
 .lu-dock-anchor { display:grid; flex:0 0 42px; width:42px; height:42px; place-items:center; overflow:visible; }
 .lu-dock-anchor .lu-orb-widget { display:grid; width:42px; height:42px; place-items:center; }
 .lu-dock-anchor .lu-orb-launcher { width:42px; height:42px; }
@@ -28,9 +34,9 @@
 @media(max-width:360px) { .lu-dock { gap:0; padding-inline:5px; } .lu-dock-separator { margin-inline:1px; } }
 
 .lu-dock-inline { display:flex; align-items:center; gap:8px; width:100%; min-width:0; min-height:42px; }
-.lu-dock-inline-icon { flex:0 0 42px; height:42px; display:grid; place-items:center; border-radius:50%; background:#e8eee5; color:#344136; }
+.lu-dock-inline-icon { flex:0 0 42px; height:42px; display:grid; place-items:center; border-radius:50%; background:var(--theme-accent-soft, #e8eee5); color:var(--theme-text, #344136); }
 .lu-dock-inline input { flex:1; min-width:0; border:0; outline:0; background:transparent; color:var(--ink); font:14px var(--font-heading); }
-.lu-dock-inline button { flex:0 0 38px; height:38px; display:grid; place-items:center; border:0; border-radius:50%; background:#e8eee5; color:#344136; cursor:pointer; }
+.lu-dock-inline button { flex:0 0 38px; height:38px; display:grid; place-items:center; border:0; border-radius:50%; background:var(--theme-accent-soft, #e8eee5); color:var(--theme-text, #344136); cursor:pointer; }
 .lu-dock-inline button:disabled { opacity:.4; }
 
 .lu-dock-navigation button { display:grid; grid-template-columns:34px minmax(0,1fr); gap:10px; padding:8px; }

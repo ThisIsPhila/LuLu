@@ -40,6 +40,7 @@ import {
   readAppPreferences,
   readNotebookTheme,
   resolveAppTheme,
+  syncThemeChrome,
   writeAppPreferences,
   writeNotebookTheme,
   type AppPreferences,
@@ -51,6 +52,7 @@ import { NOTEBOOK_WEEKS, resolveCurrentWeekId } from './data/notebookWeeks';
 import { createDefaultWeeklySpread, loadWeeklySpreads, saveWeeklySpreads } from './services/notebookSpreads';
 import type { WeeklyNotebookSpread } from './types/notebookCanvas';
 import { DailyPlannerSpread, readTodayPlannerFocus } from './components/notebook/DailyPlannerSpread';
+import type { DailyDockAction } from './components/LuDock';
 import { NotebookDashboardView } from './components/notebook/NotebookDashboardView';
 import { readAccountTheme, readCachedAccountTheme, writeAccountTheme } from './services/backend/appThemePreference';
 import { readDisplayName, writeDisplayName } from './services/displayName';
@@ -67,7 +69,7 @@ import { PrivacyModelSettings } from './components/PrivacyModelSettings';
 import { CloudPrivacyDemo } from './components/CloudPrivacyDemo';
 import { SupportDirectory } from './components/SupportDirectory';
 import { SupportHubView } from './components/SupportHubView';
-import { LooLuGuide, type LooLuDestination } from './components/LooLuGuide';
+import { LuLuGuide, type LuLuDestination } from './components/LuLuGuide';
 import { PrivateQuickCapture } from './components/PrivateQuickCapture';
 import type { LuQuickAction } from './components/LuOrb';
 import './privacy-demo.css';
@@ -104,7 +106,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
   const [watchAttempt, setWatchAttempt] = useState(0);
   const [editingEntry, setEditingEntry] = useState<Entry | null>(null);
   const [composingKind, setComposingKind] = useState<Entry['kind']>('Journal');
-  const [looLuDraft, setLooLuDraft] = useState<{ text: string; title: string; nonce: string } | null>(null);
+  const [luluDraft, setLuLuDraft] = useState<{ text: string; title: string; nonce: string } | null>(null);
   const [luChatRequest, setLuChatRequest] = useState<{ id: number; message: string } | { id: number; live: true } | null>(null);
   const [quickCapture, setQuickCapture] = useState<Exclude<LuQuickAction, 'private-content'> | null>(null);
   const signingOut = useRef(false);
@@ -297,8 +299,8 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     document.documentElement.dataset.luluReduceMotion = String(preferences.reduceMotion);
   }, [preferences]);
   useLayoutEffect(() => {
-    document.documentElement.dataset.luluTheme = effectiveTheme;
-  }, [effectiveTheme]);
+    syncThemeChrome(effectiveTheme, notebookTheme);
+  }, [effectiveTheme, notebookTheme]);
 
   useEffect(() => {
     if (!preferences.themeSet) return;
@@ -521,7 +523,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     if (current === 'compose' || current === 'reader') {
       navigationHistory.current = navigationHistory.current.filter(route => route !== 'compose' && route !== 'reader');
       if (navigationHistory.current[navigationHistory.current.length - 1] === view) navigationHistory.current.pop();
-      setLooLuDraft(null);
+      setLuLuDraft(null);
       setEditingEntry(null);
       setSelectedEntry(null);
       setReaderStorySequence([]);
@@ -535,7 +537,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     const returnView = editorReturnView.current;
     navigationHistory.current = [...navigationHistory.current.filter(route => route !== 'compose' && route !== 'reader'), returnView].slice(-40);
     settingsReturnView.current = returnView;
-    setLooLuDraft(null);
+    setLuLuDraft(null);
     setEditingEntry(null);
     currentViewRef.current = 'settings';
     setCurrentViewState('settings');
@@ -574,7 +576,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
         : current);
       setEditingEntry(null);
     }
-    setLooLuDraft(null);
+    setLuLuDraft(null);
     setNotice('Entry saved.');setCurrentView(editorReturnView.current);
   };
 
@@ -593,7 +595,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
 
   const guideMayLeave = (view: string) => ['home', 'leaves', 'stories', 'library', 'canvas', 'dashboard', 'reader', 'settings', 'ai-access', 'model-settings', 'privacy-demo', 'cloud-privacy-demo', 'support'].includes(view);
 
-  function handleLooLuNavigate(destination: LooLuDestination) {
+  function handleLuLuNavigate(destination: LuLuDestination) {
     if (!guideMayLeave(currentViewRef.current)) return;
     if (currentViewRef.current === 'privacy-demo') setPrivacySource(null);
     if (destination === 'home') setCurrentView('home');
@@ -606,7 +608,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     } else if (destination === 'write') {
       const source = currentViewRef.current;
       editorReturnView.current = source === 'home' || source === 'leaves' || source === 'stories' || source === 'library' ? source : 'home';
-      setLooLuDraft(null); setComposingKind('Journal'); setEditingEntry(null); setSelectedEntry(null); setCurrentView('compose');
+      setLuLuDraft(null); setComposingKind('Journal'); setEditingEntry(null); setSelectedEntry(null); setCurrentView('compose');
     } else if (destination === 'settings') openSettings();
     else if (destination === 'privacy-settings') setCurrentView('model-settings');
     else if (destination === 'cloud-demo') setCurrentView('cloud-privacy-demo');
@@ -614,13 +616,13 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     else if (destination === 'support') setCurrentView('support');
   }
 
-  function handleLooLuStartDraft(text: string, kind: 'Journal' | 'Story' = 'Journal', title = '') {
+  function handleLuLuStartDraft(text: string, kind: 'Journal' | 'Story' = 'Journal', title = '') {
     if (protectedMode || !guideMayLeave(currentViewRef.current) || !text.trim()) return;
     const source = currentViewRef.current;
     editorReturnView.current = source === 'home' || source === 'leaves' || source === 'stories' || source === 'library' ? source : 'home';
     const nonce = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
     setComposingKind(kind); setEditingEntry(null); setSelectedEntry(null);
-    setLooLuDraft({ text, title, nonce }); setCurrentView('compose');
+    setLuLuDraft({ text, title, nonce }); setCurrentView('compose');
   }
 
   function handleOrdinaryNavigate(view: 'home' | 'leaves' | 'stories' | 'library' | 'canvas' | 'dashboard' | 'compose') {
@@ -750,6 +752,10 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
   const [narrowColumn, setNarrowColumn] = useState<'left' | 'right'>('left');
   const [dailyTabletSide, setDailyTabletSide] = useState<'planner' | 'canvas'>('planner');
   const [dailyNarrowTab, setDailyNarrowTab] = useState<'focus' | 'calendar' | 'canvas'>('focus');
+  const [columnSlideDir, setColumnSlideDir] = useState<'forward' | 'backward' | null>(null);
+  const [columnSlideSeq, setColumnSlideSeq] = useState(0);
+  const [dailyActionRequest, setDailyActionRequest] = useState<{ id: number; action: DailyDockAction } | null>(null);
+  const spreadSwipeStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
 
   useEffect(() => {
     const onResize = () => setViewportWidth(window.innerWidth);
@@ -761,7 +767,97 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
     setNarrowColumn('left');
     setDailyTabletSide('planner');
     setDailyNarrowTab('focus');
+    setColumnSlideDir(null);
   }, [currentView]);
+
+  const selectDailyNarrowTab = (next: 'focus' | 'calendar' | 'canvas') => {
+    const order = ['focus', 'calendar', 'canvas'] as const;
+    const prevIdx = order.indexOf(dailyNarrowTab);
+    const nextIdx = order.indexOf(next);
+    if (prevIdx !== nextIdx) {
+      setColumnSlideDir(nextIdx > prevIdx ? 'forward' : 'backward');
+      setColumnSlideSeq(s => (s + 1) % 2);
+    }
+    setDailyNarrowTab(next);
+  };
+
+  const selectDailyTabletSide = (next: 'planner' | 'canvas') => {
+    if (next !== dailyTabletSide) {
+      setColumnSlideDir(next === 'canvas' ? 'forward' : 'backward');
+      setColumnSlideSeq(s => (s + 1) % 2);
+    }
+    setDailyTabletSide(next);
+  };
+
+  const selectNarrowColumn = (next: 'left' | 'right') => {
+    if (next !== narrowColumn) {
+      setColumnSlideDir(next === 'right' ? 'forward' : 'backward');
+      setColumnSlideSeq(s => (s + 1) % 2);
+    }
+    setNarrowColumn(next);
+  };
+
+  const handleDailyDockAction = (action: DailyDockAction) => {
+    setDailyActionRequest(prev => ({ id: (prev?.id ?? 0) + 1, action }));
+  };
+
+  const isSingleColumnSwipeActive =
+    showSpreadSpine && ((currentView === 'canvas' && isTabletOrSmaller) || (currentView !== 'canvas' && isNarrowSingleColumn));
+
+  const handleSpreadTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (!isSingleColumnSwipeActive || event.touches.length !== 1) {
+      spreadSwipeStartRef.current = null;
+      return;
+    }
+    const touch = event.touches[0];
+    if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) {
+      spreadSwipeStartRef.current = null;
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('input, textarea, select, [contenteditable="true"], [data-no-drag], [data-drag-handle], [data-sticker-control], .lp-sticker-item, .lp-sticker-rotate-wrap, .lp-time-block, .rp-drawer-enter, [role="slider"]')) {
+      spreadSwipeStartRef.current = null;
+      return;
+    }
+    let el = target;
+    while (el && el !== event.currentTarget) {
+      if (el.scrollWidth > el.clientWidth + 2) {
+        const overflowX = window.getComputedStyle(el).overflowX;
+        if (overflowX === 'auto' || overflowX === 'scroll') {
+          spreadSwipeStartRef.current = null;
+          return;
+        }
+      }
+      el = el.parentElement;
+    }
+    spreadSwipeStartRef.current = { x: touch.clientX, y: touch.clientY, time: Date.now() };
+  };
+
+  const handleSpreadTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const start = spreadSwipeStartRef.current;
+    spreadSwipeStartRef.current = null;
+    if (!start || !isSingleColumnSwipeActive || event.changedTouches.length !== 1) return;
+    const touch = event.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    const dt = Date.now() - start.time;
+    if (dt > 650 || Math.abs(dx) < 54 || Math.abs(dx) <= Math.abs(dy) * 1.35) return;
+    const forward = dx < 0;
+    if (currentView === 'canvas' && isDailyPhoneColumn) {
+      const order = ['focus', 'calendar', 'canvas'] as const;
+      const idx = order.indexOf(dailyNarrowTab);
+      const nextIdx = forward ? idx + 1 : idx - 1;
+      if (nextIdx >= 0 && nextIdx < order.length) selectDailyNarrowTab(order[nextIdx]);
+      return;
+    }
+    if (currentView === 'canvas') {
+      if (forward && dailyTabletSide === 'planner') selectDailyTabletSide('canvas');
+      else if (!forward && dailyTabletSide === 'canvas') selectDailyTabletSide('planner');
+      return;
+    }
+    if (forward && narrowColumn === 'left') selectNarrowColumn('right');
+    else if (!forward && narrowColumn === 'right') selectNarrowColumn('left');
+  };
 
   const spreadColumnLabels: Record<string, [string, string]> = {
     home: ['Overview', 'Writing'],
@@ -937,8 +1033,8 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
             <Pencil size={15} aria-hidden="true" />
           </button>
         )}
-        {nativePull.distance > 0 && <div className="pull-refresh-indicator native-pull-indicator" role="status"><span className={nativePull.refreshing ? 'update-refresh-spinning' : undefined}>↻</span>{nativePull.refreshing ? 'Refreshing…' : nativePull.distance >= 96 ? 'Release to refresh' : 'Pull to refresh'}</div>}
-        {pullRefresh.state !== 'idle' && <div className="pull-refresh-indicator" role="status" style={{ marginTop: Math.max(0, Math.min(pullRefresh.pullDistance,128)-30) }}><span className={`pull-refresh-icon${pullRefresh.isRefreshing ? ' is-refreshing' : ''}`} style={{'--pull-progress': `${Math.min(pullRefresh.pullDistance/80,1)*360}deg`} as React.CSSProperties}><span>{pullRefresh.isRefreshing ? '↻' : <span style={{display:'inline-block',transform:`rotate(${Math.min(pullRefresh.pullDistance/80,1)*180}deg)`}}>↓</span>}</span></span>{pullRefresh.state === 'refreshing' ? 'Refreshing…' : pullRefresh.state === 'ready' ? 'Release to refresh' : 'Pull to refresh'}</div>}
+        {(nativePull.refreshing || nativePull.distance > 8) && <div className="pull-refresh-indicator native-pull-indicator" role="status"><span className={nativePull.refreshing ? 'update-refresh-spinning' : undefined}>↻</span>{nativePull.refreshing ? 'Refreshing…' : nativePull.distance >= 96 ? 'Release to refresh' : 'Pull to refresh'}</div>}
+        {(pullRefresh.state === 'refreshing' || (pullRefresh.state !== 'idle' && pullRefresh.pullDistance > 8)) && <div className="pull-refresh-indicator" role="status" style={{ marginTop: Math.max(0, Math.min(pullRefresh.pullDistance,128)-30) }}><span className={`pull-refresh-icon${pullRefresh.isRefreshing ? ' is-refreshing' : ''}`} style={{'--pull-progress': `${Math.min(pullRefresh.pullDistance/80,1)*360}deg`} as React.CSSProperties}><span>{pullRefresh.isRefreshing ? '↻' : <span style={{display:'inline-block',transform:`rotate(${Math.min(pullRefresh.pullDistance/80,1)*180}deg)`}}>↓</span>}</span></span>{pullRefresh.state === 'refreshing' ? 'Refreshing…' : pullRefresh.state === 'ready' ? 'Release to refresh' : 'Pull to refresh'}</div>}
         {(currentView === 'home' || currentView === 'leaves' || currentView === 'stories' || currentView === 'library' || currentView === 'reader') && (personalState.status !== 'ready' || starterState.status !== 'ready' || onboardingImportState.status !== 'ready') && (
           <section className="journal-source-panel" aria-label="Journal status">
             {(personalState.status === 'loading' || starterState.status === 'loading' || onboardingImportState.status === 'loading') && <p className="journal-source-status" role="status">Preparing your journal…</p>}
@@ -983,6 +1079,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
             viewportTier={isDailyPhoneColumn ? 'mobile' : isTabletOrSmaller ? 'tablet' : 'desktop'}
             tabletSide={dailyTabletSide}
             mobileTab={dailyNarrowTab}
+            dailyActionRequest={dailyActionRequest}
           />
         )}
 
@@ -1065,15 +1162,15 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
         {(currentView === 'compose' || (currentView === 'inspector' && protectedMode && inspectorReturnView.current === 'compose')) && (
           <div style={currentView === 'inspector' ? {display:'none'} : {display:'flex',flex:'1 1 auto',minHeight:0,flexDirection:'column'}}>
           <TransformProtectView
-            key={`compose-${privateAuthority.current.generation}-${editingEntry?.id ?? `new-${composingKind}-${looLuDraft?.nonce ?? ''}`}`}
+            key={`compose-${privateAuthority.current.generation}-${editingEntry?.id ?? `new-${composingKind}-${luluDraft?.nonce ?? ''}`}`}
             entities={entities}
             ownerId={session.uid}
             protectedMode={protectedMode && !editingEntry}
             editingEntry={editingEntry ?? undefined}
             initialKind={composingKind}
-            initialDraft={!protectedMode ? looLuDraft?.text : undefined}
-            initialDraftTitle={!protectedMode ? looLuDraft?.title : undefined}
-            onBack={() => {setLooLuDraft(null);setCurrentView(editorReturnView.current);}}
+            initialDraft={!protectedMode ? luluDraft?.text : undefined}
+            initialDraftTitle={!protectedMode ? luluDraft?.title : undefined}
+            onBack={() => {setLuLuDraft(null);setCurrentView(editorReturnView.current);}}
             onHeaderNavigate={handleHeaderNavigate}
             onHeaderOpenSettings={handleComposerOpenSettings}
             onRegisterHeaderNavigation={registerComposerHeaderRequest}
@@ -1211,6 +1308,10 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
               <div
                 className={`notebook-spread ${activePaperClass}`}
                 data-narrow-side={isNarrowSingleColumn && showSpreadSpine && currentView !== 'canvas' ? narrowColumn : undefined}
+                data-slide-dir={isSingleColumnSwipeActive && columnSlideDir ? columnSlideDir : undefined}
+                data-slide-seq={isSingleColumnSwipeActive && columnSlideDir ? String(columnSlideSeq) : undefined}
+                onTouchStart={handleSpreadTouchStart}
+                onTouchEnd={handleSpreadTouchEnd}
               >
                 {showSpreadSpine && ((currentView === 'canvas' && isTabletOrSmaller) || (currentView !== 'canvas' && isNarrowSingleColumn)) && (
                   <div className="spread-column-toggle" role="tablist" aria-label="Switch page column">
@@ -1227,20 +1328,11 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
                             role="tab"
                             aria-selected={dailyNarrowTab === key}
                             className={`spread-column-toggle-btn ${dailyNarrowTab === key ? 'is-active' : ''}`}
-                            onClick={() => setDailyNarrowTab(key)}
+                            onClick={() => selectDailyNarrowTab(key)}
                           >
                             {label}
                           </button>
                         ))}
-                        {dailyNarrowTab === 'canvas' && (
-                          <button
-                            type="button"
-                            className={`spread-column-toggle-btn ${stickerDrawerOpen ? 'is-active' : ''}`}
-                            onClick={() => setStickerDrawerOpen(v => !v)}
-                          >
-                            Stickers
-                          </button>
-                        )}
                       </>
                     ) : currentView === 'canvas' ? (
                       <>
@@ -1249,7 +1341,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
                           role="tab"
                           aria-selected={dailyTabletSide === 'planner'}
                           className={`spread-column-toggle-btn ${dailyTabletSide === 'planner' ? 'is-active' : ''}`}
-                          onClick={() => setDailyTabletSide('planner')}
+                          onClick={() => selectDailyTabletSide('planner')}
                         >
                           Focus &amp; Schedule
                         </button>
@@ -1258,19 +1350,10 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
                           role="tab"
                           aria-selected={dailyTabletSide === 'canvas'}
                           className={`spread-column-toggle-btn ${dailyTabletSide === 'canvas' ? 'is-active' : ''}`}
-                          onClick={() => setDailyTabletSide('canvas')}
+                          onClick={() => selectDailyTabletSide('canvas')}
                         >
                           Canvas
                         </button>
-                        {dailyTabletSide === 'canvas' && (
-                          <button
-                            type="button"
-                            className={`spread-column-toggle-btn ${stickerDrawerOpen ? 'is-active' : ''}`}
-                            onClick={() => setStickerDrawerOpen(v => !v)}
-                          >
-                            Stickers
-                          </button>
-                        )}
                       </>
                     ) : (
                       <>
@@ -1279,7 +1362,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
                           role="tab"
                           aria-selected={narrowColumn === 'left'}
                           className={`spread-column-toggle-btn ${narrowColumn === 'left' ? 'is-active' : ''}`}
-                          onClick={() => setNarrowColumn('left')}
+                          onClick={() => selectNarrowColumn('left')}
                         >
                           {spreadColumnLabels[currentView]?.[0] ?? 'Left page'}
                         </button>
@@ -1288,7 +1371,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
                           role="tab"
                           aria-selected={narrowColumn === 'right'}
                           className={`spread-column-toggle-btn ${narrowColumn === 'right' ? 'is-active' : ''}`}
-                          onClick={() => setNarrowColumn('right')}
+                          onClick={() => selectNarrowColumn('right')}
                         >
                           {spreadColumnLabels[currentView]?.[1] ?? 'Right page'}
                         </button>
@@ -1300,7 +1383,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
                   <div className="notebook-spine" aria-hidden="true" />
                 )}
                 {renderPageRoutes()}
-                <LooLuGuide
+                <LuLuGuide
                   accountId={session.uid}
                   dockEnabled={isOrdinaryNavigationView || isTabletOrSmaller}
                   entries={ordinaryEntries}
@@ -1315,9 +1398,13 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
                   ownerAiAccess={isVerifiedOwner}
                   judgeAccess={judgeAccess} judgeVoiceSeconds={judgeVoiceSeconds} judgeVoiceDailyLimit={judgeVoiceDailyLimit} judgeDecisionsPerDay={judgeDecisionsPerDay} judgeLuMessagesPerDay={judgeLuMessagesPerDay} judgeDecisionsUsedToday={judgeDecisionsUsedToday} judgeLuMessagesUsedToday={judgeLuMessagesUsedToday} judgeVoiceRefillAt={judgeVoiceRefillAt}
                   chatRequest={luChatRequest}
+                  dailySubTab={currentView === 'canvas' ? (isDailyPhoneColumn ? dailyNarrowTab : isTabletOrSmaller ? dailyTabletSide : 'focus') : undefined}
+                  stickerDrawerOpen={stickerDrawerOpen}
+                  onToggleStickerDrawer={() => setStickerDrawerOpen(v => !v)}
+                  onDailyAction={handleDailyDockAction}
                   onJudgeUsageRefresh={() => {if(development)return;void request<{judgeAccess:boolean;voiceSecondsRemaining?:number;voiceDailyLimit?:number;decisionsPerDay?:number|null;luMessagesPerDay?:number|null;decisionsUsedToday?:number;luMessagesUsedToday?:number;refillAvailableAt?:number|null}>('/judge/access').then(result=>{setJudgeAccess(result.judgeAccess===true);setJudgeVoiceSeconds(Number.isSafeInteger(result.voiceSecondsRemaining)?Math.max(0,result.voiceSecondsRemaining!):null);setJudgeVoiceDailyLimit(Number.isSafeInteger(result.voiceDailyLimit)?Math.max(0,result.voiceDailyLimit!):null);setJudgeDecisionsPerDay(Number.isSafeInteger(result.decisionsPerDay)?Math.max(0,result.decisionsPerDay!):null);setJudgeLuMessagesPerDay(Number.isSafeInteger(result.luMessagesPerDay)?Math.max(0,result.luMessagesPerDay!):null);setJudgeDecisionsUsedToday(Number.isSafeInteger(result.decisionsUsedToday)?Math.max(0,result.decisionsUsedToday!):0);setJudgeLuMessagesUsedToday(Number.isSafeInteger(result.luMessagesUsedToday)?Math.max(0,result.luMessagesUsedToday!):0);setJudgeVoiceRefillAt(typeof result.refillAvailableAt==='number'?result.refillAvailableAt:null);}).catch(()=>{});}}
-                  onNavigate={handleLooLuNavigate}
-                  onStartDraft={handleLooLuStartDraft}
+                  onNavigate={handleLuLuNavigate}
+                  onStartDraft={handleLuLuStartDraft}
                   onQuickAction={action => {
                     if (action !== 'private-content') {setQuickCapture(action);return;}
                     if (!guideMayLeave(currentViewRef.current) && !window.confirm('Opening private content leaves this screen. Unsaved changes may be lost. Continue?')) return;
@@ -1333,7 +1420,7 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
         )}
       </div>
 
-      {isVaultView && <LooLuGuide
+      {isVaultView && <LuLuGuide
         accountId={session.uid}
         dockEnabled={isOrdinaryNavigationView}
         entries={ordinaryEntries}
@@ -1349,8 +1436,8 @@ function JournalApp({session,onSignedOut}:{session:AppSession;onSignedOut:()=>vo
         judgeAccess={judgeAccess} judgeVoiceSeconds={judgeVoiceSeconds} judgeVoiceDailyLimit={judgeVoiceDailyLimit} judgeDecisionsPerDay={judgeDecisionsPerDay} judgeLuMessagesPerDay={judgeLuMessagesPerDay} judgeDecisionsUsedToday={judgeDecisionsUsedToday} judgeLuMessagesUsedToday={judgeLuMessagesUsedToday} judgeVoiceRefillAt={judgeVoiceRefillAt}
         chatRequest={luChatRequest}
         onJudgeUsageRefresh={() => {if(development)return;void request<{judgeAccess:boolean;voiceSecondsRemaining?:number;voiceDailyLimit?:number;decisionsPerDay?:number|null;luMessagesPerDay?:number|null;decisionsUsedToday?:number;luMessagesUsedToday?:number;refillAvailableAt?:number|null}>('/judge/access').then(result=>{setJudgeAccess(result.judgeAccess===true);setJudgeVoiceSeconds(Number.isSafeInteger(result.voiceSecondsRemaining)?Math.max(0,result.voiceSecondsRemaining!):null);setJudgeVoiceDailyLimit(Number.isSafeInteger(result.voiceDailyLimit)?Math.max(0,result.voiceDailyLimit!):null);setJudgeDecisionsPerDay(Number.isSafeInteger(result.decisionsPerDay)?Math.max(0,result.decisionsPerDay!):null);setJudgeLuMessagesPerDay(Number.isSafeInteger(result.luMessagesPerDay)?Math.max(0,result.luMessagesPerDay!):null);setJudgeDecisionsUsedToday(Number.isSafeInteger(result.decisionsUsedToday)?Math.max(0,result.decisionsUsedToday!):0);setJudgeLuMessagesUsedToday(Number.isSafeInteger(result.luMessagesUsedToday)?Math.max(0,result.luMessagesUsedToday!):0);setJudgeVoiceRefillAt(typeof result.refillAvailableAt==='number'?result.refillAvailableAt:null);}).catch(()=>{});}}
-        onNavigate={handleLooLuNavigate}
-        onStartDraft={handleLooLuStartDraft}
+        onNavigate={handleLuLuNavigate}
+        onStartDraft={handleLuLuStartDraft}
         onQuickAction={action => {
           if (action !== 'private-content') {setQuickCapture(action);return;}
           if (!guideMayLeave(currentViewRef.current) && !window.confirm('Opening private content leaves this screen. Unsaved changes may be lost. Continue?')) return;

@@ -4,13 +4,13 @@ import { createPortal } from 'react-dom';
 import { LuOrb, type FloatingOrbPosition, type LuQuickAction } from './LuOrb';
 import { LuTextChat } from './LuTextChat';
 import { LuLiveChat } from './LuLiveChat';
-import { LuDock } from './LuDock';
+import { LuDock, type DailyDockAction, type DailyDockSubTab } from './LuDock';
 import type { Entry } from '../domain/journal';
 import { createLuConversationId, loadLuConversations, type LuSavedConversation } from '../services/luConversationHistory';
 import type { LuAgentAction } from '../services/luChatContracts';
-import './LooLuGuide.css';
+import './LuLuGuide.css';
 
-export type LooLuDestination = 'home' | 'journal' | 'stories' | 'library' | 'reader' | 'write' | 'settings' | 'privacy-settings' | 'cloud-demo' | 'private-writing' | 'support';
+export type LuLuDestination = 'home' | 'journal' | 'stories' | 'library' | 'reader' | 'write' | 'settings' | 'privacy-settings' | 'cloud-demo' | 'private-writing' | 'support';
 // Reader tool alignment changed, so retire saved coordinates that were
 // clamped above the previous safe-area limit. New drags are saved under v2.
 const floatingOrbPositionKey = 'lulu-guide-orb-position-v2';
@@ -108,7 +108,7 @@ type Props = {
   canStartDraft: boolean;
   captureBlockReason: string;
   hasEntries: boolean;
-  onNavigate: (destination: LooLuDestination) => void;
+  onNavigate: (destination: LuLuDestination) => void;
   onStartDraft: (text: string, kind?: 'Journal' | 'Story', title?: string) => void;
   dockEnabled: boolean;
   entries: Entry[];
@@ -126,11 +126,15 @@ type Props = {
   judgeVoiceRefillAt: number|null;
   onJudgeUsageRefresh: () => void;
   chatRequest: { id: number; message: string } | { id: number; live: true } | null;
+  dailySubTab?: DailyDockSubTab;
+  stickerDrawerOpen?: boolean;
+  onToggleStickerDrawer?: () => void;
+  onDailyAction?: (action: DailyDockAction) => void;
 };
 
 type GuidePage = 'menu'|'chat'|'live'|'history'|'saved';
 
-export function LooLuGuide({ accountId, currentView, canLeaveCurrentView, canStartDraft, hasEntries, onNavigate, onStartDraft, onQuickAction, dockEnabled, entries, onSelectEntry, onDockNavigate, judgeAccess, ownerAiAccess, judgeVoiceSeconds, judgeVoiceDailyLimit, judgeDecisionsPerDay, judgeLuMessagesPerDay, judgeDecisionsUsedToday, judgeLuMessagesUsedToday, judgeVoiceRefillAt, onJudgeUsageRefresh, chatRequest }: Props) {
+export function LuLuGuide({ accountId, currentView, canLeaveCurrentView, canStartDraft, hasEntries, onNavigate, onStartDraft, onQuickAction, dockEnabled, entries, onSelectEntry, onDockNavigate, judgeAccess, ownerAiAccess, judgeVoiceSeconds, judgeVoiceDailyLimit, judgeDecisionsPerDay, judgeLuMessagesPerDay, judgeDecisionsUsedToday, judgeLuMessagesUsedToday, judgeVoiceRefillAt, onJudgeUsageRefresh, chatRequest, dailySubTab, stickerDrawerOpen, onToggleStickerDrawer, onDailyAction }: Props) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<GuidePage>('menu');
   const [chatInitial, setChatInitial] = useState('');
@@ -276,7 +280,7 @@ export function LooLuGuide({ accountId, currentView, canLeaveCurrentView, canSta
   const shouldMountPortal=conversationVisible||liveMounted||Boolean(textConversationId);
 
   return <div ref={floatingOrbRoot} style={floatingOrbStyle} className={`lulu-guide-root${dockEnabled?' has-lu-dock':''}`}>
-    {dockEnabled?<LuDock anchor={orb} onDismissGuide={closeGuide} entries={entries} onNavigate={onDockNavigate} onGuideNavigate={onNavigate} hasEntries={hasEntries} onSelect={onSelectEntry} onChat={queueChatMessage} onDraft={onStartDraft} canStartDraft={canStartDraft} onCapture={quickAction}/>:orb}
+    {dockEnabled?<LuDock anchor={orb} onDismissGuide={closeGuide} entries={entries} onNavigate={onDockNavigate} onGuideNavigate={onNavigate} hasEntries={hasEntries} onSelect={onSelectEntry} onChat={queueChatMessage} onDraft={onStartDraft} canStartDraft={canStartDraft} onCapture={quickAction} currentView={currentView} dailySubTab={dailySubTab} stickerDrawerOpen={stickerDrawerOpen} onToggleStickerDrawer={onToggleStickerDrawer} onDailyAction={onDailyAction}/>:orb}
     {open&&page==='menu'&&<section className="lulu-guide-panel" role="dialog" aria-modal="false" aria-labelledby="lulu-guide-title">
       <header className="lulu-guide-header"><div><span className="lulu-guide-kicker">YOUR LU GUIDE</span><h2 id="lulu-guide-title">How can I help?</h2></div><button type="button" className="lulu-guide-close" aria-label="Close Lu" onClick={closeGuide}><X size={18}/></button></header>
       <div className="lulu-guide-content">
