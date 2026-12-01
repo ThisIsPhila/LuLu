@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, BookOpen, ChevronRight, Layers3 } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronRight, Layers3, X } from 'lucide-react';
 import type { Entry } from '../domain/journal';
 
 type Collection = 'Journal' | 'Stories';
@@ -35,15 +35,31 @@ export function EntryStack({ title, entries, expanded, onToggle, controls }: {
   );
 }
 
-export function EntrySpread({ title, entries, onSelectEntry, id }: {
+export function EntrySpread({ title, entries, onSelectEntry, id, onClose }: {
   title: Collection | 'Search results';
   entries: Entry[];
   onSelectEntry: (entry: Entry) => void;
   id: string;
+  onClose?: () => void;
 }) {
   return (
     <section id={id} className="collection-spread" aria-label={`${title} entries`}>
-      <div className="collection-spread-heading"><h2>{title}</h2><span>{entries.length} {entries.length === 1 ? 'entry' : 'entries'}</span></div>
+      <div className="collection-spread-heading">
+        <h2>{title}</h2>
+        <div className="collection-spread-actions">
+          <span>{entries.length} {entries.length === 1 ? 'entry' : 'entries'}</span>
+          {onClose && (
+            <button
+              type="button"
+              className="collection-spread-close"
+              aria-label={`Close ${title} entries`}
+              onClick={onClose}
+            >
+              <X size={13} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
       {entries.length ? (
         <div className="collection-spread-track">
           {entries.map(entry => (

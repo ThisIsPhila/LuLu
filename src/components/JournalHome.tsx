@@ -9,14 +9,74 @@ import {
   CheckSquare,
   LockKeyhole,
   PenLine,
+  Pencil,
+  Plus,
   Check,
   X,
 } from 'lucide-react';
 import type { Entry } from '../domain/journal';
-import type { LibraryItem, LibraryItemDraft, LibraryItemKind } from '../domain/libraryItems';
+import type { LibraryItem, LibraryItemKind } from '../domain/libraryItems';
 import { filterOrdinaryEntries } from '../domain/ordinaryBrowse';
 import { weekMetaForDate, type WeekTabMeta } from '../data/notebookWeeks';
 import { OrdinaryEntryCard } from './OrdinaryEntryCard';
+import './JournalHome.css';
+
+type FocusItem = {
+  id: string;
+  text: string;
+  done: boolean;
+};
+
+type StoredFocusState = {
+  date: string;
+  text?: string;
+  done: boolean;
+};
+
+const FOCUS_STORAGE_KEY = 'lulu-home-focus-override-v1';
+const FOCUS_ITEMS_STORAGE_KEY = 'lulu-home-focus-items-v1';
+
+function readStoredFocus(todayKey: string): StoredFocusState | null {
+  try {
+    const raw = localStorage.getItem(FOCUS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredFocusState;
+    if (parsed && parsed.date === todayKey) return parsed;
+  } catch {
+    // Ignore storage read errors.
+  }
+  return null;
+}
+
+function writeStoredFocus(state: StoredFocusState): void {
+  try {
+    localStorage.setItem(FOCUS_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage write errors.
+  }
+}
+
+function readStoredFocusItems(todayKey: string): FocusItem[] {
+  try {
+    const raw = localStorage.getItem(FOCUS_ITEMS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as { date?: string; items?: FocusItem[] };
+    if (parsed && parsed.date === todayKey && Array.isArray(parsed.items)) {
+      return parsed.items.filter(item => item && typeof item.id === 'string' && typeof item.text === 'string');
+    }
+  } catch {
+    // Ignore storage read errors.
+  }
+  return [];
+}
+
+function writeStoredFocusItems(todayKey: string, items: FocusItem[]): void {
+  try {
+    localStorage.setItem(FOCUS_ITEMS_STORAGE_KEY, JSON.stringify({ date: todayKey, items }));
+  } catch {
+    // Ignore storage write errors.
+  }
+}
 
 type Props = {
   entries: Entry[];
@@ -53,10 +113,65 @@ export const JournalHome: React.FC<Props> = ({
   onSelectEntry,
   onOpenProtectedGate,
 }) => {
-  const [openCollection, setOpenCollection] = useState<'Journal' | 'Stories' | null>(null);
   const spreadId = React.useId();
   const now = new Date();
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 17 ? 'Good afternoon' : 'Good evening';
+
+  const [storedFocus, setStoredFocus] = useState<StoredFocusState | null>(() => readStoredFocus(todayKey));
+  const [isEditingFocus, setIsEditingFocus] = useState(false);
+  const [focusDraft, setFocusDraft] = useState('');
+  const [focusItems, setFocusItems] = useState<FocusItem[]>(() => readStoredFocusItems(todayKey));
+  const [newFocusItemText, setNewFocusItemText] = useState('');
+
+  const effectiveFocus = (storedFocus?.text !== undefined ? storedFocus.text : todayFocus).trim();
+  const focusDone = Boolean(storedFocus?.done && effectiveFocus);
+
+  const handleStartEditFocus = () => {
+    setFocusDraft(effectiveFocus);
+    setIsEditingFocus(true);
+  };
+
+  const handleSaveFocus = (e: React.FormEvent) => {
+    e.preventDefault();
+    const nextText = focusDraft.trim();
+    const nextState: StoredFocusState = { date: todayKey, text: nextText, done: nextText ? focusDone : false };
+    setStoredFocus(nextState);
+    writeStoredFocus(nextState);
+    setIsEditingFocus(false);
+  };
+
+  const handleTogglePrimaryFocus = () => {
+    if (!effectiveFocus) {
+      handleStartEditFocus();
+      return;
+    }
+    const nextState: StoredFocusState = { date: todayKey, text: storedFocus?.text, done: !focusDone };
+    setStoredFocus(nextState);
+    writeStoredFocus(nextState);
+  };
+
+  const handleAddFocusItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = newFocusItemText.trim();
+    if (!text) return;
+    const next = [...focusItems, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, text, done: false }];
+    setFocusItems(next);
+    writeStoredFocusItems(todayKey, next);
+    setNewFocusItemText('');
+  };
+
+  const handleToggleFocusItem = (id: string) => {
+    const next = focusItems.map(item => (item.id === id ? { ...item, done: !item.done } : item));
+    setFocusItems(next);
+    writeStoredFocusItems(todayKey, next);
+  };
+
+  const handleRemoveFocusItem = (id: string) => {
+    const next = focusItems.filter(item => item.id !== id);
+    setFocusItems(next);
+    writeStoredFocusItems(todayKey, next);
+  };
 
   const ordinaryEntries = filterOrdinaryEntries(entries);
   const journalCount = ordinaryEntries.filter(e => e.kind === 'Journal').length;
@@ -87,6 +202,12 @@ export const JournalHome: React.FC<Props> = ({
   }, [ordinaryEntries, activeTab, weekFilterActive, activeWeek.id]);
 
   const visibleEntries = filterOrdinaryEntries(filteredEntries);
+  const activeCollection = activeTab === 'Journal' || activeTab === 'Stories' ? activeTab : null;
+  const expandedCollectionEntries = useMemo(() => {
+    if (!activeCollection) return [];
+    const targetKind = activeCollection === 'Journal' ? 'Journal' : 'Story';
+    return ordinaryEntries.filter(e => e.kind === targetKind);
+  }, [ordinaryEntries, activeCollection]);
   const quickTasks = useMemo(
     () => libraryItems.filter(item => item.kind === 'task').slice(0, 4),
     [libraryItems],
@@ -99,7 +220,7 @@ export const JournalHome: React.FC<Props> = ({
   return (
     <div className="stitch-journal-home">
       <div className="home-decoupled-spread" data-ordinary-page-scroll="home" data-testid="ordinary-page-scroll-home">
-        {/* Left Page: Greeting, Reflection Prompt, Interactive Journal & Stories Cards, Focus */}
+        {/* Left Page: Greeting, Today's Focus, Interactive Journal & Stories Cards, Reflection Prompt */}
         <section className="notebook-page notebook-page-left home-page-scroll" aria-label="Home overview and collections">
           <section className="temporal-greeting-section">
             <div className="temporal-date-row">
@@ -120,7 +241,153 @@ export const JournalHome: React.FC<Props> = ({
             </p>
           </section>
 
-          {/* Stacked Journal & Stories Cards on Left — click to display entries on Right */}
+          {/* Today's Focus & Interactive Quick Focus Items */}
+          <section className="home-focus-card" aria-label="Today's focus and quick tasks">
+            <div className="home-focus-head">
+              <span className="home-focus-label">TODAY&apos;S FOCUS</span>
+              <div className="home-focus-head-actions">
+                {!isEditingFocus && (
+                  <button
+                    type="button"
+                    className="home-focus-meta-btn"
+                    onClick={handleStartEditFocus}
+                    aria-label="Edit today's focus"
+                  >
+                    <Pencil size={11} aria-hidden="true" />
+                    <span>Edit</span>
+                  </button>
+                )}
+                <button type="button" className="home-focus-meta-btn" onClick={onOpenDaily}>
+                  <span>Daily</span>
+                  <ArrowRight size={11} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {isEditingFocus ? (
+              <form className="home-focus-edit-form" onSubmit={handleSaveFocus}>
+                <input
+                  type="text"
+                  className="home-focus-input"
+                  value={focusDraft}
+                  onChange={e => setFocusDraft(e.target.value)}
+                  placeholder="What matters most today?"
+                  aria-label="Today's focus"
+                  autoFocus
+                />
+                <div className="home-focus-edit-actions">
+                  <button
+                    type="button"
+                    className="home-focus-btn"
+                    onClick={() => setIsEditingFocus(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button type="submit" className="home-focus-btn is-primary">
+                    Save focus
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className={`home-focus-primary-row ${focusDone ? 'is-done' : ''}`}>
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={focusDone}
+                  aria-label={focusDone ? "Mark today's focus as incomplete" : "Mark today's focus as complete"}
+                  className={`home-focus-check-btn ${focusDone ? 'is-checked' : ''}`}
+                  onClick={handleTogglePrimaryFocus}
+                >
+                  {focusDone && <Check size={11} strokeWidth={3} aria-hidden="true" />}
+                </button>
+                <p
+                  className={`home-focus-primary-text ${!effectiveFocus ? 'is-placeholder' : ''}`}
+                  onClick={handleStartEditFocus}
+                  title="Click to edit today's focus"
+                >
+                  {effectiveFocus || 'Set an intention for today…'}
+                </p>
+              </div>
+            )}
+
+            {(focusItems.length > 0 || quickTasks.length > 0) && (
+              <div className="home-focus-items-list" role="list" aria-label="Focus steps and tasks">
+                {focusItems.map(item => (
+                  <div key={item.id} role="listitem" className={`home-focus-item-row ${item.done ? 'is-done' : ''}`}>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={item.done}
+                      className="home-focus-item-toggle"
+                      onClick={() => handleToggleFocusItem(item.id)}
+                    >
+                      <span className={`home-focus-check-btn ${item.done ? 'is-checked' : ''}`} aria-hidden="true">
+                        {item.done && <Check size={10} strokeWidth={3} />}
+                      </span>
+                      <span className="home-quick-task-title">{item.text}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="home-focus-item-remove"
+                      aria-label={`Remove ${item.text}`}
+                      onClick={() => handleRemoveFocusItem(item.id)}
+                    >
+                      <X size={12} aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+
+                {quickTasks.map(task => (
+                  <div key={task.id} role="listitem" className={`home-focus-item-row ${task.completed ? 'is-done' : ''}`}>
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={task.completed}
+                      className="home-focus-item-toggle"
+                      onClick={() => void onToggleTask?.(task)}
+                    >
+                      <span className={`home-focus-check-btn ${task.completed ? 'is-checked' : ''}`} aria-hidden="true">
+                        {task.completed && <Check size={10} strokeWidth={3} />}
+                      </span>
+                      <span className="home-quick-task-title">{task.title}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <form className="home-focus-add-form" onSubmit={handleAddFocusItem}>
+              <input
+                type="text"
+                className="home-focus-add-input"
+                value={newFocusItemText}
+                onChange={e => setNewFocusItemText(e.target.value)}
+                placeholder="Add a focus step or aspect…"
+                aria-label="Add a focus step or aspect"
+              />
+              <button
+                type="submit"
+                className="home-focus-add-btn"
+                disabled={!newFocusItemText.trim()}
+              >
+                <Plus size={13} aria-hidden="true" />
+                <span>Add</span>
+              </button>
+            </form>
+
+            {quickNotes.length > 0 && (
+              <div className="home-quick-notes-strip">
+                {quickNotes.map(note => (
+                  <div key={note.id} className="home-quick-note-pill">
+                    <strong>{note.title}</strong>
+                    {note.body && <span>{note.body}</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Stacked Journal & Stories Cards on Left — click to reveal entries underneath on mobile/overview and on Right on desktop */}
           <section className="home-collection-stacks home-left-stacks" aria-label="Your collections">
             {(['Journal', 'Stories'] as const).map(title => (
               <EntryStack
@@ -133,6 +400,18 @@ export const JournalHome: React.FC<Props> = ({
               />
             ))}
           </section>
+
+          {activeCollection && (
+            <div className="home-inline-collection-spread">
+              <EntrySpread
+                id={spreadId}
+                title={activeCollection}
+                entries={expandedCollectionEntries}
+                onSelectEntry={onSelectEntry}
+                onClose={() => onTabChange('All')}
+              />
+            </div>
+          )}
 
           {/* Reflection question & quick capture */}
           <section className="daily-reflection-card">
@@ -172,46 +451,6 @@ export const JournalHome: React.FC<Props> = ({
                 <span>Private access</span>
               </button>
             </div>
-          </section>
-
-          {/* Today's Focus & Interactive Quick Tasks/Notes */}
-          <section className="home-focus-card" aria-label="Today's focus and quick tasks">
-            <div className="home-focus-head">
-              <span>TODAY&apos;S FOCUS</span>
-            </div>
-            <p>{todayFocus || 'Add a focus in Daily.'}</p>
-            <button type="button" className="home-quick-action" onClick={onOpenDaily}>Open today in Daily</button>
-
-
-            {quickTasks.length > 0 && (
-              <div className="home-quick-tasks-list">
-                {quickTasks.map(task => (
-                  <button
-                    key={task.id}
-                    type="button"
-                    className={`home-quick-task-row ${task.completed ? 'is-done' : ''}`}
-                    aria-pressed={task.completed}
-                    onClick={() => void onToggleTask?.(task)}
-                  >
-                    <span className="home-quick-task-dot" aria-hidden="true">
-                      {task.completed && <Check size={10} strokeWidth={3} />}
-                    </span>
-                    <span className="home-quick-task-title">{task.title}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {quickNotes.length > 0 && (
-              <div className="home-quick-notes-strip">
-                {quickNotes.map(note => (
-                  <div key={note.id} className="home-quick-note-pill">
-                    <strong>{note.title}</strong>
-                    {note.body && <span>{note.body}</span>}
-                  </div>
-                ))}
-              </div>
-            )}
           </section>
         </section>
 

@@ -1,0 +1,329 @@
+/* Home overview layout, interactive Today's Focus, and inline collection expansion */
+
+.home-focus-card {
+  gap: 12px;
+}
+
+.home-focus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.home-focus-label {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cover-bg);
+}
+
+.home-focus-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-focus-meta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--paper-bg);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.home-focus-meta-btn:hover {
+  border-color: var(--cover-bg);
+  color: var(--ink);
+  background: var(--soft-blue-surface);
+}
+
+.home-focus-primary-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  background: var(--paper-bg);
+}
+
+.home-focus-primary-row.is-done .home-focus-primary-text {
+  opacity: 0.58;
+  text-decoration: line-through;
+}
+
+.home-focus-primary-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 16.5px;
+  line-height: 1.35;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.home-focus-primary-text.is-placeholder {
+  color: var(--ink-muted);
+}
+
+.home-focus-edit-form {
+  display: grid;
+  gap: 8px;
+}
+
+.home-focus-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.home-focus-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong, var(--rule));
+  background: var(--paper-bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-focus-btn.is-primary {
+  border-color: var(--cover-bg);
+  background: var(--cover-bg);
+  color: #ffffff;
+}
+
+.home-focus-check-btn {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  margin-top: 2px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.75px solid var(--cover-bg);
+  background: var(--paper-bg);
+  color: transparent;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.home-focus-check-btn:hover {
+  background: var(--soft-blue-surface);
+  transform: scale(1.06);
+}
+
+.home-focus-check-btn:focus-visible {
+  outline: 2px solid var(--cover-bg);
+  outline-offset: 2px;
+}
+
+.home-focus-check-btn.is-checked {
+  background: var(--cover-bg);
+  border-color: var(--cover-bg);
+  color: #ffffff;
+}
+
+.home-focus-items-list {
+  display: grid;
+  gap: 6px;
+}
+
+.home-focus-item-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--stone-200, var(--rule));
+  background: var(--paper-bg);
+  color: var(--ink);
+}
+
+.home-focus-item-row .home-focus-check-btn {
+  margin-top: 0;
+  width: 17px;
+  height: 17px;
+  flex-basis: 17px;
+}
+
+.home-focus-item-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-focus-item-row.is-done .home-quick-task-title {
+  opacity: 0.56;
+  text-decoration: line-through;
+}
+
+.home-focus-item-remove {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.home-focus-item-remove:hover {
+  background: var(--soft-blue-surface);
+  color: var(--ink);
+}
+
+.home-focus-add-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-focus-add-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 1px dashed var(--rule-strong, var(--rule));
+  border-radius: 10px;
+  background: var(--stone-50, var(--paper-bg));
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 13.5px;
+  padding: 6px 10px;
+}
+
+.home-focus-add-input:focus {
+  outline: none;
+  border-style: solid;
+  border-color: var(--cover-bg);
+}
+
+.home-focus-add-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--cover-bg);
+  background: var(--soft-blue-surface);
+  color: var(--cover-bg);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.home-focus-add-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Inline collection expansion directly underneath stacked Journal / Stories cards on mobile/overview */
+.home-inline-collection-spread {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .home-inline-collection-spread {
+    display: block;
+    margin-top: -4px;
+  }
+
+  .home-inline-collection-spread .collection-spread {
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(36, 50, 58, 0.16);
+    background: var(--soft-blue-surface, var(--paper-bg));
+  }
+
+  .home-inline-collection-spread .collection-leaf {
+    min-height: auto;
+    padding: 12px 14px;
+  }
+}
+
+.collection-spread-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.collection-spread-close {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--paper-bg);
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.collection-spread-close:hover {
+  border-color: var(--cover-bg);
+  color: var(--ink);
+}
+
+/* Dark notebook theme support */
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-label {
+  color: var(--app-muted);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-meta-btn,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-primary-row,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-item-row,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-add-input,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-btn,
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .collection-spread-close {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--app-text);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-check-btn {
+  background: var(--app-surface);
+  border-color: var(--app-muted);
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-focus-check-btn.is-checked {
+  background: var(--cover-bg);
+  border-color: var(--cover-bg);
+  color: #ffffff;
+}
+
+:root[data-lulu-theme="dark"] .lulu-app-root:not(.vault-dark-mode) .home-inline-collection-spread .collection-spread {
+  background: var(--app-card);
+  border-color: var(--app-border);
+}
